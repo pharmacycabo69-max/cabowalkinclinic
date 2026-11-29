@@ -40,10 +40,16 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Preview has no access to the production register (Upstash `cwc-requests` is connected to Production only). Preview requests fall back to email/503 by design. Do not reconnect production data to Preview.
 - Google Business Profile: hours 9:00–23:00 daily (owner-approved); website https://www.cabowalkinclinic.com/ saved in the panel. Check the public Maps listing before calling it published.
 - The domain has no MX records (no inbound email). Planned: Google Workspace Business Starter, 1 licence (admin@) plus free aliases; owner signs up and pays.
-- Owner decisions and the single executive report: `.private/v10/INFORME_V10.md` (supersedes V9).
+- Owner decisions and the single executive report: `.private/v11/INFORME_V11.md` (supersedes V9/V10).
 
 ## V10 (2026-11-29)
 - Google Maps public listing shows the website and 9:00–23:00 hours (verified).
 - A suspended Ads account cannot be edited; pharmacy campaigns are paused/disapproved. The appeal must state the pharmacy history truthfully.
 - Internal WhatsApp notices (UltraMsg) currently fail; email is the working team channel. Do not claim WhatsApp delivery.
 - Legacy WordPress files that expose personal data must be removed from the repo.
+
+## V11 (2026-11-29)
+- Legacy WordPress shortlinks `/?p=ID` 308 to the equivalent page (`node tools/wp-shortlinks.mjs --apply`, `has` query rules on `/`). Never send them to the home page. Tests ignore `has` redirects when checking `/`.
+- After-hours copy: never "any hour" or "at your door any hour"; say "by appointment, confirmed by a doctor". No pharmacy mentions anywhere, including FAQs and schema.
+- Do not privatize the GitHub repo without the owner's choice: Axel is not a Vercel team member, so on a private repo his commits would need manual authorization or a paid seat.
+- Future Ads copy must use the current site prices ($99 clinic, $189 house call, $159/$169 IV). Old ads said "From $200" and "from $149".
