@@ -1359,6 +1359,1302 @@
       "source": "/iv-therapy-pedregal-cabo-medical-grade/",
       "destination": "/iv-therapy/",
       "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1160"
+        }
+      ],
+      "destination": "/geriatric-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "719"
+        }
+      ],
+      "destination": "/after-hours-weekend-doctor-cabo/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "786"
+        }
+      ],
+      "destination": "/after-hours-weekend-doctor-cabo/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "903"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1124"
+        }
+      ],
+      "destination": "/nurse-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1293"
+        }
+      ],
+      "destination": "/ambulance-medical-transport-cabo/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "784"
+        }
+      ],
+      "destination": "/tourist-medical-clinic-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "885"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "899"
+        }
+      ],
+      "destination": "/hangover-iv-drip-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "897"
+        }
+      ],
+      "destination": "/hangover-iv-drip-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "879"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "840"
+        }
+      ],
+      "destination": "/hangover-iv-drip-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "711"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "832"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1130"
+        }
+      ],
+      "destination": "/nurse-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1154"
+        }
+      ],
+      "destination": "/geriatric-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "946"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "958"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "944"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1144"
+        }
+      ],
+      "destination": "/geriatric-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "891"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "846"
+        }
+      ],
+      "destination": "/insurance-billing-cabo/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "812"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "824"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "701"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "705"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "818"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "694"
+        }
+      ],
+      "destination": "/english-speaking-doctor-san-jose-del-cabo/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "883"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "788"
+        }
+      ],
+      "destination": "/home-doctor/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "780"
+        }
+      ],
+      "destination": "/home-doctor/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "774"
+        }
+      ],
+      "destination": "/home-doctor/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "776"
+        }
+      ],
+      "destination": "/home-doctor/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "782"
+        }
+      ],
+      "destination": "/home-doctor/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "778"
+        }
+      ],
+      "destination": "/tourist-medical-clinic-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1112"
+        }
+      ],
+      "destination": "/nurse-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1158"
+        }
+      ],
+      "destination": "/geriatric-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1152"
+        }
+      ],
+      "destination": "/geriatric-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1142"
+        }
+      ],
+      "destination": "/geriatric-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "877"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "978"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "954"
+        }
+      ],
+      "destination": "/immune-boost-iv-drip-los-cabos/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "893"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "875"
+        }
+      ],
+      "destination": "/immune-boost-iv-drip-los-cabos/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1118"
+        }
+      ],
+      "destination": "/nurse-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1102"
+        }
+      ],
+      "destination": "/nurse-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1104"
+        }
+      ],
+      "destination": "/nurse-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1132"
+        }
+      ],
+      "destination": "/geriatric-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "729"
+        }
+      ],
+      "destination": "/geriatric-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1134"
+        }
+      ],
+      "destination": "/geriatric-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "907"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "727"
+        }
+      ],
+      "destination": "/nurse-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1120"
+        }
+      ],
+      "destination": "/nurse-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "952"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "964"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "956"
+        }
+      ],
+      "destination": "/jet-lag-post-flight-iv-los-cabos/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "707"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "913"
+        }
+      ],
+      "destination": "/iv-therapy-san-jose-del-cabo/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "980"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "966"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "976"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "970"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "974"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "972"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "968"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "895"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "911"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "915"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1128"
+        }
+      ],
+      "destination": "/post-op-nursing-care-cabo/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1150"
+        }
+      ],
+      "destination": "/geriatric-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "950"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "889"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "810"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "814"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "830"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "826"
+        }
+      ],
+      "destination": "/iv-therapy-san-jose-del-cabo/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "816"
+        }
+      ],
+      "destination": "/iv-therapy-san-jose-del-cabo/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "808"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "696"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "909"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "703"
+        }
+      ],
+      "destination": "/tourist-medical-clinic-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "869"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "962"
+        }
+      ],
+      "destination": "/hangover-iv-drip-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "871"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "867"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1126"
+        }
+      ],
+      "destination": "/nurse-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1108"
+        }
+      ],
+      "destination": "/nurse-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1110"
+        }
+      ],
+      "destination": "/nurse-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1106"
+        }
+      ],
+      "destination": "/nurse-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1148"
+        }
+      ],
+      "destination": "/geriatric-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1156"
+        }
+      ],
+      "destination": "/post-op-nursing-care-cabo/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1122"
+        }
+      ],
+      "destination": "/nurse-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "844"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "948"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1146"
+        }
+      ],
+      "destination": "/geriatric-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "905"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "721"
+        }
+      ],
+      "destination": "/lab-tests/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "723"
+        }
+      ],
+      "destination": "/lab-tests/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1138"
+        }
+      ],
+      "destination": "/geriatric-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1140"
+        }
+      ],
+      "destination": "/geriatric-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1136"
+        }
+      ],
+      "destination": "/geriatric-care/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "960"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "942"
+        }
+      ],
+      "destination": "/hangover-iv-drip-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "836"
+        }
+      ],
+      "destination": "/tourist-medical-clinic-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "881"
+        }
+      ],
+      "destination": "/immune-boost-iv-drip-los-cabos/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "709"
+        }
+      ],
+      "destination": "/english-speaking-doctor-san-jose-del-cabo/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "901"
+        }
+      ],
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "1116"
+        }
+      ],
+      "destination": "/nurse-care/",
+      "permanent": true
     }
   ],
   "headers": [
