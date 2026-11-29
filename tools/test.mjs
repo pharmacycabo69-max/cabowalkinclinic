@@ -15,7 +15,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } }
 
 // ---------- live pages ----------
 const vercel = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
-const redirected = new Set(vercel.redirects.map(r => r.source.replace(/\/?$/, '/')));
+const redirected = new Set(vercel.redirects.filter(r => !r.has).map(r => r.source.replace(/\/?$/, '/')));
 const walk = (dir, rel = '') => readdirSync(dir, { withFileTypes: true }).flatMap(e => {
   if (!e.isDirectory() || /^(\.|node_modules|tools|docs|_drafts|assets|api|images|wp-)/.test(e.name)) return [];
   const r = rel + '/' + e.name;
