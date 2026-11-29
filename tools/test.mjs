@@ -30,7 +30,7 @@ ok(live.length >= 40, 'expected >=40 live pages, got ' + live.length);
 // ---------- 1. master catalog: one source for checkout, request API and wizard ----------
 const CAT = require('./_catalog.json');
 const S = CAT.services;
-const wiz = readFileSync(join(root, 'assets/book/book.v10.js'), 'utf8');
+const wiz = readFileSync(join(root, 'assets/book/book.v11.js'), 'utf8');
 const SVm = wiz.match(/\/\*SV\*\/var SV = (\[[\s\S]*?\]);\/\*SV-END\*\//);
 const SV = SVm ? JSON.parse(SVm[1]) : [];
 ok(SV.length === Object.keys(S).length, 'wizard catalog generated from api/_catalog.json (run node tools/catalog.mjs)');
@@ -86,8 +86,9 @@ ok(/var e = \{\}; if \(extra && extra\.value\)/.test(wiz) && !/bot_answer_' \+/.
 for (const { p, h } of live) {
   ok(/AW-16881895258/.test(h), `${p}: Google Ads tag present`);
   ok(/\/assets\/shared\/track\.v4\.js/.test(h), `${p}: conversion tracking script present`);
-  ok(!/track\.v[23]\.js|book\.v[89]\.js|site\.v2\.js/.test(h), `${p}: no stale asset versions`);
-  if (/data-book/.test(h)) ok(/\/assets\/book\/book\.v10\.js/.test(h), `${p}: booking wizard v10 loaded`);
+  ok(!/track\.v[23]\.js|book\.v([89]|10)\.js|site\.v[23]\.js/.test(h), `${p}: no stale asset versions`);
+  if (/data-book/.test(h)) ok(/\/assets\/book\/book\.v11\.js/.test(h), `${p}: booking wizard v11 loaded`);
+  ok(!/\b5 PM\b|5:00 PM|09:00-17:00|9:00 a 17:00/.test(h), `${p}: hours are 9:00-23:00 (owner 2026-11-29)`);
   const sb = (h.match(/<div class="stickybar">[\s\S]*?<\/div>/) || [''])[0];
   if (sb) ok(/tel:\+526242261023/.test(sb) && /maps\.app\.goo\.gl/.test(sb) && /wa\.me/.test(sb), `${p}: mobile bar has call, directions and WhatsApp`);
 }

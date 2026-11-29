@@ -31,7 +31,7 @@ const I = {
 
 const T = {
   en: {
-    skip: 'Skip to main content', home: 'Cabo Walk-In Clinic &mdash; Home', status: 'Clinic open daily 9 AM &ndash; 5 PM',
+    skip: 'Skip to main content', home: 'Cabo Walk-In Clinic &mdash; Home', status: 'Clinic open daily 9 AM &ndash; 11 PM',
     addr: 'Francisco I. Madero, Downtown Cabo San Lucas', services: 'Services', doctors: 'Doctors', insurance: 'Insurance', location: 'Location',
     book: 'Book Visit', menu: 'Menu', lang: 'Espa&ntilde;ol', langCode: 'es', navLabel: 'Main',
     svc: [
@@ -48,7 +48,7 @@ const T = {
     foot: {
       tag: 'English-speaking doctors in downtown Cabo San Lucas. Walk-in visits, video visits and house calls.',
       visit: 'Visit', addr: 'Francisco I. Madero S/N, between Vicente Guerrero &amp; Miguel Hidalgo, Centro, 23450, Cabo San Lucas, B.C.S., Mexico',
-      hours: 'Clinic: 9:00 AM &ndash; 5:00 PM daily, walk-ins welcome<br>After hours (5 PM &ndash; 8 AM): by appointment, confirmed by a doctor<br>Online requests received 24/7',
+      hours: 'Clinic: 9:00 AM &ndash; 11:00 PM daily, walk-ins welcome<br>After hours (11 PM &ndash; 9 AM): by appointment, confirmed by a doctor<br>Online requests received 24/7',
       maps: 'Get directions', care: 'Care', company: 'Clinic',
       careLinks: [['/walk-in-clinic-doctor-cabo-san-lucas/', 'Walk-in clinic'], ['/video-doctor-consultation/', 'Video visit'], ['/home-doctor/', 'Doctor house call'], ['/iv-therapy/', 'IV therapy'], ['/lab-tests/', 'Lab tests'], ['/radiology-x-ray-cabo-san-lucas/', 'X-ray'], ['/nurse-care/', 'Nurse care']],
       coLinks: [['/about/', 'About &amp; team'], ['/insurance-billing-cabo/', 'Insurance &amp; billing'], ['/hotel-concierge-medical-partnerships/', 'Hotels &amp; concierge partners'], ['/contact/', 'Contact &amp; location'], ['/book/', 'Book online'], ['/privacy-policy/', 'Privacy policy'], ['/terms-of-service/', 'Terms of service'], ['/refund-policy/', 'Refund policy'], ['/medical-disclaimer/', 'Medical disclaimer']],
@@ -59,7 +59,7 @@ const T = {
     },
   },
   es: {
-    skip: 'Ir al contenido', home: 'Cabo Walk-In Clinic &mdash; Inicio', status: 'Cl&iacute;nica abierta todos los d&iacute;as, 9 AM &ndash; 5 PM',
+    skip: 'Ir al contenido', home: 'Cabo Walk-In Clinic &mdash; Inicio', status: 'Cl&iacute;nica abierta todos los d&iacute;as, 9 AM &ndash; 11 PM',
     addr: 'Francisco I. Madero, Centro de Cabo San Lucas', services: 'Servicios', doctors: 'M&eacute;dicos', insurance: 'Seguros', location: 'Ubicaci&oacute;n',
     book: 'Reservar', menu: 'Men&uacute;', lang: 'English', langCode: 'en', navLabel: 'Principal',
     svc: [
@@ -76,7 +76,7 @@ const T = {
     foot: {
       tag: 'M&eacute;dicos biling&uuml;es en el centro de Cabo San Lucas. Consulta en cl&iacute;nica, videoconsulta y m&eacute;dico a domicilio.',
       visit: 'Vis&iacute;tanos', addr: 'Francisco I. Madero S/N, entre Vicente Guerrero y Miguel Hidalgo, Centro, 23450, Cabo San Lucas, B.C.S., M&eacute;xico',
-      hours: 'Cl&iacute;nica: 9:00 a 17:00 todos los d&iacute;as, sin cita<br>Fuera de horario (17:00 a 08:00): con cita, confirmada por un m&eacute;dico<br>Solicitudes en l&iacute;nea 24/7',
+      hours: 'Cl&iacute;nica: 9:00 a 23:00 todos los d&iacute;as, sin cita<br>Fuera de horario (23:00 a 09:00): con cita, confirmada por un m&eacute;dico<br>Solicitudes en l&iacute;nea 24/7',
       maps: 'C&oacute;mo llegar', care: 'Atenci&oacute;n', company: 'Cl&iacute;nica',
       careLinks: [['/es/clinica-medica-cabo-san-lucas/', 'Consulta en cl&iacute;nica'], ['/es/videoconsulta-medica/', 'Videoconsulta'], ['/es/medico-a-domicilio-cabo-san-lucas/', 'M&eacute;dico a domicilio'], ['/iv-therapy/', 'Terapia IV (EN)'], ['/lab-tests/', 'Laboratorio (EN)'], ['/radiology-x-ray-cabo-san-lucas/', 'Rayos X (EN)']],
       coLinks: [['/about/', 'Equipo (EN)'], ['/es/seguros-medicos-internacionales-cabo/', 'Seguros internacionales'], ['/es/contacto/', 'Contacto y ubicaci&oacute;n'], ['/es/reservar/', 'Reservar en l&iacute;nea'], ['/privacy-policy/', 'Aviso de privacidad (EN)'], ['/refund-policy/', 'Reembolsos (EN)']],
@@ -140,7 +140,7 @@ export function applyChrome(html, path) {
   } else h = h.replace('</head>', `<link rel="stylesheet" href="/assets/shared/${BUNDLE}">\n</head>`);
   if (!h.includes('source-serif-4-600-latin.woff2" as="font"')) h = h.replace(`<link rel="stylesheet" href="/assets/shared/${BUNDLE}">`, `${HEAD_ADD.split('\n')[0]}\n<link rel="stylesheet" href="/assets/shared/${BUNDLE}">`);
   h = h.replace(/\n\n+(<link rel="stylesheet" href="\/assets\/shared\/cwc)/, '\n$1');
-  h = h.replace(/\/assets\/shared\/site\.v2\.js/g, '/assets/shared/site.v3.js');
+  h = h.replace(/\/assets\/shared\/site\.v2\.js/g, '/assets/shared/site.v4.js');
   // hreflang for real pairs only
   h = h.replace(/<link rel="alternate" hreflang="[^"]+" href="[^"]+">\n?/g, '');
   const en = lang === 'en' ? path : ES2EN[path], es = lang === 'es' ? path : PAIRS[path];

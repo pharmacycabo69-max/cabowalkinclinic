@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const cat = JSON.parse(readFileSync(join(root, 'api/_catalog.json'), 'utf8'));
-export const WIZARD = 'assets/book/book.v10.js';
+export const WIZARD = 'assets/book/book.v11.js';
 const order = ['doctor', 'iv', 'care', 'b2b', 'test'];
 const list = Object.entries(cat.services)
   .map(([k, s]) => ({ k, n: { en: s.en, es: s.es }, p: s.price, g: s.group, m: s.kind === 'mobile', pay: s.payment, ...(s.public === false ? { hidden: true } : {}) }))

@@ -12,7 +12,7 @@
       "en": "Francisco I. Madero S/N, between Vicente Guerrero & Miguel Hidalgo, Centro, 23450, Cabo San Lucas, B.C.S., Mexico",
       "es": "Francisco I. Madero S/N, entre Vicente Guerrero y Miguel Hidalgo, Centro, 23450, Cabo San Lucas, B.C.S., México"
     },
-    "clinicHours": { "open": 9, "close": 17, "days": "daily" },
+    "clinicHours": { "open": 9, "close": 23, "days": "daily" },
     "afterHours": "by appointment, subject to doctor confirmation",
     "onlineRequests": "24/7 (received online; visits are not guaranteed 24/7)"
   },

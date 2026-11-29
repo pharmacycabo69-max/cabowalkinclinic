@@ -12,7 +12,7 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Never push to `main` or deploy without explicit owner approval. Work on a `dev/*` branch.
 - Prices (V6): video $59, clinic $99, house call $189, IV $159 standard / $169 others (owner 2026-11-24), NAD+ $279, Total Wellness IV $189 hidden until confirmed; nursing, lab, X-ray, IV groups by quote. USD, tax included. Never change charges without owner approval.
 - Payments (V6 §13): clinic visits never require prepayment; deposit 50% (100% prepared behind `PAYMENT_FULL_APPROVED`, off); **video consultations are never charged with Stripe** (telemedicine prohibited for MX accounts); quotes never charged online. Amounts only server-side.
-- Hours: clinic 9:00–17:00 daily. After-hours by appointment, subject to doctor confirmation. "24/7" only for **online requests** ("We receive online requests 24/7"), never for care. No "immediate" or arrival-time promises.
+- Hours (owner 2026-11-29): clinic 9:00–23:00 daily. After-hours (23:00–09:00) by appointment, subject to doctor confirmation. Google Business Profile must match. "24/7" only for **online requests** ("We receive online requests 24/7"), never for care. No "immediate" or arrival-time promises.
 - Requests: every request gets a folio; say "received, pending confirmation" only when it was stored or a team channel accepted it.
 - Insurance: US and Canada insurance **subject to verification**. Never promise coverage, direct billing or reimbursement. Never ask for policy documents in public forms, URLs or analytics.
 - **Aesthetic medicine is retired from this brand** (V6 §3): `/aesthetic-medicine-cabo/` answers 410; no aesthetics content, links, schema or Ads. Do not redirect it to unrelated pages.
@@ -29,3 +29,7 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Header/footer/mobile bar: `node tools/chrome.mjs`. Ads landings: `node tools/landing.mjs` (data in `tools/landings.data.mjs`). Wizard catalog: `node tools/catalog.mjs`.
 - Before any commit: `node tools/test.mjs` must pass. Integrations in tests are simulated; never call a mocked check "verified".
 - Docs: `docs/V6_*.md` (architecture, tests, Ads/SEO, release/rollback, URL inventory). Owner decisions: `.private/v6/INFORME_EJECUTIVO_V6.md`.
+
+## V8 (2026-11-29)
+- Google Ads account 811-055-6846 is suspended for "Unauthorized pharmacies". Never add pharmacy, prescription, refill or medication-delivery content to this domain; legacy pharmacy URLs answer 410 (`tools/legacy-urls.mjs`). Never create a new Ads account to get around the suspension.
+- Search Console: domain property verified for cmcpharmacycabo@gmail.com (DNS TXT, Vercel DNS). Legacy WordPress URLs: 308 only to a real equivalent service page, 410 for pharmacy/unoffered services.
