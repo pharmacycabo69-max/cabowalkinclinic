@@ -32,4 +32,12 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 
 ## V8 (2026-11-29)
 - Google Ads account 811-055-6846 is suspended for "Unauthorized pharmacies". Never add pharmacy, prescription, refill or medication-delivery content to this domain; legacy pharmacy URLs answer 410 (`tools/legacy-urls.mjs`). Never create a new Ads account to get around the suspension.
-- Search Console: domain property verified for cmcpharmacycabo@gmail.com (DNS TXT, Vercel DNS). Legacy WordPress URLs: 308 only to a real equivalent service page, 410 for pharmacy/unoffered services.
+- Search Console: domain property verified (two owner accounts, DNS TXT in Vercel DNS — never delete those TXT records). Legacy WordPress URLs: 308 only to a real equivalent service page, 410 for pharmacy/unoffered services.
+
+## V9 (2026-11-29)
+- Root cause of the Ads suspension: the same Ads account advertised pharmacy sites (other brands) without Google pharmacy certification. Never advertise pharmacies from the clinic's Ads account. Appeal text lives in `.private/` and needs owner approval before sending.
+- A site-wide Search Console removal (requested 2026-10-16) hid the domain; it was cancelled 2026-11-29. Never request prefix removals of the whole domain.
+- Preview has no access to the production register (Upstash `cwc-requests` is connected to Production only). Preview requests fall back to email/503 by design. Do not reconnect production data to Preview.
+- Google Business Profile: hours 9:00–23:00 daily (owner-approved); website https://www.cabowalkinclinic.com/ saved in the panel. Check the public Maps listing before calling it published.
+- The domain has no MX records (no inbound email). Planned: Google Workspace Business Starter, 1 licence (admin@) plus free aliases; owner signs up and pays.
+- Owner decisions and the single executive report: `.private/v9/INFORME_V9.md`.
