@@ -66,3 +66,15 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Internal WhatsApp (UltraMsg) instance is **stopped for non-payment** (API answer, 2026-12-01). Email is the only working team channel. No CRM webhook is configured.
 - Performance: compare with the same tool and conditions (A/B on one machine or PageSpeed Insights); the local lab tool `tools/perf.mjs` varies with machine load. PSI mobile 2026-12-01: home 99/96/100/100, group page 99/97/100/100.
 - Owner decisions and the single executive report: `.private/v12/INFORME_V12.md` (supersedes V11).
+
+## V12.1 (2026-12-02)
+- **Publish = push `main` only** (`git push origin HEAD:refs/heads/main`). Pushing `dev/*` with the same sha made Vercel build it as Preview; if that happens, `vercel promote <dpl> --yes`. Recovery point: tag `pre-v12.1` (cf712e3).
+- **Team folio page** `/api/folio?ref&sig` (HMAC link in team emails only): status, booked/collected/balance, Stripe fee/net, notification evidence and email delivery event, attention state + initials (`confirmed, completed, cancelled, no_show, not_suitable, test`). Saving a state never charges, refunds or messages anyone; no clinical details.
+- One payable deposit link per folio (an open previous session is expired first); a second payment or an amount mismatch is flagged in the webhook, never overwritten.
+- Daily summary (cron `0 15 * * *` = 08:00 Mazatlán): channel check (read-only), Stripe verification of paid folios, pending folios with folio links, team-email delivery from Resend events. Manual run: `MSYS_NO_PATHCONV=1 vercel crons run /api/reconcile` (it emails the team: label it and do it once).
+- Verified 2026-12-02: UltraMsg answers "instance Stopped due to non-payment" (HTTP 404); Resend domain verified, sender reservas@, **no Reply-To** (env `NOTIFY_REPLY_TO` supported; root domain has no MX, so client emails ask to reply on WhatsApp); CRM webhook not configured (QuickTurno is); Stripe key is restricted (`/v1/account` 403), settlement in MXN.
+- Refund policy EN + `/es/politica-de-reembolso/` from `node tools/refund.mjs` (then `node tools/chrome.mjs`). Group rules there: free request, deposit only after access/staff/supplies/capacity, assessment on the day before each IV, access-denied refund, participant changes reviewed in writing, **no automatic penalties** (owner policy for partial cancellation/unfit participant still pending).
+- Assets: `assets/iv/iv.v2.js|css` (from `tools/iv.mjs`), `assets/book/book.v13.js` (from `tools/catalog.mjs`). v1/v12 files kept for cached pages.
+- Claims: no CT/MRI/ultrasound, no "partner hospital" (no signed agreement), no "free assessment". `/x-ray-imaging-cabo/` 308 → `/radiology-x-ray-cabo-san-lucas/`. Video visits: never "pay a deposit".
+- All generators use function replacements (landing.mjs and chrome.mjs fixed; three meta descriptions had been corrupted by `$1`).
+- Report: `.private/v12.1/INFORME_V12.1.md` (supersedes V12).
