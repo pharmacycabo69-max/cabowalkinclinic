@@ -107,8 +107,8 @@ function teamText(ref, d, label, intent) {
     else lines.push("Deposit link: not available (register not configured). Quote manually.");
   }
   lines.push(`Language: ${d.lang.toUpperCase()}`, `Amount: ${d.quote ? "group quote above (nothing paid yet)" : d.s.price ? "$" + d.s.price + " USD tax incl." + (intent === "pay" ? " · 50% deposit being paid online, balance at the service" : " · nothing paid yet") : "by quote · nothing paid yet"}`);
-  if (d.folioUrl) lines.push(`Team only — folio status, payments and attention: ${d.folioUrl}`);
-  lines.push("", "Next: confirm availability with the patient, then mark the folio confirmed in the folio link. Do not reply with clinical details by email.");
+  if (d.folioUrl) lines.push(`Team only (sign-in required) — folio status, payments and attention: ${d.folioUrl}`);
+  lines.push("", "Next: assign a responsible, contact the patient, confirm availability and log each step in the folio link. Do not reply with clinical details by email.");
   return lines.join("\n");
 }
 

@@ -40,7 +40,7 @@ function kpis(records, now, days) {
       if (["received", "payment_pending", "payment_expired", "payment_failed"].includes(rec.status)) k.unconverted++;
       if (rec.quote) { k.groupQuotes++; k.groupQuotedC += rec.quote.totalC || 0; }
       const a = rec.attention;
-      if (a && a.state) { k.attention[a.state] = (k.attention[a.state] || 0) + 1; if (a.by) k.byStaff[a.by] = (k.byStaff[a.by] || 0) + 1; }
+      if (a && a.state) { k.attention[a.state] = (k.attention[a.state] || 0) + 1; if (a.by) { const who = String(a.by).split("@")[0]; k.byStaff[who] = (k.byStaff[who] || 0) + 1; } }
       else if (!rec.orphan) k.unattended++;
       if (a && a.firstAt) k.responseMs.push(Date.parse(a.firstAt) - t);
     }

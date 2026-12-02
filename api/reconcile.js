@@ -4,6 +4,7 @@
 //     (paid without a request) and disputes. Folios and statuses only: no names, phones or notes in the digest.
 // Without the register it answers 503 so the failure is visible in Vercel logs.
 const { getStore, loadRecord, unseal, saveRecord } = require("./_lib/store");
+const SITE = process.env.SITE_URL || "https://www.cabowalkinclinic.com";
 const { emailTeam, channelHealth, emailEvent, apiBase } = require("./_lib/notify");
 const { folioUrl } = require("./_lib/folio");
 const CATALOG = require("./_catalog.json");
@@ -110,7 +111,7 @@ module.exports = async (req, res) => {
   const k1 = kpis(all, now, 1), k30 = kpis(all, now, 30);
   const lines = [
     kpiText(k1), "", kpiText(k30),
-    "Response time and completed services count only folios the team marks in the folio link.",
+    "Response time and completed services count only folios the team marks in the team inbox.",
     "",
     "— Channels (read-only check, nothing sent) —",
     `WhatsApp (UltraMsg): ${health.whatsapp ? [health.whatsapp.state, health.whatsapp.http ? "http " + health.whatsapp.http : "", health.whatsapp.reason || ""].filter(Boolean).join(" · ") : "-"}`,
@@ -127,7 +128,7 @@ module.exports = async (req, res) => {
     "", `Payments without an associated request: ${orphan.length}`, ...orphan,
     "", `Open disputes: ${disputed.length}`, ...disputed,
     ...(unreadable.length ? ["", `Folios whose contact data cannot be read here: ${unreadable.length}`, ...unreadable] : []),
-    "", "Mark folios as attended in the register/QuickTurno. This digest contains folios only.",
+    "", `Team inbox (sign-in required): ${SITE}/api/staff — assign a responsible, log the contact and mark each folio. This digest contains folios only.`,
   ];
   // Sent every day (V12 §19 daily operations summary); folios, counts and amounts only.
   const sent = await emailTeam(`Cabo Walk-In Clinic — daily summary: ${k1.requests} new, ${k1.paid} paid (${"$" + (k1.collectedC / 100).toFixed(2)}) · ${unattended.length} unattended, ${abandoned.length} unpaid, ${disputed.length} disputes`, lines.join("\n"), `digest-${new Date().toISOString().slice(0, 13)}`);

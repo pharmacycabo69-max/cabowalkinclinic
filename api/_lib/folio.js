@@ -14,12 +14,18 @@ const folioUrl = (store, ref) => `${SITE}/api/folio?ref=${encodeURIComponent(ref
 
 // Attention states the team sets from the folio page. Separate from the payment status (never overwrites "paid").
 const ATTENTION = {
+  contacted: "Patient contacted",
   confirmed: "Availability confirmed with the patient",
   completed: "Service completed",
   cancelled: "Cancelled",
   no_show: "No-show",
   not_suitable: "Not suitable after medical assessment",
+  not_concluded: "Not concluded (no reply or declined)",
   test: "Test or duplicate (excluded from KPIs)",
 };
+const OPEN_STATES = ["contacted", "confirmed"];
+const CLOSED_STATES = ["completed", "cancelled", "no_show", "not_suitable", "not_concluded", "test"];
+// how the team reached the patient (no free text: clinical details never go here)
+const CONTACT = { channel: { whatsapp: "WhatsApp", phone: "Phone", email: "Email", in_person: "In person" }, outcome: { reached: "Reached", no_answer: "No answer", left_message: "Left a message" } };
 
-module.exports = { folioSig, verifyFolioSig, folioUrl, ATTENTION };
+module.exports = { folioSig, verifyFolioSig, folioUrl, ATTENTION, OPEN_STATES, CLOSED_STATES, CONTACT };

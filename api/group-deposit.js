@@ -1,5 +1,6 @@
 // /api/group-deposit — team-only page to confirm a group IV request and create its 50% deposit link (V12 §4, §6).
-// Reached only from the signed link in the team email (HMAC of the folio with the register key).
+// Needs the signed link from the team email (HMAC of the folio with the register key) AND a signed-in staff session
+// (/api/staff, V12.2); the POST also needs the session's CSRF token. The confirming staff address is recorded.
 //   GET  ?ref&sig  -> shows the stored quote and a confirmation checklist (no side effects)
 //   POST ref,sig + all checklist boxes -> re-prices the stored drips from the catalog, creates ONE Stripe Checkout
 //        session for the deposit (idempotent per folio and amount) and shows the link to send to the client.
@@ -11,6 +12,7 @@ const CATALOG = require("./_catalog.json");
 const { getStore, unseal, loadRecord, setStatus, nowIso } = require("./_lib/store");
 const { apiBase, emailClient } = require("./_lib/notify");
 const GROUP = require("./_lib/group");
+const S = require("./_lib/staff");
 
 const SITE = process.env.SITE_URL || "https://www.cabowalkinclinic.com";
 const FOLIO = /^CWC-[2-9A-Z]{4}-[2-9A-Z]{4}$/;
@@ -68,6 +70,9 @@ module.exports = async (req, res) => {
   if (!["GET", "POST"].includes(req.method)) { res.setHeader("Allow", "GET, POST"); return send(res, page("Not allowed", "<p>Method not allowed.</p>", 405)); }
   if (!store) return send(res, page("Unavailable", "<p>The request register is not configured. Quote this group manually.</p>", 503));
   if (!FOLIO.test(ref) || !GROUP.verifySig(store, ref, b.sig)) return send(res, page("Not found", "<p>Link not valid.</p>", 404));
+  const sess = await S.getSession(req, store);
+  if (!sess) return send(res, page("Sign-in required", `<h1>Team sign-in required</h1><p>Group deposit pages are only for signed-in team members.</p><a class="btn" href="/api/staff?next=${encodeURIComponent(`/api/group-deposit?ref=${ref}&sig=${b.sig}`)}">Sign in</a>`, 401));
+  if (req.method === "POST" && !S.csrfOk(sess, b.csrf)) return send(res, page("Expired", "<p>This form expired. Reload the page and try again.</p>", 403));
   const rec = await loadRecord(store, ref).catch(() => null);
   if (!rec || rec.service !== "iv-group" || !rec.quote) return send(res, page("Not found", "<p>Group request not found or expired.</p>", 404));
   const who = unseal(store, rec.sealed) || {};
@@ -89,7 +94,7 @@ module.exports = async (req, res) => {
   if (req.method === "GET") {
     return send(res, page("Confirm group", `${head}
 <form method="post" action="/api/group-deposit">
-<input type="hidden" name="ref" value="${esc(ref)}"><input type="hidden" name="sig" value="${esc(b.sig)}">
+<input type="hidden" name="ref" value="${esc(ref)}"><input type="hidden" name="sig" value="${esc(b.sig)}"><input type="hidden" name="csrf" value="${esc(sess.csrf)}">
 <p>Confirm before creating the 50% deposit link:</p>
 <label><input type="checkbox" name="access" value="1" required> Venue access confirmed with the hotel, villa or yacht (not guaranteed by us)</label>
 <label><input type="checkbox" name="staff" value="1" required> Medical staff available for this date and time</label>
@@ -148,7 +153,7 @@ module.exports = async (req, res) => {
     });
     const data = await r.json();
     if (!r.ok || !data.url) { console.error("group deposit: Stripe error", r.status, data && data.error && data.error.type); return send(res, page("Stripe error", `${head}<p class="warn">Stripe did not create the link. Try again or collect the deposit another way.</p>`, 502)); }
-    const updated = await setStatus(store, ref, "deposit_link_sent", { confirmedAt: nowIso(), confirmChecks: CHECKS, depositLink: { url: data.url, sessionId: data.id || "", amountC: q.depositC, totalC: q.totalC, expiresAt: data.expires_at || expiresAt, previous: prev || "" } });
+    const updated = await setStatus(store, ref, "deposit_link_sent", { confirmedAt: nowIso(), confirmedBy: sess.email, confirmChecks: CHECKS, depositLink: { url: data.url, sessionId: data.id || "", amountC: q.depositC, totalC: q.totalC, expiresAt: data.expires_at || expiresAt, previous: prev || "" } });
     if (who.email) {
       const es = rec.lang === "es";
       await emailClient(who.email, es ? `Anticipo de tu reserva de grupo ${ref}` : `Deposit for your group booking ${ref}`,
