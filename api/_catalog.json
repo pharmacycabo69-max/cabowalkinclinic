@@ -1,6 +1,6 @@
 {
   "_doc": "Master catalog (V6, 2026-11-26). Single source for checkout, request API, booking wizard (tools/catalog.mjs) and tests. Public data only: never add internal costs or margins here (the repo is public). payment: deposit = 50% card deposit allowed now; optional = pay at the clinic, deposit optional; request = no online charge (team confirms first); quote = price after review. public:false = not listed until the owner confirms.",
-  "version": "2026-11-26",
+  "version": "2026-12-01",
   "currency": "USD",
   "taxIncluded": true,
   "depositShare": 0.5,
@@ -16,6 +16,17 @@
     "afterHours": "by appointment, subject to doctor confirmation",
     "onlineRequests": "24/7 (received online; visits are not guaranteed 24/7)"
   },
+  "groupIv": {
+    "_doc": "V12 owner policy: 6+ participants choosing eligible drips pay pricePerPerson each (any mix). NAD+ keeps its own price and does not count toward the minimum. 50% deposit only after the team confirms access, staff, supplies and capacity; refund of the amount paid for any service not delivered (e.g. hotel denies access). No travel fees, no stacked discounts.",
+    "pricePerPerson": 119,
+    "minEligible": 6,
+    "maxPeople": 40,
+    "eligible": ["iv-hydration", "iv-recovery", "iv-immune", "iv-postflight", "iv-glow", "iv-athletic", "iv-total-wellness"],
+    "separatePrice": ["iv-nad"],
+    "settings": ["clinic", "hotel", "villa", "yacht"],
+    "depositShare": 0.5,
+    "quoteValidDays": 7
+  },
   "services": {
     "clinic-consult":  { "en": "Walk-in clinic visit",          "es": "Consulta en clínica",            "price": 99,   "kind": "clinic", "group": "doctor", "payment": "optional", "page": "/walk-in-clinic-doctor-cabo-san-lucas/", "cancel": "/walk-in-clinic-doctor-cabo-san-lucas/" },
     "home-doctor":     { "en": "Doctor house call",             "es": "Médico a domicilio",             "price": 189,  "kind": "mobile", "group": "doctor", "payment": "deposit",  "page": "/home-doctor/", "cancel": "/home-doctor/" },
@@ -27,8 +38,8 @@
     "iv-glow":         { "en": "IV Glow Drip",                  "es": "Suero Glow",                     "price": 169,  "kind": "mobile", "group": "iv",     "payment": "deposit",  "page": "/iv-therapy/", "cancel": "/iv-therapy/" },
     "iv-athletic":     { "en": "IV Athletic Recovery",          "es": "Suero de recuperación deportiva", "price": 169, "kind": "mobile", "group": "iv",     "payment": "deposit",  "page": "/iv-therapy/", "cancel": "/iv-therapy/" },
     "iv-nad":          { "en": "NAD+ IV",                       "es": "Suero NAD+",                     "price": 279,  "kind": "mobile", "group": "iv",     "payment": "request",  "page": "/iv-therapy/", "cancel": "/iv-therapy/", "why": "new online charge needs owner approval; the doctor confirms suitability first" },
-    "iv-total-wellness": { "en": "Total Wellness IV",           "es": "Suero Total Wellness",           "price": 189,  "kind": "mobile", "group": "iv",     "payment": "request",  "page": "/iv-therapy/", "cancel": "/iv-therapy/", "public": false, "why": "V6: confirm it applies to the clinic" },
-    "iv-group":        { "en": "Group IV (3+ people)",          "es": "Suero para grupos (3+)",         "price": null, "kind": "mobile", "group": "iv",     "payment": "quote",    "page": "/iv-therapy/", "cancel": "/iv-therapy/" },
+    "iv-total-wellness": { "en": "Total Wellness IV",           "es": "Suero Total Wellness",           "price": 189,  "kind": "mobile", "group": "iv",     "payment": "request",  "page": "/iv-therapy/", "cancel": "/iv-therapy/", "why": "V12: public at $189 (owner); online deposit not enabled yet for single bookings" },
+    "iv-group":        { "en": "Group IV (6+ people)",          "es": "Sueros para grupos (6+)",       "price": 119,  "unit": "person", "kind": "mobile", "group": "iv", "payment": "group", "page": "/group-iv-therapy-los-cabos/", "cancel": "/group-iv-therapy-los-cabos/" },
     "nursing":         { "en": "Nursing care",                  "es": "Enfermería",                     "price": null, "kind": "mobile", "group": "care",   "payment": "quote",    "page": "/nurse-care/", "cancel": "/nurse-care/" },
     "lab":             { "en": "Laboratory tests",              "es": "Estudios de laboratorio",        "price": null, "kind": "clinic", "group": "care",   "payment": "quote",    "page": "/lab-tests/", "cancel": "/lab-tests/" },
     "xray":            { "en": "X-ray (with radiology partners)", "es": "Rayos X (con radiólogos colaboradores)", "price": null, "kind": "clinic", "group": "care", "payment": "quote", "page": "/radiology-x-ray-cabo-san-lucas/", "cancel": "/radiology-x-ray-cabo-san-lucas/" },

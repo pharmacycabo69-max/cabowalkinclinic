@@ -30,7 +30,7 @@ ok(live.length >= 40, 'expected >=40 live pages, got ' + live.length);
 // ---------- 1. master catalog: one source for checkout, request API and wizard ----------
 const CAT = require('./_catalog.json');
 const S = CAT.services;
-const wiz = readFileSync(join(root, 'assets/book/book.v11.js'), 'utf8');
+const wiz = readFileSync(join(root, 'assets/book/book.v12.js'), 'utf8');
 const SVm = wiz.match(/\/\*SV\*\/var SV = (\[[\s\S]*?\]);\/\*SV-END\*\//);
 const SV = SVm ? JSON.parse(SVm[1]) : [];
 ok(SV.length === Object.keys(S).length, 'wizard catalog generated from api/_catalog.json (run node tools/catalog.mjs)');
@@ -41,13 +41,16 @@ for (const [k, v] of Object.entries(S)) {
 ok(S['home-doctor'].price === 189 && S['clinic-consult'].price === 99 && S['video-consult'].price === 59 && S['iv-nad'].price === 279 && S['iv-hydration'].price === 159, 'V6 master prices: 189 / 99 / 59 / NAD+ 279 / IV 159');
 ok(S['video-consult'].payment === 'request', 'V6: video consultations are not charged with Stripe');
 ok(S['clinic-consult'].payment === 'optional', 'V6: walk-in patients are never required to prepay');
-ok(['lab', 'xray', 'nursing', 'iv-group'].every(k => S[k].price === null && S[k].payment === 'quote'), 'V6: lab, X-ray, nursing and IV groups are quote-based');
-ok(S['iv-total-wellness'].public === false, 'Total Wellness IV hidden until the owner confirms it applies to the clinic');
+ok(['lab', 'xray', 'nursing'].every(k => S[k].price === null && S[k].payment === 'quote'), 'V6: lab, X-ray and nursing are quote-based');
+ok(S['iv-group'].price === 119 && S['iv-group'].payment === 'group' && CAT.groupIv.minEligible === 6 && CAT.groupIv.pricePerPerson === 119 && !CAT.groupIv.eligible.includes('iv-nad') && CAT.groupIv.eligible.includes('iv-total-wellness'), 'V12 group policy: $119 per person, 6+ eligible, NAD+ excluded, Total Wellness included');
+ok(S['iv-total-wellness'].public !== false && S['iv-total-wellness'].price === 189, 'V12: Total Wellness IV public at $189');
 ok(!/cost|margin|costo|margen/i.test(JSON.stringify(S)), 'catalog holds no internal costs or margins (public repo)');
 ok(!existsSync(join(root, 'api/_prices.json')), 'old price file removed (single source)');
 for (const { p, h } of live) {
   ok(!/\$199\b/.test(text(h)), `${p}: no $199 house-call price`);
-  ok(!/\$80\b|\$149\b|\$129\b|\$119\b/.test(text(main(h))), `${p}: no outdated prices ($80/$149/$129/$119)`);
+  ok(!/\$80\b|\$149\b|\$129\b/.test(text(main(h))), `${p}: no outdated prices ($80/$149/$129)`);
+  const mt = text(main(h));
+  ok([...mt.matchAll(/\$119\b/g)].every(m => /person|persona|group|grupo/i.test(mt.slice(Math.max(0, m.index - 160), m.index + 160))), `${p}: $119 appears only as the group per-person price`);
 }
 
 // ---------- 2. claims ----------
@@ -87,7 +90,7 @@ for (const { p, h } of live) {
   ok(/AW-16881895258/.test(h), `${p}: Google Ads tag present`);
   ok(/\/assets\/shared\/track\.v4\.js/.test(h), `${p}: conversion tracking script present`);
   ok(!/track\.v[23]\.js|book\.v([89]|10)\.js|site\.v[23]\.js/.test(h), `${p}: no stale asset versions`);
-  if (/data-book/.test(h)) ok(/\/assets\/book\/book\.v11\.js/.test(h), `${p}: booking wizard v11 loaded`);
+  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v12.js/.test(h), `${p}: booking wizard v12 loaded`);
   ok(!/\b5 PM\b|5:00 PM|09:00-17:00|9:00 a 17:00/.test(h), `${p}: hours are 9:00-23:00 (owner 2026-11-29)`);
   const sb = (h.match(/<div class="stickybar">[\s\S]*?<\/div>/) || [''])[0];
   if (sb) ok(/tel:\+526242261023/.test(sb) && /maps\.app\.goo\.gl/.test(sb) && /wa\.me/.test(sb), `${p}: mobile bar has call, directions and WhatsApp`);
