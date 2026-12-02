@@ -9,6 +9,7 @@ const usd = c => "$" + (c / 100).toFixed(2);
 
 function isTest(rec, name) {
   if (/^test/i.test(rec.service || "")) return true;
+  if (rec.attention && rec.attention.state === "test") return true;
   if (rec.src && /test/i.test(`${rec.src.utm_source || ""} ${rec.src.utm_campaign || ""}`)) return true;
   return /\b(prueba|test)\b|no atender/i.test(name || "");
 }
@@ -23,7 +24,8 @@ function bookedCents(rec) {
 function kpis(records, now, days) {
   const since = now - days * DAY;
   const k = { days, requests: 0, tests: 0, status: {}, paid: 0, collectedC: 0, bookedC: 0, balanceC: 0, refundedC: 0, refunds: 0, disputes: 0,
-    individual: { n: 0, c: 0 }, group: { n: 0, c: 0 }, byService: {}, bySource: {}, unconverted: 0, groupQuotes: 0, groupQuotedC: 0, orphan: 0 };
+    individual: { n: 0, c: 0 }, group: { n: 0, c: 0 }, byService: {}, bySource: {}, unconverted: 0, groupQuotes: 0, groupQuotedC: 0, orphan: 0,
+    fees: {}, attention: {}, byStaff: {}, responseMs: [], unattended: 0, extraPayments: 0 };
   for (const { rec, name } of records) {
     const t = Date.parse(rec.createdAt || "");
     const paidAt = rec.pay && Date.parse(rec.pay.paidAt || "");
@@ -37,10 +39,16 @@ function kpis(records, now, days) {
       k.bySource[src] = (k.bySource[src] || 0) + 1;
       if (["received", "payment_pending", "payment_expired", "payment_failed"].includes(rec.status)) k.unconverted++;
       if (rec.quote) { k.groupQuotes++; k.groupQuotedC += rec.quote.totalC || 0; }
+      const a = rec.attention;
+      if (a && a.state) { k.attention[a.state] = (k.attention[a.state] || 0) + 1; if (a.by) k.byStaff[a.by] = (k.byStaff[a.by] || 0) + 1; }
+      else if (!rec.orphan) k.unattended++;
+      if (a && a.firstAt) k.responseMs.push(Date.parse(a.firstAt) - t);
     }
     if (rec.pay && rec.pay.cents && paidAt >= since) {
       const c = rec.pay.cents, booked = Math.max(bookedCents(rec), c);
       k.paid++; k.collectedC += c; k.bookedC += booked; k.balanceC += booked - c;
+      if (rec.pay.feeC != null) { const cur = (rec.pay.netCurrency || "usd").toUpperCase(); const x = k.fees[cur] || (k.fees[cur] = { n: 0, fee: 0, net: 0 }); x.n++; x.fee += rec.pay.feeC; x.net += rec.pay.netC; }
+      if (rec.extraPayments) k.extraPayments += rec.extraPayments.length;
       const bucket = rec.service === "iv-group" ? k.group : k.individual; bucket.n++; bucket.c += c;
       const s = (CATALOG.services[rec.service] || {}).en || rec.service || "?";
       k.byService[s] = (k.byService[s] || 0) + c;
@@ -50,6 +58,9 @@ function kpis(records, now, days) {
   }
   return k;
 }
+
+const median = (a) => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
+const dur = (ms) => ms == null ? "not measured yet (no folio marked by the team)" : ms < 3600e3 ? `${Math.round(ms / 60e3)} min` : `${(ms / 3600e3).toFixed(1)} h`;
 
 function kpiText(k) {
   const list = o => Object.entries(o).sort((a, b) => b[1] - a[1]);
@@ -62,7 +73,10 @@ function kpiText(k) {
     `Average ticket (booked value per paid folio): ${k.paid ? usd(Math.round(k.bookedC / k.paid)) : "-"}`,
     `Individual: ${k.individual.n} paid (${usd(k.individual.c)}) · Group: ${k.group.n} deposits (${usd(k.group.c)}) · group quotes requested: ${k.groupQuotes} (${usd(k.groupQuotedC)})`,
     `Collected by service: ${list(k.byService).map(([s, c]) => `${s} ${usd(c)}`).join(", ") || "-"}`,
-    `Refunds: ${k.refunds} (${usd(k.refundedC)}) · disputes: ${k.disputes} · payments without request: ${k.orphan}`,
+    `Stripe fees (settlement currency): ${Object.keys(k.fees).length ? Object.entries(k.fees).map(([c, x]) => `${x.n} payment(s): fee ${(x.fee / 100).toFixed(2)} ${c}, net ${(x.net / 100).toFixed(2)} ${c}`).join("; ") : "not available yet"}`,
+    `Refunds: ${k.refunds} (${usd(k.refundedC)}) · disputes: ${k.disputes} · payments without request: ${k.orphan} · duplicate payments: ${k.extraPayments}`,
+    `Team attention: ${list(k.attention).map(([s, n]) => `${s} ${n}`).join(", ") || "none marked"} · not attended yet: ${k.unattended}`,
+    `Median first response: ${dur(median(k.responseMs))} · by staff: ${list(k.byStaff).map(([s, n]) => `${s} ${n}`).join(", ") || "-"}`,
     `Source: ${list(k.bySource).map(([s, n]) => `${s} ${n}`).join(", ") || "-"}`,
   ].join("\n");
 }

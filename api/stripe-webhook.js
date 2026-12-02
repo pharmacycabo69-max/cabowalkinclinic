@@ -241,16 +241,29 @@ async function onPaid(store, session, eventId) {
   const m = session.metadata || {};
   const ref = m.folio || session.client_reference_id || "";
   const pi = session.payment_intent || "";
+  let dup = false;
   if (store) {
     try {
       const rec = ref ? await loadRecord(store, ref) : null;
       const pay = { sessionId: session.id, paymentIntent: pi, cents: session.amount_total || 0, currency: session.currency || "usd", paidAt: nowIso() };
-      if (rec) await setStatus(store, ref, "paid", { pay });
+      const already = rec && rec.pay && rec.pay.sessionId && rec.pay.sessionId !== session.id;
+      const expected = rec && rec.depositLink && rec.depositLink.amountC;
+      const mismatch = !!(expected && pay.cents !== expected);
+      if (rec && already) {
+        dup = true;
+        // never overwrite the first payment: keep both and alert the team to refund one
+        rec.extraPayments = (rec.extraPayments || []).concat(pay).slice(-5);
+        rec.updatedAt = nowIso();
+        await saveRecord(store, rec);
+        await plainAlert(store, `dup-${session.id}`, `[${ref}] SECOND PAYMENT for the same folio — refund one in Stripe`, [`Folio ${ref} was already paid (${rec.pay.sessionId.slice(-8)}). New payment: $${(pay.cents / 100).toFixed(2)} ${pay.currency.toUpperCase()} (${session.id.slice(-8)}).`, "Check both payments in Stripe and refund the duplicate. Nothing was changed automatically."]);
+      } else if (rec) await setStatus(store, ref, "paid", { pay, ...(mismatch ? { amountMismatch: { expectedC: expected, paidC: pay.cents } } : {}) });
       else await saveRecord(store, { ref: ref || `NOFOLIO-${session.id.slice(-10)}`, service: m.option || "", status: "paid", orphan: !ref, createdAt: nowIso(), updatedAt: nowIso(), pay, history: [{ at: nowIso(), status: "paid" }] });
+      if (rec && mismatch && !already) await plainAlert(store, `mm-${session.id}`, `[${ref}] Paid amount differs from the deposit link`, [`Expected $${(expected / 100).toFixed(2)}, paid $${(pay.cents / 100).toFixed(2)}. Check the quote before the service.`]);
       if (pi) await store.kv.set(`pi:${pi}`, ref || session.id, 400 * 86400);
       await store.kv.push("idx:payments", ref || session.id, 1000);
     } catch { console.error("register update failed (paid)"); }
   }
+  if (dup) return true; // the duplicate is reported above; it is not forwarded as a new booking
   const msg = compose(session);
   // QuickTurno first (it sends the WhatsApp to owner and client); direct WhatsApp only as fallback
   const inTurno = await once(store, `ch:${session.id}:turno`, () => forwardToTurno(session));

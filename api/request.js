@@ -6,7 +6,8 @@
 const crypto = require("crypto");
 const CATALOG = require("./_catalog.json");
 const { getStore, seal, newFolio, saveRecord, loadRecord, setStatus, nowIso } = require("./_lib/store");
-const { emailTeam, emailClient, toCrm, whatsappTeam } = require("./_lib/notify");
+const { emailTeamDetail, emailClient, toCrm, whatsappSend } = require("./_lib/notify");
+const { folioUrl } = require("./_lib/folio");
 const GROUP = require("./_lib/group");
 const SITE = process.env.SITE_URL || "https://www.cabowalkinclinic.com";
 
@@ -105,8 +106,9 @@ function teamText(ref, d, label, intent) {
     if (d.confirmUrl) lines.push(`Team only — confirm and create the 50% deposit link: ${d.confirmUrl}`);
     else lines.push("Deposit link: not available (register not configured). Quote manually.");
   }
-  lines.push(`Language: ${d.lang.toUpperCase()}`, `Price list: ${d.quote ? "group quote above" : d.s.price ? "$" + d.s.price + " USD tax incl." : "quote"}`);
-  lines.push("", "Next: confirm availability with the patient, then mark the folio confirmed. Do not reply with clinical details by email.");
+  lines.push(`Language: ${d.lang.toUpperCase()}`, `Amount: ${d.quote ? "group quote above (nothing paid yet)" : d.s.price ? "$" + d.s.price + " USD tax incl." + (intent === "pay" ? " · 50% deposit being paid online, balance at the service" : " · nothing paid yet") : "by quote · nothing paid yet"}`);
+  if (d.folioUrl) lines.push(`Team only — folio status, payments and attention: ${d.folioUrl}`);
+  lines.push("", "Next: confirm availability with the patient, then mark the folio confirmed in the folio link. Do not reply with clinical details by email.");
   return lines.join("\n");
 }
 
@@ -120,8 +122,8 @@ Estado: recibida, pendiente de confirmación. No se ha cobrado nada.
 Cotización estimada:
 ${GROUP.summary(d.quote, "es")}
 
-Antes de cobrar confirmamos acceso al lugar, personal, materiales y capacidad. Después te enviamos un enlace seguro para el anticipo del 50%. Cada participante recibe una valoración médica individual antes de cualquier suero. No garantizamos el acceso a ningún hotel; si el lugar niega el acceso y no podemos prestar el servicio, se reembolsa lo pagado por el servicio no prestado.
-WhatsApp: +52 624 226 1023
+Antes de cobrar confirmamos acceso al lugar, personal, materiales y capacidad. Después te enviamos un enlace seguro para el anticipo del 50%, con el total y el saldo. La valoración médica individual se hace el día del servicio, antes de cada suero; el médico puede decidir que un suero no es adecuado para alguien. No garantizamos el acceso a ningún hotel; si el lugar niega el acceso y no podemos prestar el servicio, se reembolsa lo pagado por el servicio no prestado.
+WhatsApp: +52 624 226 1023 (responde por WhatsApp; este correo no recibe respuestas)
 
 Cabo Walk-In Clinic`
       : `We received your group request ${ref}: ${label}, ${d.quote.people} people, ${d.date}.
@@ -130,14 +132,14 @@ Status: received, pending confirmation. Nothing has been charged.
 Estimated quote:
 ${GROUP.summary(d.quote, "en")}
 
-Before any charge we confirm venue access, staff, supplies and capacity. Then we send a secure link for the 50% deposit. Every participant has an individual medical assessment before any IV. We cannot guarantee access to any hotel; if the venue denies access and we cannot provide the service, the amount paid for the service not provided is refunded.
-WhatsApp: +52 624 226 1023
+Before any charge we confirm venue access, staff, supplies and capacity. Then we send a secure link for the 50% deposit, showing the total and the balance. The individual medical assessment happens on the day of the service, before each IV; the physician may decide an IV is not appropriate for someone. We cannot guarantee access to any hotel; if the venue denies access and we cannot provide the service, the amount paid for the service not provided is refunded.
+WhatsApp: +52 624 226 1023 (please reply on WhatsApp; this email address does not receive replies)
 
 Cabo Walk-In Clinic`);
   }
   return d.lang === "es"
-    ? `Recibimos tu solicitud ${ref}: ${label}.\nEstado: recibida, pendiente de confirmación. Todavía no está confirmada ni se ha cobrado nada.\nTe contactaremos por WhatsApp o teléfono para confirmar disponibilidad.\nWhatsApp: +52 624 226 1023\nSi es una emergencia, llama al 911.\n\nCabo Walk-In Clinic`
-    : `We received your request ${ref}: ${label}.\nStatus: received, pending confirmation. It is not confirmed yet and nothing has been charged.\nWe will contact you by WhatsApp or phone to confirm availability.\nWhatsApp: +52 624 226 1023\nIf this is an emergency, call 911.\n\nCabo Walk-In Clinic`;
+    ? `Recibimos tu solicitud ${ref}: ${label}.\nEstado: recibida, pendiente de confirmación. Todavía no está confirmada ni se ha cobrado nada.\nTe contactaremos por WhatsApp o teléfono para confirmar disponibilidad.\nWhatsApp: +52 624 226 1023 (responde por WhatsApp; este correo no recibe respuestas)\nSi es una emergencia, llama al 911.\n\nCabo Walk-In Clinic`
+    : `We received your request ${ref}: ${label}.\nStatus: received, pending confirmation. It is not confirmed yet and nothing has been charged.\nWe will contact you by WhatsApp or phone to confirm availability.\nWhatsApp: +52 624 226 1023 (please reply on WhatsApp; this email address does not receive replies)\nIf this is an emergency, call 911.\n\nCabo Walk-In Clinic`;
 }
 
 async function handler(req, res) {
@@ -192,19 +194,24 @@ async function handler(req, res) {
         await store.kv.push("idx:groups", ref, 500);
         data.confirmUrl = `${SITE}/api/group-deposit?ref=${ref}&sig=${GROUP.sign(store, ref)}`;
       }
+      data.folioUrl = folioUrl(store, ref);
     } catch { console.error("request store failed"); }
   }
 
   const subject = `[${ref}] ${intent === "pay" ? "Card deposit started" : "New request"}: ${data.s.en}${data.date ? " — " + data.date : ""}`;
-  const [mail, crm, wa] = await Promise.all([
-    emailTeam(subject, teamText(ref, data, data.s.en, intent), `req-${ref}`),
+  const [mailR, crm, waR] = await Promise.all([
+    emailTeamDetail(subject, teamText(ref, data, data.s.en, intent), `req-${ref}`),
     toCrm({ type: "request", ref, service: data.service, service_name: data.s.en, status: intent === "pay" ? "payment_pending" : "received", date: data.date, time: data.time, lang: data.lang, name: data.name, phone: data.phone, email: data.email, location: data.location, company: data.company, source: "cabowalkinclinic" }, `req-${ref}`),
-    intent === "pay" ? Promise.resolve(false) : whatsappTeam(`🩺 New request ${ref}: ${data.s.en}${data.date ? " · " + data.date + " " + data.time : ""}. Details in the team email.`),
+    intent === "pay" ? Promise.resolve({ ok: false, reason: "not used for card payments (Stripe webhook notifies)" }) : whatsappSend(`🩺 New request ${ref}: ${data.s.en}${data.date ? " · " + data.date + " " + data.time : ""}. Details in the team email.`),
   ]);
+  const mail = !!mailR.ok, wa = !!waR.ok;
+  const evidence = { email: mail ? `accepted by provider${mailR.id ? " (id " + mailR.id.slice(0, 8) + "…)" : ""}` : "refused or not configured", whatsapp: wa ? "accepted by provider" : waR.reason || "failed" };
   const delivered = mail || crm || wa;
   if (saved) {
-    try { await setStatus(store, ref, intent === "pay" ? "payment_pending" : "received", { notified: { email: mail, crm, whatsapp: wa }, notifyPending: !delivered }); } catch {}
+    try { await setStatus(store, ref, intent === "pay" ? "payment_pending" : "received", { notified: { email: mail, crm, whatsapp: wa }, notifyPending: !delivered, notifyEvidence: evidence, emailId: mailR.id || "" }); } catch {}
     if (!delivered) { try { await store.kv.push("idx:notify-retry", ref, 500); } catch {} }
+    // channel evidence for the daily summary (reason text only: no tokens, numbers or patient data)
+    try { await store.kv.set("health:channels:last", JSON.stringify({ at: nowIso(), ref, email: evidence.email, whatsapp: evidence.whatsapp, crm: crm ? "accepted" : "not configured or failed" }), 30 * 86400); } catch {}
   }
   if (!saved && !delivered) {
     console.error("request not registered: no store and no channel");

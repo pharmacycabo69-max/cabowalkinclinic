@@ -297,11 +297,17 @@ ok(mails()[0] && /\[CWC-ABCD-EFGH\]/.test(mails()[0].body), 'webhook: email subj
 calls = []; r = await hook({ id: 'evt_1', type: 'checkout.session.completed', data: { object: session() } });
 ok(r.body === 'duplicate' && calls.length === 0, 'webhook: duplicate event -> no second notice');
 failHosts = new Set(['api.resend.com']); calls = [];
-r = await hook({ id: 'evt_2', type: 'checkout.session.completed', data: { object: session({ id: 'cs_test_2', payment_intent: 'pi_test_2' }) } });
+r = await hook({ id: 'evt_2', type: 'checkout.session.completed', data: { object: session({ id: 'cs_test_2', payment_intent: 'pi_test_2', client_reference_id: 'CWC-ABCD-EFGJ', metadata: { option: 'home-doctor', folio: 'CWC-ABCD-EFGJ', service_name: 'Doctor house call', service_total_usd: '189' } }) } });
 ok(r.code === 500, 'webhook: email failure -> 500 so Stripe retries');
 failHosts = new Set(); calls = [];
-r = await hook({ id: 'evt_2', type: 'checkout.session.completed', data: { object: session({ id: 'cs_test_2', payment_intent: 'pi_test_2' }) } });
+r = await hook({ id: 'evt_2', type: 'checkout.session.completed', data: { object: session({ id: 'cs_test_2', payment_intent: 'pi_test_2', client_reference_id: 'CWC-ABCD-EFGJ', metadata: { option: 'home-doctor', folio: 'CWC-ABCD-EFGJ', service_name: 'Doctor house call', service_total_usd: '189' } }) } });
 ok(r.code === 200 && calls.filter(c => /turno/.test(c.host)).length === 0 && mails().length === 1, 'webhook: retry sends only the failed channel (no duplicate QuickTurno entry)');
+{ // V12.1: a second payment for an already-paid folio is kept apart and reported, never forwarded as a new booking
+  calls = []; r = await hook({ id: 'evt_dup', type: 'checkout.session.completed', data: { object: session({ id: 'cs_test_9', payment_intent: 'pi_test_9' }) } });
+  const recD = await getStore().kv.get('req:CWC-ABCD-EFGH').then(x => x && JSON.parse(x));
+  ok(r.code === 200 && calls.filter(c => /turno/.test(c.host)).length === 0 && mails().some(c => /SECOND PAYMENT/.test(c.body)), 'webhook: second payment for a paid folio -> alert, no new QuickTurno booking');
+  ok(!recD || (recD.pay.sessionId === 'cs_test_1' && recD.extraPayments && recD.extraPayments[0].sessionId === 'cs_test_9'), 'webhook: first payment kept, duplicate stored apart');
+}
 calls = []; r = await hook({ id: 'evt_3', type: 'checkout.session.completed', data: { object: session({ id: 'cs_other', metadata: {} }) } });
 ok(/not a clinic booking/.test(r.body) && calls.length === 0, 'webhook: payments of other services on the account are ignored');
 calls = []; r = await hook({ id: 'evt_4', type: 'checkout.session.completed', data: { object: session({ id: 'cs_nofolio', client_reference_id: null, payment_intent: 'pi_nf', metadata: { option: 'home-doctor', service_name: 'Doctor house call' } }) } });
@@ -334,6 +340,17 @@ ok(/not a clinic payment/.test(r.body) && calls.length === 0, 'webhook: refunds 
   ok(G.parseItems({ 'iv-hydration': 2.5 }).error && G.parseItems({ 'clinic-consult': 6 }).error && G.parseItems({ 'iv-hydration': -1 }).error, 'group: fractional, negative or non-IV items rejected');
   ok(G.parseItems('iv-glow:6,iv-nad:1').items['iv-glow'] === 6, 'group: compact items string accepted');
   ok(!G.quote({ 'iv-hydration': 41 }).valid, 'group: more than maxPeople rejected');
+  // V12.1 owner cases
+  q = G.quote({ 'iv-hydration': 5 });
+  ok(!q.group && q.totalC === 5 * 15900, 'group V12.1: five eligible -> no discount');
+  q = G.quote({ 'iv-hydration': 6 });
+  ok(q.group && q.totalC === 71400 && q.depositC === 35700 && q.balanceC === 35700, 'group V12.1: six eligible -> $714, deposit $357, balance $357');
+  q = G.quote({ 'iv-hydration': 2, 'iv-immune': 2, 'iv-total-wellness': 2 });
+  ok(q.group && q.totalC === 71400, 'group V12.1: mixing eligible drips keeps the rule');
+  q = G.quote({ 'iv-hydration': 6, 'iv-nad': 1 });
+  ok(q.group && q.totalC === 99300 && q.depositC === 49650 && q.balanceC === 49650, 'group V12.1: six eligible + one NAD+ -> $993, deposit $496.50, balance $496.50');
+  q = G.quote({ 'iv-hydration': 5, 'iv-nad': 1 });
+  ok(!q.group && q.totalC === 5 * 15900 + 27900, 'group V12.1: five eligible + one NAD+ -> no discount (NAD+ never counts toward 6)');
 
   const request = require('./request.js');
   const gpost = async (body, ip) => { const res = mkRes(); await request({ method: 'POST', headers: { 'x-forwarded-for': ip }, body }, res); return res; };
@@ -359,6 +376,23 @@ ok(/not a clinic payment/.test(r.body) && calls.length === 0, 'webhook: refunds 
   ok(client && /Nothing has been charged/.test(JSON.parse(client.body).text) && !/group-deposit/.test(client.body), 'group request: client email says nothing charged and has no team link');
   const grec = await loadRecord(getStore(), gref);
   ok(grec.quote.totalC === 119000 && !JSON.stringify(grec).includes('iv-glow') && !JSON.stringify(grec).includes('Villa Test'), 'group request: drips and contact sealed; only amounts in clear');
+  { // V12.1 team folio page: signed link in the team email, attention state separate from payment status
+    const fl = (teamTxt.match(/https:\/\/\S+\/api\/folio\?ref=\S+/) || [])[0];
+    ok(!!fl && /Amount: group quote above/.test(teamTxt), 'team email: internal folio link and amount line');
+    const folio = require('./folio.js');
+    const fcall = async (method, params) => { const res = mkRes(); await folio(method === 'GET' ? { method, query: params } : { method, body: params }, res); return res; };
+    const fsig = fl ? new URL(fl).searchParams.get('sig') : '';
+    r = await fcall('GET', { ref: gref, sig: G.sign(getStore(), gref) });
+    ok(r.code === 404, 'folio page: the group-deposit signature does not open the folio page');
+    r = await fcall('GET', { ref: gref, sig: fsig });
+    ok(r.code === 200 && r.body.includes('Not attended yet') && r.body.includes('$1190.00') && r.headers['X-Robots-Tag'] === 'noindex, nofollow', 'folio page: shows status, booked value, noindex');
+    r = await fcall('POST', { ref: gref, sig: fsig, state: 'confirmed', by: 'AB<script>' });
+    const fr = await loadRecord(getStore(), gref);
+    ok(r.code === 200 && fr.attention.state === 'confirmed' && fr.attention.by === 'ABscript' && fr.status === 'received' && fr.attention.firstAt, 'folio page: attention saved with initials, payment status untouched');
+    r = await fcall('POST', { ref: gref, sig: fsig, state: 'paid', by: 'AB' });
+    ok(r.code === 400, 'folio page: only team attention states accepted');
+    ok(fr.notifyEvidence && /accepted by provider/.test(fr.notifyEvidence.email) && fr.notifyEvidence.whatsapp, 'request: channel evidence stored on the folio');
+  }
 
   const dep = require('./group-deposit.js');
   const sig = link ? new URL(link).searchParams.get('sig') : '';
@@ -383,6 +417,19 @@ ok(/not a clinic payment/.test(r.body) && calls.length === 0, 'webhook: refunds 
   calls = [];
   r = await call('POST', { ref: gref, sig, access: '1', staff: '1', supplies: '1', capacity: '1' });
   ok(!calls.some(c => /stripe/.test(c.host)) && /Deposit link ready/.test(r.body), 'group deposit: second confirmation reuses the live link (no duplicate session)');
+  { // V12.1: a link about to expire is cancelled at Stripe before a new one is created
+    const st = getStore(); const rr = await loadRecord(st, gref);
+    rr.depositLink.sessionId = 'cs_prev_1'; rr.depositLink.expiresAt = Math.floor(Date.now() / 1000) + 60;
+    await st.kv.set('req:' + gref, JSON.stringify(rr), 3600);
+    calls = [];
+    r = await call('POST', { ref: gref, sig, access: '1', staff: '1', supplies: '1', capacity: '1' });
+    const sc = calls.filter(c => /stripe/.test(c.host)).map(c => c.url);
+    ok(r.code === 200 && (sc[0] || '').endsWith('cs_prev_1/expire') && (sc[1] || '').endsWith('/v1/checkout/sessions'), 'group deposit: previous open link expired at Stripe before creating the new one');
+    const lr = await loadRecord(st, gref);
+    ok(lr.depositLink.previous === 'cs_prev_1' && lr.depositLink.totalC === 119000, 'group deposit: new link records the previous session and the quote total');
+    const ce = calls.find(c => /resend/.test(c.host) && JSON.parse(c.body).to[0] === 'g@example.test');
+    ok(ce && JSON.parse(ce.body).text.includes('deposit today $595') && JSON.parse(ce.body).text.includes('balance $595'), 'group deposit: client email shows total, deposit and balance before paying');
+  }
   const { setStatus } = require('./_lib/store.js');
   await setStatus(getStore(), gref, 'paid');
   calls = [];

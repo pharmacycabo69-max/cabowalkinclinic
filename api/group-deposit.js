@@ -104,6 +104,19 @@ module.exports = async (req, res) => {
   const secret = process.env.STRIPE_SECRET_KEY;
   if (!secret) return send(res, page("Unavailable", `${head}<p class="warn">Card payments are not configured.</p>`, 503));
 
+  // Only one payable link per folio: a previous session that is still open is expired at Stripe first.
+  const prev = rec.depositLink && rec.depositLink.sessionId;
+  if (prev && rec.depositLink.expiresAt > Date.now() / 1000) {
+    try {
+      const x = await fetch(`${apiBase("STRIPE_API_BASE", "https://api.stripe.com")}/v1/checkout/sessions/${encodeURIComponent(prev)}/expire`, { method: "POST", headers: { Authorization: `Bearer ${secret}` }, signal: AbortSignal.timeout(10000) });
+      const xj = await x.json().catch(() => ({}));
+      if (!x.ok && !(xj.error && /status of complete|already expired|is not open/i.test(xj.error.message || ""))) {
+        console.error("group deposit: could not expire previous session", x.status);
+        return send(res, page("Check payment", `${head}<p class="warn">The previous deposit link could not be cancelled at Stripe. Check Stripe before sending a new link.</p>`, 409));
+      }
+      if (xj.status === "complete" || /status of complete/i.test((xj.error && xj.error.message) || "")) return send(res, page("Paid", `${head}<p class="warn">The previous link was already paid. Do not send another link.</p>`));
+    } catch { return send(res, page("Check payment", `${head}<p class="warn">Could not reach Stripe to cancel the previous link. Try again.</p>`, 502)); }
+  }
   const expiresAt = Math.floor(Date.now() / 1000) + 23 * 3600; // Stripe maximum is 24 h
   const p = new URLSearchParams({
     mode: "payment",
@@ -135,12 +148,12 @@ module.exports = async (req, res) => {
     });
     const data = await r.json();
     if (!r.ok || !data.url) { console.error("group deposit: Stripe error", r.status, data && data.error && data.error.type); return send(res, page("Stripe error", `${head}<p class="warn">Stripe did not create the link. Try again or collect the deposit another way.</p>`, 502)); }
-    const updated = await setStatus(store, ref, "deposit_link_sent", { confirmedAt: nowIso(), confirmChecks: CHECKS, depositLink: { url: data.url, sessionId: data.id || "", amountC: q.depositC, expiresAt: data.expires_at || expiresAt } });
+    const updated = await setStatus(store, ref, "deposit_link_sent", { confirmedAt: nowIso(), confirmChecks: CHECKS, depositLink: { url: data.url, sessionId: data.id || "", amountC: q.depositC, totalC: q.totalC, expiresAt: data.expires_at || expiresAt, previous: prev || "" } });
     if (who.email) {
       const es = rec.lang === "es";
       await emailClient(who.email, es ? `Anticipo de tu reserva de grupo ${ref}` : `Deposit for your group booking ${ref}`,
-        (es ? `Confirmamos disponibilidad para tu grupo (${q.people} personas, ${who.date}).\n\n${GROUP.summary(q, "es")}\n\nEnlace seguro para el anticipo del 50%: ${data.url}\nEl enlace vence en 23 horas.\nCada participante recibe una valoración médica individual antes de cualquier suero.\n\nCabo Walk-In Clinic · WhatsApp +52 624 226 1023`
-            : `We confirmed availability for your group (${q.people} people, ${who.date}).\n\n${GROUP.summary(q, "en")}\n\nSecure link for the 50% deposit: ${data.url}\nThe link expires in 23 hours.\nEvery participant has an individual medical assessment before any IV.\n\nCabo Walk-In Clinic · WhatsApp +52 624 226 1023`),
+        (es ? `Confirmamos disponibilidad para tu grupo (${q.people} personas, ${who.date}).\n\n${GROUP.summary(q, "es")}\n\nTotal ${GROUP.usd(q.totalC)} USD · anticipo hoy ${GROUP.usd(q.depositC)} USD · saldo ${GROUP.usd(q.balanceC)} USD el día del servicio.\nEnlace seguro para el anticipo del 50%: ${data.url}\nEl enlace vence en 23 horas.\nLa valoración médica individual se hace el día del servicio, antes de cada suero. Si el lugar niega el acceso y no podemos prestar el servicio, devolvemos lo pagado por el servicio no prestado.\n\nCabo Walk-In Clinic · WhatsApp +52 624 226 1023 (responde por WhatsApp)`
+            : `We confirmed availability for your group (${q.people} people, ${who.date}).\n\n${GROUP.summary(q, "en")}\n\nTotal ${GROUP.usd(q.totalC)} USD · deposit today ${GROUP.usd(q.depositC)} USD · balance ${GROUP.usd(q.balanceC)} USD on the day of the service.\nSecure link for the 50% deposit: ${data.url}\nThe link expires in 23 hours.\nThe individual medical assessment happens on the day of the service, before each IV. If the venue denies access and we cannot provide the service, we refund what was paid for the service not provided.\n\nCabo Walk-In Clinic · WhatsApp +52 624 226 1023 (please reply on WhatsApp)`),
         `grp-link-${ref}-${q.depositC}`).catch(() => {});
     }
     return send(res, page("Deposit link", linkView(updated || rec, who, q)));

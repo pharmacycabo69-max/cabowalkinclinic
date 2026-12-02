@@ -1,0 +1,25 @@
+// Team-only folio links (V12.1). The link carries an HMAC of the folio made with the register key: it reveals no secret
+// and only works for that folio. It is sent only in team emails, never to clients or analytics.
+const crypto = require("crypto");
+const SITE = process.env.SITE_URL || "https://www.cabowalkinclinic.com";
+
+function folioSig(store, ref) {
+  return crypto.createHmac("sha256", store.key).update("fol|" + ref).digest("hex").slice(0, 32);
+}
+function verifyFolioSig(store, ref, sig) {
+  const a = Buffer.from(folioSig(store, ref)), b = Buffer.from(String(sig || ""));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+const folioUrl = (store, ref) => `${SITE}/api/folio?ref=${encodeURIComponent(ref)}&sig=${folioSig(store, ref)}`;
+
+// Attention states the team sets from the folio page. Separate from the payment status (never overwrites "paid").
+const ATTENTION = {
+  confirmed: "Availability confirmed with the patient",
+  completed: "Service completed",
+  cancelled: "Cancelled",
+  no_show: "No-show",
+  not_suitable: "Not suitable after medical assessment",
+  test: "Test or duplicate (excluded from KPIs)",
+};
+
+module.exports = { folioSig, verifyFolioSig, folioUrl, ATTENTION };
