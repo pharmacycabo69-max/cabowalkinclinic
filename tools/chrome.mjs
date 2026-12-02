@@ -6,10 +6,12 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const vercel = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
-const redirected = new Set((vercel.redirects || []).map(r => r.source.replace(/\/?$/, '/')));
+const redirected = new Set((vercel.redirects || []).filter(r => !r.has).map(r => r.source.replace(/\/?$/, '/')));
 
 // EN <-> ES equivalents (only pages that really exist in both languages)
 export const PAIRS = {
+  '/iv-therapy/': '/es/sueros-iv-cabo/',
+  '/group-iv-therapy-los-cabos/': '/es/sueros-iv-para-grupos-cabo/',
   '/': '/es/',
   '/walk-in-clinic-doctor-cabo-san-lucas/': '/es/clinica-medica-cabo-san-lucas/',
   '/home-doctor/': '/es/medico-a-domicilio-cabo-san-lucas/',
@@ -39,6 +41,7 @@ const T = {
       ['/video-doctor-consultation/', 'Video visit', 'A doctor by video, from your room', '$59'],
       ['/home-doctor/', 'Doctor house call', 'Hotel, villa or yacht', '$189'],
       ['/iv-therapy/', 'IV therapy', 'After a medical screening', 'from $159'],
+      ['/group-iv-therapy-los-cabos/', 'Group IV', '6+ people: clinic, hotel, villa or yacht', '$119 pp'],
       ['/lab-tests/', 'Lab tests', 'Blood draws, hotel or clinic', 'Quote'],
       ['/radiology-x-ray-cabo-san-lucas/', 'X-ray', 'Licensed radiology team', 'Quote'],
       ['/nurse-care/', 'Nurse care', 'Wound care, injections, post-op', 'Quote'],
@@ -66,7 +69,8 @@ const T = {
       ['/es/clinica-medica-cabo-san-lucas/', 'Consulta en cl&iacute;nica', 'Sin cita, en el centro', '$99'],
       ['/es/videoconsulta-medica/', 'Videoconsulta', 'Un m&eacute;dico por video', '$59'],
       ['/es/medico-a-domicilio-cabo-san-lucas/', 'M&eacute;dico a domicilio', 'Hotel, villa o yate', '$189'],
-      ['/iv-therapy/', 'Terapia IV', 'Tras valoraci&oacute;n m&eacute;dica (en ingl&eacute;s)', 'desde $159'],
+      ['/es/sueros-iv-cabo/', 'Sueros IV', 'Tras valoraci&oacute;n m&eacute;dica', 'desde $159'],
+      ['/es/sueros-iv-para-grupos-cabo/', 'Sueros para grupos', '6+ personas: cl&iacute;nica, hotel, villa o yate', '$119 c/u'],
       ['/lab-tests/', 'Laboratorio', 'Toma de muestras (en ingl&eacute;s)', 'Cotizaci&oacute;n'],
       ['/radiology-x-ray-cabo-san-lucas/', 'Rayos X', 'Equipo de radiolog&iacute;a (en ingl&eacute;s)', 'Cotizaci&oacute;n'],
       ['/es/seguros-medicos-internacionales-cabo/', 'Seguros internacionales', 'EE. UU. y Canad&aacute;, sujeto a verificaci&oacute;n', ''],
@@ -78,7 +82,7 @@ const T = {
       visit: 'Vis&iacute;tanos', addr: 'Francisco I. Madero S/N, entre Vicente Guerrero y Miguel Hidalgo, Centro, 23450, Cabo San Lucas, B.C.S., M&eacute;xico',
       hours: 'Cl&iacute;nica: 9:00 a 23:00 todos los d&iacute;as, sin cita<br>Fuera de horario (23:00 a 09:00): con cita, confirmada por un m&eacute;dico<br>Solicitudes en l&iacute;nea 24/7',
       maps: 'C&oacute;mo llegar', care: 'Atenci&oacute;n', company: 'Cl&iacute;nica',
-      careLinks: [['/es/clinica-medica-cabo-san-lucas/', 'Consulta en cl&iacute;nica'], ['/es/videoconsulta-medica/', 'Videoconsulta'], ['/es/medico-a-domicilio-cabo-san-lucas/', 'M&eacute;dico a domicilio'], ['/iv-therapy/', 'Terapia IV (EN)'], ['/lab-tests/', 'Laboratorio (EN)'], ['/radiology-x-ray-cabo-san-lucas/', 'Rayos X (EN)']],
+      careLinks: [['/es/clinica-medica-cabo-san-lucas/', 'Consulta en cl&iacute;nica'], ['/es/videoconsulta-medica/', 'Videoconsulta'], ['/es/medico-a-domicilio-cabo-san-lucas/', 'M&eacute;dico a domicilio'], ['/es/sueros-iv-cabo/', 'Sueros IV'], ['/lab-tests/', 'Laboratorio (EN)'], ['/radiology-x-ray-cabo-san-lucas/', 'Rayos X (EN)']],
       coLinks: [['/about/', 'Equipo (EN)'], ['/es/seguros-medicos-internacionales-cabo/', 'Seguros internacionales'], ['/es/contacto/', 'Contacto y ubicaci&oacute;n'], ['/es/reservar/', 'Reservar en l&iacute;nea'], ['/privacy-policy/', 'Aviso de privacidad (EN)'], ['/refund-policy/', 'Reembolsos (EN)']],
       badges: ['Precios en USD con impuestos incluidos', 'M&eacute;dicos con c&eacute;dula', 'Seguros de EE. UU. y Canad&aacute;, sujeto a verificaci&oacute;n'],
       fine: '&copy; 2026 Cabo Walk-In Clinic. Este sitio ofrece informaci&oacute;n general y no sustituye una consulta m&eacute;dica. La videoconsulta tiene l&iacute;mites: el m&eacute;dico puede pedirte acudir a la cl&iacute;nica o a un hospital. <strong>No es un servicio de emergencias &mdash; llama al 911.</strong>',

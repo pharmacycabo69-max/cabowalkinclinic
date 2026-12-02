@@ -42,12 +42,12 @@
     },
     {
       "source": "/bachelor-party-iv-drip-cabo/",
-      "destination": "/hangover-iv-drip-cabo-san-lucas/",
+      "destination": "/group-iv-therapy-los-cabos/",
       "permanent": true
     },
     {
       "source": "/bachelorette-party-iv-cabo-san-lucas/",
-      "destination": "/hangover-iv-drip-cabo-san-lucas/",
+      "destination": "/group-iv-therapy-los-cabos/",
       "permanent": true
     },
     {
@@ -82,7 +82,7 @@
     },
     {
       "source": "/corporate-retreat-group-iv-los-cabos/",
-      "destination": "/iv-therapy/",
+      "destination": "/group-iv-therapy-los-cabos/",
       "permanent": true
     },
     {
@@ -202,11 +202,6 @@
     },
     {
       "source": "/glutathione-beauty-iv-cabo-san-lucas/",
-      "destination": "/iv-therapy/",
-      "permanent": true
-    },
-    {
-      "source": "/group-iv-therapy-los-cabos/",
       "destination": "/iv-therapy/",
       "permanent": true
     },
@@ -537,7 +532,7 @@
     },
     {
       "source": "/wedding-party-group-iv-los-cabos/",
-      "destination": "/iv-therapy/",
+      "destination": "/group-iv-therapy-los-cabos/",
       "permanent": true
     },
     {
@@ -1465,7 +1460,7 @@
           "value": "899"
         }
       ],
-      "destination": "/hangover-iv-drip-cabo-san-lucas/",
+      "destination": "/group-iv-therapy-los-cabos/",
       "permanent": true
     },
     {
@@ -1477,7 +1472,7 @@
           "value": "897"
         }
       ],
-      "destination": "/hangover-iv-drip-cabo-san-lucas/",
+      "destination": "/group-iv-therapy-los-cabos/",
       "permanent": true
     },
     {
@@ -1561,7 +1556,7 @@
           "value": "946"
         }
       ],
-      "destination": "/iv-therapy/",
+      "destination": "/group-iv-therapy-los-cabos/",
       "permanent": true
     },
     {
@@ -1849,7 +1844,7 @@
           "value": "978"
         }
       ],
-      "destination": "/iv-therapy/",
+      "destination": "/group-iv-therapy-los-cabos/",
       "permanent": true
     },
     {
@@ -2641,7 +2636,7 @@
           "value": "901"
         }
       ],
-      "destination": "/iv-therapy/",
+      "destination": "/group-iv-therapy-los-cabos/",
       "permanent": true
     },
     {

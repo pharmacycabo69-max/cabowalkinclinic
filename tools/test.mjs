@@ -53,6 +53,22 @@ for (const { p, h } of live) {
   ok([...mt.matchAll(/\$119\b/g)].every(m => /person|persona|group|grupo/i.test(mt.slice(Math.max(0, m.index - 160), m.index + 160))), `${p}: $119 appears only as the group per-person price`);
 }
 
+// ---------- 1b. V12 IV widget data = master catalog ----------
+{
+  const js = readFileSync(join(root, 'assets/iv/iv.v1.js'), 'utf8');
+  const m = js.match(/\/\*IVDATA\*\/var IV = (\{[\s\S]*?\});\/\*IVDATA-END\*\//);
+  const IVD = m ? JSON.parse(m[1]) : { drips: {}, group: {} };
+  ok(Object.keys(IVD.drips).length >= 8, 'IV widget: data generated (node tools/iv.mjs)');
+  for (const [k, d] of Object.entries(IVD.drips)) ok(S[k] && d.p === S[k].price && d.n.en === S[k].en && d.n.es === S[k].es, `IV widget: ${k} price and name match the catalog`);
+  ok(IVD.group.pp === CAT.groupIv.pricePerPerson && IVD.group.min === CAT.groupIv.minEligible && JSON.stringify(IVD.group.eligible) === JSON.stringify(CAT.groupIv.eligible), 'IV widget: group rule matches the catalog');
+  ok(!/gtag\([^)]*items|cwcTrack\([^)]*(items|drip|k\b)/.test(js), 'IV widget: drip choices never passed to analytics');
+  for (const p of ['iv-therapy', 'group-iv-therapy-los-cabos', 'es/sueros-iv-cabo', 'es/sueros-iv-para-grupos-cabo']) {
+    const h = readFileSync(join(root, p, 'index.html'), 'utf8');
+    ok(h.includes('/assets/iv/iv.v1.js') && h.includes('/assets/iv/iv.v1.css'), `/${p}/: IV widget assets loaded`);
+    ok(/Illustration|Ilustraci/.test(js) && !/beauty-glow/.test(h + js), `/${p}/: illustrations labelled, no cosmetic image`);
+  }
+}
+
 // ---------- 2. claims ----------
 for (const { p, h } of live) {
   const t = text(main(h)).replace(/(online requests( received)?|solicitudes en l(?:í|&iacute;)nea) 24\/7/gi, '');
