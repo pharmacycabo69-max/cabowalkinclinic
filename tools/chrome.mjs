@@ -19,6 +19,7 @@ export const PAIRS = {
   '/insurance-billing-cabo/': '/es/seguros-medicos-internacionales-cabo/',
   '/contact/': '/es/contacto/',
   '/book/': '/es/reservar/',
+  '/refund-policy/': '/es/politica-de-reembolso/',
 };
 const ES2EN = Object.fromEntries(Object.entries(PAIRS).map(([a, b]) => [b, a]));
 
@@ -83,7 +84,7 @@ const T = {
       hours: 'Cl&iacute;nica: 9:00 a 23:00 todos los d&iacute;as, sin cita<br>Fuera de horario (23:00 a 09:00): con cita, confirmada por un m&eacute;dico<br>Solicitudes en l&iacute;nea 24/7',
       maps: 'C&oacute;mo llegar', care: 'Atenci&oacute;n', company: 'Cl&iacute;nica',
       careLinks: [['/es/clinica-medica-cabo-san-lucas/', 'Consulta en cl&iacute;nica'], ['/es/videoconsulta-medica/', 'Videoconsulta'], ['/es/medico-a-domicilio-cabo-san-lucas/', 'M&eacute;dico a domicilio'], ['/es/sueros-iv-cabo/', 'Sueros IV'], ['/lab-tests/', 'Laboratorio (EN)'], ['/radiology-x-ray-cabo-san-lucas/', 'Rayos X (EN)']],
-      coLinks: [['/about/', 'Equipo (EN)'], ['/es/seguros-medicos-internacionales-cabo/', 'Seguros internacionales'], ['/es/contacto/', 'Contacto y ubicaci&oacute;n'], ['/es/reservar/', 'Reservar en l&iacute;nea'], ['/privacy-policy/', 'Aviso de privacidad (EN)'], ['/refund-policy/', 'Reembolsos (EN)']],
+      coLinks: [['/about/', 'Equipo (EN)'], ['/es/seguros-medicos-internacionales-cabo/', 'Seguros internacionales'], ['/es/contacto/', 'Contacto y ubicaci&oacute;n'], ['/es/reservar/', 'Reservar en l&iacute;nea'], ['/privacy-policy/', 'Aviso de privacidad (EN)'], ['/es/politica-de-reembolso/', 'Pol&iacute;tica de reembolso']],
       badges: ['Precios en USD con impuestos incluidos', 'M&eacute;dicos con c&eacute;dula', 'Seguros de EE. UU. y Canad&aacute;, sujeto a verificaci&oacute;n'],
       fine: '&copy; 2026 Cabo Walk-In Clinic. Este sitio ofrece informaci&oacute;n general y no sustituye una consulta m&eacute;dica. La videoconsulta tiene l&iacute;mites: el m&eacute;dico puede pedirte acudir a la cl&iacute;nica o a un hospital. <strong>No es un servicio de emergencias &mdash; llama al 911.</strong>',
       legal: 'Responsable sanitaria: Dra. Rosibel N&uacute;&ntilde;ez Rojo &middot; C&eacute;dula profesional 7408277 &middot; Aviso de funcionamiento 2603045036X00153',
@@ -151,7 +152,7 @@ export function applyChrome(html, path) {
   if (en && es && existsSync(join(root, es, 'index.html'))) {
     const base = 'https://www.cabowalkinclinic.com';
     const alt = `<link rel="alternate" hreflang="en" href="${base}${en}">\n<link rel="alternate" hreflang="es" href="${base}${es}">\n<link rel="alternate" hreflang="x-default" href="${base}${en}">\n`;
-    h = h.replace(/(<link rel="canonical"[^>]*>)\n?/, `$1\n${alt}`);
+    h = h.replace(/(<link rel="canonical"[^>]*>)\n?/, (_, l) => `${l}\n${alt}`);
   }
   if (lang === 'es') h = h.replace(/<html lang="[^"]*"/, '<html lang="es"');
   // mobile action bar (V6): Book + Call + Directions + WhatsApp (idempotent)

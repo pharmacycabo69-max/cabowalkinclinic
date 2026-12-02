@@ -30,7 +30,7 @@ ok(live.length >= 40, 'expected >=40 live pages, got ' + live.length);
 // ---------- 1. master catalog: one source for checkout, request API and wizard ----------
 const CAT = require('./_catalog.json');
 const S = CAT.services;
-const wiz = readFileSync(join(root, 'assets/book/book.v12.js'), 'utf8');
+const wiz = readFileSync(join(root, 'assets/book/book.v13.js'), 'utf8');
 const SVm = wiz.match(/\/\*SV\*\/var SV = (\[[\s\S]*?\]);\/\*SV-END\*\//);
 const SV = SVm ? JSON.parse(SVm[1]) : [];
 ok(SV.length === Object.keys(S).length, 'wizard catalog generated from api/_catalog.json (run node tools/catalog.mjs)');
@@ -55,7 +55,7 @@ for (const { p, h } of live) {
 
 // ---------- 1b. V12 IV widget data = master catalog ----------
 {
-  const js = readFileSync(join(root, 'assets/iv/iv.v1.js'), 'utf8');
+  const js = readFileSync(join(root, 'assets/iv/iv.v2.js'), 'utf8');
   const m = js.match(/\/\*IVDATA\*\/var IV = (\{[\s\S]*?\});\/\*IVDATA-END\*\//);
   const IVD = m ? JSON.parse(m[1]) : { drips: {}, group: {} };
   ok(Object.keys(IVD.drips).length >= 8, 'IV widget: data generated (node tools/iv.mjs)');
@@ -64,7 +64,7 @@ for (const { p, h } of live) {
   ok(!/gtag\([^)]*items|cwcTrack\([^)]*(items|drip|k\b)/.test(js), 'IV widget: drip choices never passed to analytics');
   for (const p of ['iv-therapy', 'group-iv-therapy-los-cabos', 'es/sueros-iv-cabo', 'es/sueros-iv-para-grupos-cabo']) {
     const h = readFileSync(join(root, p, 'index.html'), 'utf8');
-    ok(h.includes('/assets/iv/iv.v1.js') && h.includes('/assets/iv/iv.v1.css'), `/${p}/: IV widget assets loaded`);
+    ok(h.includes('/assets/iv/iv.v2.js') && h.includes('/assets/iv/iv.v2.css'), `/${p}/: IV widget assets loaded`);
     ok(/Illustration|Ilustraci/.test(js) && !/beauty-glow/.test(h + js), `/${p}/: illustrations labelled, no cosmetic image`);
   }
 }
@@ -97,6 +97,35 @@ ok(!/T(?:&eacute;|é)cnico Radi(?:&oacute;|ó)logo/.test(pages.map(x => x.h).joi
 for (const { p, h } of live) ok(!/(\bCT\b|\bMRI\b|ultrasound|tomograf|resonancia|ultrasonido)[^.<]{0,60}(Quote|Cotizaci)/i.test(text(main(h))), `${p}: no CT / MRI / ultrasound offer until confirmed`);
 for (const { p, h } of live) ok(!/X-ray at our|portable unit at your|our X-ray room|in-house X-ray|rayos X en nuestra cl/i.test(h), `${p}: no own radiology facility or unconfirmed portable X-ray claim (incl. schema)`);
 
+// ---------- 4b. V12.1 claims, policy and copy ----------
+for (const { p, h } of live) {
+  const t = text(main(h));
+  ok(!/\b(CT|MRI)\b|ultrasound|tomograf|resonancia|ultrasonido|ecograf/i.test(t) || /do not offer CT, MRI or ultrasound|no ofrecemos/i.test(t), `${p}: CT / MRI / ultrasound only mentioned as not offered`);
+  ok(!/partner hospital|hospital aliado|hospital asociado/i.test(h), `${p}: no unsigned hospital partnership`);
+  ok(!/free (in-home )?assessment|assessment is free|valoraci[oó]n gratuita|evaluaci[oó]n gratuita/i.test(h), `${p}: no free assessment promise`);
+  ok(!/<meta (name|property)="[a-z:]*" content="[^"]*"[a-z:]+" content=/.test(h), `${p}: meta tags not corrupted by $1 back-references`);
+}
+ok(vercel.redirects.some(r => r.source === '/x-ray-imaging-cabo/' && r.destination === '/radiology-x-ray-cabo-san-lucas/'), 'CT/MRI page redirects to the X-ray page');
+{
+  const vid = readFileSync(join(root, 'video-doctor-consultation/index.html'), 'utf8');
+  ok(!/pay the 50% deposit/i.test(text(main(vid))) && /Nothing is charged online/.test(vid), 'video page: never asks for an online deposit');
+  const en = readFileSync(join(root, 'refund-policy/index.html'), 'utf8'), es = readFileSync(join(root, 'es/politica-de-reembolso/index.html'), 'utf8');
+  ok(/venue denies access/.test(en) && /refund what was paid for the service not provided/.test(en), 'refund policy EN: venue access rule');
+  ok(/niega el acceso/.test(es) && /devolvemos lo pagado por el servicio no prestado/.test(es) && /<html lang="es"/.test(es), 'refund policy ES: venue access rule, lang es');
+  ok(/on the day of the service, before each IV/.test(en) && /el día del servicio, antes de cada suero/.test(es), 'refund policy: assessment timing');
+  ok(/No charges, penalties or surcharges are ever added automatically/.test(en) && /Nunca se agregan cargos, penalizaciones ni recargos automáticos/.test(es), 'refund policy: no automatic penalties');
+  ok(/hreflang="es" href="https:\/\/www\.cabowalkinclinic\.com\/es\/politica-de-reembolso\/"/.test(en), 'refund policy: hreflang pair');
+  ok(/politica-de-reembolso/.test(readFileSync(join(root, 'sitemap.xml'), 'utf8')), 'refund policy ES in sitemap');
+  const iv2 = readFileSync(join(root, 'assets/iv/iv.v2.js'), 'utf8');
+  ok(/Request availability/.test(iv2) && /Solicitar disponibilidad/.test(iv2), 'IV widget: request label for request-mode drips');
+  ok(/on the day of the service, before their IV/.test(iv2) && !/each participant has an individual medical assessment, availability/.test(iv2), 'IV widget: consent follows the real order (deposit after confirmation, assessment on the day)');
+  ok(/data-pick/.test(iv2) && /X\.howReq/.test(iv2), 'IV widget: comparator has a booking action and how-to-book row');
+  ok(/sessionStorage/.test(iv2) && /data-fe=/.test(iv2) && /data-mini/.test(iv2), 'IV widget: draft kept, field errors, summary next to the action');
+  ok(/T\.balRow/.test(wiz) && /balRow: 'Balance after the service'/.test(wiz) && /send: 'Request availability'/.test(wiz) && /send: 'Solicitar disponibilidad'/.test(wiz), 'wizard: balance before paying and request label');
+  const ivp = readFileSync(join(root, 'iv-therapy/index.html'), 'utf8');
+  ok(/<p class="ivx-jump"><a href="#iv-menu">/.test(ivp) && /group-iv-therapy-los-cabos\/#group-builder/.test(ivp), '/iv-therapy/: catalog and group calculator reachable from the hero');
+}
+
 // ---------- 5. tracking + tags ----------
 const track = readFileSync(join(root, 'assets/shared/track.v4.js'), 'utf8');
 ok(/link_url:h\.split\('\?'\)\[0\]/.test(track), 'track.v4 strips WhatsApp ?text= from analytics');
@@ -106,7 +135,7 @@ for (const { p, h } of live) {
   ok(/AW-16881895258/.test(h), `${p}: Google Ads tag present`);
   ok(/\/assets\/shared\/track\.v4\.js/.test(h), `${p}: conversion tracking script present`);
   ok(!/track\.v[23]\.js|book\.v([89]|10)\.js|site\.v[23]\.js/.test(h), `${p}: no stale asset versions`);
-  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v12.js/.test(h), `${p}: booking wizard v12 loaded`);
+  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v13.js/.test(h), `${p}: booking wizard v13 loaded`);
   ok(!/\b5 PM\b|5:00 PM|09:00-17:00|9:00 a 17:00/.test(h), `${p}: hours are 9:00-23:00 (owner 2026-11-29)`);
   const sb = (h.match(/<div class="stickybar">[\s\S]*?<\/div>/) || [''])[0];
   if (sb) ok(/tel:\+526242261023/.test(sb) && /maps\.app\.goo\.gl/.test(sb) && /wa\.me/.test(sb), `${p}: mobile bar has call, directions and WhatsApp`);

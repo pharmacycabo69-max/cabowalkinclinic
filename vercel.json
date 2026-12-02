@@ -2650,6 +2650,11 @@
       ],
       "destination": "/nurse-care/",
       "permanent": true
+    },
+    {
+      "source": "/x-ray-imaging-cabo/",
+      "destination": "/radiology-x-ray-cabo-san-lucas/",
+      "permanent": true
     }
   ],
   "headers": [

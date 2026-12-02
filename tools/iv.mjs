@@ -1,6 +1,6 @@
 // V12 IV catalog + group pages. Single source: api/_catalog.json (prices, names, group rule) + tools/iv.data.mjs (copy).
 // usage: node tools/iv.mjs   (run after any catalog or copy change; tests check the widget data matches the catalog)
-//  1. writes the widget data into assets/iv/iv.v1.js (IVDATA markers)
+//  1. writes the widget data into assets/iv/iv.v2.js (IVDATA markers)
 //  2. updates /iv-therapy/ in place (catalog section, group FAQ, hreflang, assets)
 //  3. builds /group-iv-therapy-los-cabos/, /es/sueros-iv-cabo/ and /es/sueros-iv-para-grupos-cabo/ from the site shells
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -15,7 +15,7 @@ const CAT = JSON.parse(rd('api/_catalog.json'));
 const S = CAT.services, G = CAT.groupIv;
 const SITE = 'https://www.cabowalkinclinic.com';
 const KEYS = Object.keys(DRIPS);
-const ASSET_CSS = '/assets/iv/iv.v1.css', ASSET_JS = '/assets/iv/iv.v1.js';
+const ASSET_CSS = '/assets/iv/iv.v2.css', ASSET_JS = '/assets/iv/iv.v2.js';
 const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const usd = (n) => '$' + Number(n).toLocaleString('en-US');
 
@@ -23,12 +23,12 @@ const usd = (n) => '$' + Number(n).toLocaleString('en-US');
 const data = {
   wa: CAT.business.whatsapp,
   group: { pp: G.pricePerPerson, min: G.minEligible, max: G.maxPeople, share: G.depositShare, settings: G.settings, eligible: G.eligible },
-  drips: Object.fromEntries(KEYS.map((k) => [k, { p: S[k].price, n: { en: S[k].en, es: S[k].es }, cat: DRIPS[k].cat, img: DRIPS[k].img, w: DRIPS[k].w, h: DRIPS[k].h, en: DRIPS[k].en, es: DRIPS[k].es }])),
+  drips: Object.fromEntries(KEYS.map((k) => [k, { p: S[k].price, pay: S[k].payment, n: { en: S[k].en, es: S[k].es }, cat: DRIPS[k].cat, img: DRIPS[k].img, w: DRIPS[k].w, h: DRIPS[k].h, en: DRIPS[k].en, es: DRIPS[k].es }])),
   ui: UI,
 };
 for (const k of KEYS) if (!S[k] || S[k].group !== 'iv') throw new Error('not an IV service: ' + k);
 {
-  const f = 'assets/iv/iv.v1.js', src = rd(f);
+  const f = ASSET_JS.slice(1), src = rd(f);
   const out = src.replace(/\/\*IVDATA\*\/[\s\S]*?\/\*IVDATA-END\*\//, `/*IVDATA*/var IV = ${JSON.stringify(data)};/*IVDATA-END*/`);
   if (out === src && !src.includes(JSON.stringify(data))) throw new Error('IVDATA markers not found');
   wr(f, out);
@@ -67,6 +67,7 @@ const hreflang = (en, es) => `<link rel="alternate" hreflang="en" href="${SITE}$
 // String.replace with a function: page text contains "$1…" prices that must never be read as back-references.
 const sub = (h, re, f) => h.replace(re, typeof f === 'function' ? f : () => f);
 function withAssets(h) {
+  h = h.replace(/\/assets\/iv\/iv\.v\d+\.css/g, () => ASSET_CSS).replace(/\/assets\/iv\/iv\.v\d+\.js/g, () => ASSET_JS);
   if (!h.includes(ASSET_CSS)) h = sub(h, /<link rel="stylesheet" href="\/assets\/shared\/cwc\.[^"]+\.css">/, (m) => `${m}\n<link rel="stylesheet" href="${ASSET_CSS}">`);
   if (!h.includes(ASSET_JS)) h = sub(h, '</body>', `<script src="${ASSET_JS}" defer></script>\n</body>`);
   return h;
@@ -103,6 +104,8 @@ const EN_FAQ_PRICE = ['How much is IV hydration?', `Hydration and recovery drips
     `<div class="incl"><div><b>Included</b><ul><li>Medical screening</li><li>Nurse-administered IV</li><li>Physician supervision</li></ul></div><div><b>Not included</b><ul><li>Doctor visit if the screening shows you need one</li><li>Medicines beyond the drip</li></ul></div></div>` +
     `<div id="iv-catalog" class="ivc">${staticList('en')}</div>${promo('en')}</div></section>`;
   h = sub(h, /<section class="sec alt" aria-labelledby="pr-t"[\s\S]*?<\/section>/, sec);
+  h = h.replace(/<p class="ivx-jump">[\s\S]*?<\/p>/g, '');
+  h = sub(h, /(<div class="ctas">[\s\S]*?<\/div>)/, (m) => `${m}<p class="ivx-jump"><a href="#iv-menu">See all drips &amp; prices</a><a href="${L.en.grp}#group-builder">Group of ${G.minEligible}+? ${usd(G.pricePerPerson)} per person</a></p>`);
   h = sub(h, /<li><a href="[^"]*"( data-book="[^"]*")?>Group bookings <span>[^<]*<\/span><\/a><\/li>/, `<li><a href="${L.en.grp}">Group bookings <span>$${G.pricePerPerson} pp</span></a></li>`);
   h = h.replace(/Hydration and recovery drips are \$159 USD, other drips \$169, (Total Wellness \$189, )?NAD\+ \$279, tax included\.[^<"]*/g, () => EN_FAQ_PRICE[1]);
   h = h.replace(/<link rel="alternate" hreflang="[^"]*" href="[^"]*">\n?/g, '');
@@ -119,7 +122,7 @@ const GRP_EN_FAQ = [
   ['Can each person choose a different drip?', 'Yes. Any mix of eligible drips counts toward the minimum, including Total Wellness. NAD+ keeps its own price ($279) and does not count toward the minimum.'],
   ['When do we pay the deposit?', 'Only after we confirm venue access, medical staff, supplies and capacity. Then we send a secure link for the 50% deposit. The balance follows the conditions confirmed for your booking.'],
   ['Can you come to our hotel, villa or yacht?', 'Yes, where the venue allows it. We cannot guarantee access to any hotel or marina. If the venue denies access and we cannot provide the service, the amount paid for the service not provided is refunded.'],
-  ['Does everyone get an IV?', 'Each participant has an individual medical assessment first. The physician may decide an IV is not appropriate for someone; conditions for that case are confirmed with you before you pay the deposit.'],
+  ['Does everyone get an IV?', 'No IV is guaranteed. On the day of the service, each participant has an individual medical assessment before their IV, and the physician may decide an IV is not appropriate for someone. How that changes your quote is reviewed with you in writing; nothing is charged automatically.'],
   ['Are there travel fees or extra charges?', 'No travel fee is added. If an extraordinary cost applies (for example, boat transfer to a yacht offshore), we tell you and you accept it before paying. Group pricing is not combined with other discounts.'],
 ];
 const condEn = [
@@ -127,7 +130,7 @@ const condEn = [
   ['NAD+ separate', 'NAD+ keeps its $279 price and does not count toward the minimum.'],
   ['Deposit after confirmation', '50% deposit by secure link, only after we confirm access, staff, supplies and capacity.'],
   ['Venue access', 'Not guaranteed. If access is denied and we cannot provide the service, the amount paid for it is refunded.'],
-  ['Medical assessment', 'Every participant is assessed individually before any IV.'],
+  ['Medical assessment', 'On the day of the service, each participant is assessed individually before their IV. The physician may decide an IV is not appropriate for someone.'],
   ['No hidden fees', 'No travel fee. Any extraordinary cost is explained and accepted before payment.'],
 ];
 const condHtml = (c) => '<ul class="ivx-cond">' + c.map(([b, t]) => `<li><b>${e(b)}</b>${e(t)}</li>`).join('') + '</ul>';
@@ -141,10 +144,10 @@ const grpMain = (lang, faq, cond) => {
     `<section class="sec alt" aria-labelledby="gb-t" id="group-builder"><div class="wrap"><span class="eyebrow">${es ? 'Cotización en línea' : 'Online quote'}</span><h2 id="gb-t">${es ? 'Arma la cotización de tu grupo' : 'Build your group quote'}</h2>` +
     `<p class="sub">${es ? 'Elige lugar, fecha y sueros. Ves el total, el ahorro y el anticipo al momento. No se cobra nada al enviar.' : 'Choose the place, date and drips. You see the total, savings and deposit instantly. Nothing is charged when you send it.'}</p>` +
     `<div id="iv-group"><noscript><p>${es ? 'Activa JavaScript o escríbenos por' : 'Enable JavaScript or message us on'} <a href="https://wa.me/${CAT.business.whatsapp}">WhatsApp</a>.</p></noscript></div></div></section>` +
-    `<section class="sec" aria-labelledby="cd-t"><div class="wrap"><span class="eyebrow">${es ? 'Condiciones' : 'Conditions'}</span><h2 id="cd-t">${es ? 'Condiciones claras antes de pagar' : 'Clear conditions before you pay'}</h2>${condHtml(cond)}<p class="ivc-note">${es ? 'Precios en USD, impuestos incluidos. El precio de grupo no se combina con otros descuentos.' : 'Prices in USD, tax included. Group pricing is not combined with other discounts.'} <a href="/refund-policy/">${es ? 'Política de reembolso' : 'Refund policy'}</a>.</p></div></section>` +
+    `<section class="sec" aria-labelledby="cd-t"><div class="wrap"><span class="eyebrow">${es ? 'Condiciones' : 'Conditions'}</span><h2 id="cd-t">${es ? 'Condiciones claras antes de pagar' : 'Clear conditions before you pay'}</h2>${condHtml(cond)}<p class="ivc-note">${es ? 'Precios en USD, impuestos incluidos. El precio de grupo no se combina con otros descuentos.' : 'Prices in USD, tax included. Group pricing is not combined with other discounts.'} <a href="${es ? '/es/politica-de-reembolso/' : '/refund-policy/'}">${es ? 'Política de reembolso' : 'Refund policy'}</a>.</p></div></section>` +
     `<section class="sec alt" aria-labelledby="st-t"><div class="wrap"><span class="eyebrow">${es ? 'Cómo funciona' : 'How it works'}</span><h2 id="st-t">${es ? 'Cinco pasos' : 'Five steps'}</h2><ol class="steps4">` +
-    (es ? ['Envías la solicitud|Recibes un folio al momento.', 'Confirmamos|Acceso al lugar, personal, materiales y capacidad.', 'Anticipo|Te enviamos un enlace seguro para el 50%.', 'Valoración|Cada participante, antes de cualquier suero.', 'Sesión|En el lugar y horario confirmados.']
-        : ['Send the request|You get a folio right away.', 'We confirm|Venue access, staff, supplies and capacity.', 'Deposit|We send a secure link for the 50%.', 'Assessment|Each participant, before any IV.', 'Session|At the confirmed place and time.']).map((x) => { const [b, s] = x.split('|'); return `<li><b>${b}</b><span>${s}</span></li>`; }).join('') +
+    (es ? ['Envías la solicitud|Recibes un folio al momento.', 'Confirmamos|Acceso al lugar, personal, materiales y capacidad.', 'Anticipo|Te enviamos un enlace seguro para el 50%.', 'Valoración|El día del servicio, antes de cada suero.', 'Sesión|En el lugar y horario confirmados.']
+        : ['Send the request|You get a folio right away.', 'We confirm|Venue access, staff, supplies and capacity.', 'Deposit|We send a secure link for the 50%.', 'Assessment|On the day of the service, before each IV.', 'Session|At the confirmed place and time.']).map((x) => { const [b, s] = x.split('|'); return `<li><b>${b}</b><span>${s}</span></li>`; }).join('') +
     `</ol></div></section>` +
     `<section class="sec" aria-labelledby="mn-t"><div class="wrap"><span class="eyebrow">${es ? 'Menú' : 'Menu'}</span><h2 id="mn-t">${es ? 'Sueros disponibles' : 'Available drips'}</h2><p class="sub"><a href="${L[lang].url}">${es ? 'Ver el catálogo completo con detalles y comparador' : 'See the full catalog with details and compare'}</a></p>${staticList(lang)}</div></section>` +
     `<section class="sec alt"><div class="wrap"><h2>${es ? 'Preguntas frecuentes' : 'Frequently asked questions'}</h2>${faqHtml(faq)}<p class="note">${es ? 'Dolor de pecho, dificultad para respirar o signos de derrame son emergencias: <strong>llama al 911</strong>.' : 'Chest pain, trouble breathing or stroke signs are emergencies: <strong>call 911</strong>.'}</p></div></section>`;
@@ -160,7 +163,7 @@ const GRP_ES_FAQ = [
   ['¿Cada persona puede elegir un suero distinto?', 'Sí. Cualquier combinación de sueros elegibles cuenta para el mínimo, incluido Total Wellness. NAD+ conserva su precio ($279) y no cuenta para el mínimo.'],
   ['¿Cuándo se paga el anticipo?', 'Solo después de confirmar acceso al lugar, personal médico, materiales y capacidad. Entonces enviamos un enlace seguro para el anticipo del 50%. El saldo sigue las condiciones confirmadas de la reserva.'],
   ['¿Pueden ir a nuestro hotel, villa o yate?', 'Sí, cuando el lugar lo permite. No garantizamos el acceso a ningún hotel o marina. Si el lugar niega el acceso y no podemos prestar el servicio, se reembolsa lo pagado por el servicio no prestado.'],
-  ['¿Todos reciben suero?', 'Cada participante recibe primero una valoración médica individual. El médico puede decidir que un suero no es adecuado para alguien; las condiciones para ese caso se confirman contigo antes de pagar el anticipo.'],
+  ['¿Todos reciben suero?', 'No se garantiza un suero para cada persona. El día del servicio, cada participante recibe una valoración médica individual antes de su suero, y el médico puede decidir que un suero no es adecuado para alguien. Cómo cambia tu cotización se revisa contigo por escrito; nunca se cobra nada automáticamente.'],
   ['¿Hay cargos por traslado o extras?', 'No se agrega cargo por traslado. Si existe un costo extraordinario (por ejemplo, traslado en lancha a un yate), te lo informamos y lo aceptas antes de pagar. El precio de grupo no se combina con otros descuentos.'],
 ];
 const condEs = [
@@ -168,7 +171,7 @@ const condEs = [
   ['NAD+ aparte', 'NAD+ conserva su precio de $279 y no cuenta para el mínimo.'],
   ['Anticipo tras confirmar', 'Anticipo del 50% con enlace seguro, solo después de confirmar acceso, personal, materiales y capacidad.'],
   ['Acceso al lugar', 'No garantizado. Si niegan el acceso y no podemos prestar el servicio, se reembolsa lo pagado por él.'],
-  ['Valoración médica', 'Cada participante se valora de forma individual antes de cualquier suero.'],
+  ['Valoración médica', 'El día del servicio, cada participante se valora de forma individual antes de su suero. El médico puede decidir que un suero no es adecuado para alguien.'],
   ['Sin cargos ocultos', 'Sin cargo por traslado. Cualquier costo extraordinario se explica y acepta antes de pagar.'],
 ];
 build('es/clinica-medica-cabo-san-lucas/index.html', 'es/sueros-iv-para-grupos-cabo/index.html',

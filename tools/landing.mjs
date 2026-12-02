@@ -77,16 +77,16 @@ for (const d of PAGES) {
   if (existsSync(f)) h = readFileSync(f, 'utf8');
   else { // new page from the walk-in template head
     mkdirSync(join(root, d.path), { recursive: true });
-    h = tpl.replace(/https:\/\/www\.cabowalkinclinic\.com\/walk-in-clinic-doctor-cabo-san-lucas\//g, `https://www.cabowalkinclinic.com${d.path}`)
-      .replace(/"position": 2, "name": "[^"]*"/, `"position": 2, "name": "${d.crumb}"`).replace(/<link rel="alternate"[^>]*>\n?/g, '');
+    h = tpl.replace(/https:\/\/www\.cabowalkinclinic\.com\/walk-in-clinic-doctor-cabo-san-lucas\//g, () => `https://www.cabowalkinclinic.com${d.path}`)
+      .replace(/"position": 2, "name": "[^"]*"/, () => `"position": 2, "name": "${d.crumb}"`).replace(/<link rel="alternate"[^>]*>\n?/g, '');
   }
-  h = h.replace(/<main id="main"[\s\S]*<\/main>/, build(d));
-  if (d.title) h = h.replace(/<title>[\s\S]*?<\/title>/, `<title>${d.title}</title>`).replace(/(<meta property="og:title" content=")[^"]*/, `$1${d.title}`);
-  if (d.desc) h = h.replace(/(<meta name="description" content=")[^"]*/, `$1${d.desc}`).replace(/(<meta property="og:description" content=")[^"]*/, `$1${d.desc}`);
+  h = h.replace(/<main id="main"[\s\S]*<\/main>/, () => build(d));
+  if (d.title) h = h.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${d.title}</title>`).replace(/(<meta property="og:title" content=")[^"]*/, (_, a) => a + d.title);
+  if (d.desc) h = h.replace(/(<meta name="description" content=")[^"]*/, (_, a) => a + d.desc).replace(/(<meta property="og:description" content=")[^"]*/, (_, a) => a + d.desc);
   const sb = d.ctas[0] === 'wa'
     ? `<a class="btn btn--wa" href="${WA(d.waText)}" target="_blank" rel="noopener">${d.stickyLabel}</a>`
     : `<a class="btn btn--call" href="/book/${d.svc ? `?service=${d.svc}` : ''}" data-book="${d.svc || ''}">${d.stickyLabel || d.bookLabel}</a>`;
-  h = h.replace(/<div class="stickybar">[\s\S]*?<\/div>(?=\s*<script)/, `<div class="stickybar">${sb}</div>`);
+  h = h.replace(/<div class="stickybar">[\s\S]*?<\/div>(?=\s*<script)/, () => `<div class="stickybar">${sb}</div>`);
   writeFileSync(f, h);
   console.log('landing', d.path);
 }
