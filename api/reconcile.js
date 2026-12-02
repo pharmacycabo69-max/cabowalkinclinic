@@ -9,6 +9,7 @@ const { folioUrl } = require("./_lib/folio");
 const CATALOG = require("./_catalog.json");
 const { kpis, kpiText, isTest } = require("./_lib/kpi");
 
+const DAY = 24 * 3600 * 1000;
 const HOUR = 3600 * 1000;
 
 // Read-only Stripe facts: account country/status and, for paid folios not yet verified, the session's real
@@ -75,17 +76,29 @@ module.exports = async (req, res) => {
   const now = Date.now();
   const refs = [...new Set(await store.kv.range("idx:requests", 300))];
   const unattended = [], abandoned = [], disputed = [], orphan = [], unreadable = [], all = [], seen = new Set();
+  const delivery = {}; let evChecks = 0;
+  const FINAL = ["delivered", "bounced", "complained", "failed"];
   for (const ref of refs) {
     const rec = await loadRecord(store, ref);
     if (!rec) continue;
     if (rec.unreadable) { unreadable.push(`${ref} · ${rec.service} · ${rec.createdAt.slice(0, 10)} (contact data sealed with another key: check the original team email)`); continue; }
     const d = rec.sealed ? unseal(store, rec.sealed) : null;
     seen.add(ref); all.push({ rec, name: d && d.name });
+    // team email: what the provider says happened after accepting it (read-only, at most 20 checks per run)
+    if (rec.emailId && now - Date.parse(rec.createdAt) < 7 * DAY) {
+      if (!(rec.emailEvent && FINAL.includes(rec.emailEvent.state)) && evChecks < 20) {
+        evChecks++;
+        const state = await emailEvent(rec.emailId);
+        if (state) { rec.emailEvent = { state, at: new Date().toISOString() }; try { await saveRecord(store, rec); } catch {} }
+      }
+      const st = (rec.emailEvent && rec.emailEvent.state) || "not checked";
+      delivery[st] = (delivery[st] || 0) + 1;
+    }
     if (isTest(rec, d && d.name)) continue; // labelled test folios never appear as pending work
     const age = now - Date.parse(rec.updatedAt || rec.createdAt);
     const att = rec.attention && rec.attention.state;
     if (!att && (rec.status === "received" || rec.status === "paid" || rec.status === "deposit_link_sent") && age > 2 * HOUR)
-      unattended.push(`${ref} · ${rec.service} · ${rec.status} · requested ${(d && [d.date, d.time].filter(Boolean).join(" ")) || "-"} · received ${rec.createdAt.slice(0, 16)}Z · email ${rec.notified && rec.notified.email ? "ok" : "NOT delivered"}\n    ${folioUrl(store, ref)}`);
+      unattended.push(`${ref} · ${rec.service} · ${rec.status} · requested ${(d && [d.date, d.time].filter(Boolean).join(" ")) || "-"} · received ${rec.createdAt.slice(0, 16)}Z · team email ${rec.emailEvent ? rec.emailEvent.state : rec.notified && rec.notified.email ? "accepted" : "NOT sent"}\n    ${folioUrl(store, ref)}`);
     if ((rec.status === "payment_pending" || rec.status === "payment_expired" || rec.status === "payment_failed") && age > HOUR) abandoned.push(`${ref} · ${rec.service} · ${rec.status}`);
     if (rec.status === "disputed") disputed.push(`${ref} · ${rec.service}`);
   }
@@ -102,6 +115,7 @@ module.exports = async (req, res) => {
     "— Channels (read-only check, nothing sent) —",
     `WhatsApp (UltraMsg): ${health.whatsapp ? [health.whatsapp.state, health.whatsapp.http ? "http " + health.whatsapp.http : "", health.whatsapp.reason || ""].filter(Boolean).join(" · ") : "-"}`,
     `Email (Resend): ${health.email ? `${health.email.recipients} recipient(s) at ${(health.email.recipientDomains || []).join(", ")} · from ${health.email.from} · reply-to ${health.email.replyTo} · domains ${Array.isArray(health.email.sendingDomains) ? health.email.sendingDomains.join(", ") : health.email.sendingDomains || "-"}` : "-"}`,
+    `Team email delivery, last 7 days (provider events): ${Object.entries(delivery).map(([k, n]) => `${k} ${n}`).join(", ") || "no emails with a provider id"}`,
     `Last request: ${health.lastRequest ? `${health.lastRequest.ref} · email ${health.lastRequest.email} · WhatsApp ${health.lastRequest.whatsapp}` : "-"}`,
     `CRM: ${health.crm || "-"} · QuickTurno: ${health.agenda || "-"}`,
     `Stripe account: ${stripe.account}`,

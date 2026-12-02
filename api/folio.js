@@ -74,7 +74,7 @@ ${rec.depositLink ? `<dt>Deposit link</dt><dd>${usd(rec.depositLink.amountC)} ·
 ${rec.extraPayments && rec.extraPayments.length ? `<dt>Extra payments</dt><dd class="bad">${rec.extraPayments.length} — check for refund</dd>` : ""}</dl>
 ${rec.quote ? `<p class="note">Group quote: ${rec.quote.people} people · total ${usd(rec.quote.totalC)} · deposit ${usd(rec.quote.depositC)} · valid until ${esc(rec.quote.validUntil)}</p>` : ""}
 <h2>Notifications</h2>
-<ul>${chan("Team email", n.email, ev.email)}${chan("Team WhatsApp", n.whatsapp, ev.whatsapp)}${chan("CRM", n.crm, n.crm ? "" : "not configured")}</ul>
+<ul>${chan("Team email", n.email, [ev.email, rec.emailEvent ? "provider event: " + rec.emailEvent.state : ""].filter(Boolean).join(" · "))}${chan("Team WhatsApp", n.whatsapp, ev.whatsapp)}${chan("CRM", n.crm, n.crm ? "" : "not configured")}</ul>
 <h2>Attention</h2>
 ${resp ? `<p class="note">First team action ${esc(resp)} after the request.</p>` : ""}
 <form method="post" action="/api/folio"><input type="hidden" name="ref" value="${esc(ref)}"><input type="hidden" name="sig" value="${esc(sig)}">

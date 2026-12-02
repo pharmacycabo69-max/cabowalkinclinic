@@ -170,6 +170,7 @@ globalThis.fetch = async (url, opt = {}) => {
   calls.push({ url: u, host, headers: opt.headers || {}, body, form: /stripe/.test(host) ? new URLSearchParams(body) : null });
   if (failHosts.has(host)) return { ok: false, status: 500, json: async () => ({ error: { type: 'api_error' } }), text: async () => '' };
   if (/stripe/.test(host)) return { ok: true, status: 200, json: async () => ({ url: 'https://checkout.stripe.test/session' }) };
+  if (/resend/.test(host) && /\/emails\/[^/]+$/.test(u) && !opt.method) return { ok: true, status: 200, json: async () => ({ id: 'x', last_event: 'delivered' }), text: async () => '' };
   return { ok: true, status: 200, json: async () => ({ id: 'x' }), text: async () => '' };
 };
 const resetEnv = () => {
@@ -289,6 +290,8 @@ calls = []; r = mkRes(); await reconcile({ headers: { authorization: 'Bearer cro
 ok(r.code === 200 && r.body.retried >= 1 && calls.some(c => /resend/.test(c.host) && /\(retry\)/.test(c.body)), 'reconcile: failed notices re-sent from the persistent queue');
 ok(r.body.digestSent === true && calls.some(c => /daily summary/.test(c.body)) && !calls.some(c => /daily summary/.test(c.body) && /Ana Test|555/.test(c.body)), 'reconcile: daily summary sent every day, folios and counts only');
 ok(r.body.kpi && r.body.kpi.month && typeof r.body.kpi.month.requests === 'number', 'reconcile: KPIs returned');
+ok(calls.some(c => /resend/.test(c.host) && /daily summary/.test(c.body) && /Team email delivery, last 7 days \(provider events\): delivered \d/.test(c.body)), 'reconcile: team email delivery read from provider events (not only API acceptance)');
+ok(calls.some(c => /resend/.test(c.host) && /\/emails\/x$/.test(c.url) && !c.body), 'reconcile: delivery check is a read-only GET');
 {
   const { kpis, kpiText } = require('./_lib/kpi.js');
   const now = Date.parse('2026-12-01T20:00:00Z'), iso = h => new Date(now - h * 3600e3).toISOString();
