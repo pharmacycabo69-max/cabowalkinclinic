@@ -282,6 +282,87 @@ ok(mails()[0] && /DISPUTE/.test(mails()[0].body), 'webhook: dispute -> urgent te
 calls = []; r = await hook({ id: 'evt_9', type: 'charge.refunded', data: { object: { object: 'charge', payment_intent: 'pi_unrelated', amount_refunded: 100, description: 'Other business' } } });
 ok(/not a clinic payment/.test(r.body) && calls.length === 0, 'webhook: refunds of other businesses ignored');
 
+// ---------- 11b. V12 group IV (pricing, request, team deposit link; Stripe mocked) ----------
+{
+  resetEnv();
+  const G = require('./_lib/group.js');
+  let q = G.quote({ 'iv-hydration': 10 });
+  ok(q.group && q.totalC === 119000 && q.depositC === 59500 && q.balanceC === 59500, 'group: 10 x $119 = $1,190, deposit $595, balance $595');
+  ok(q.savingsC === 10 * 15900 - 119000, 'group: savings computed against the catalog individual price');
+  q = G.quote({ 'iv-glow': 3, 'iv-total-wellness': 3 });
+  ok(q.group && q.totalC === 6 * 11900, 'group: mixed eligible drips incl. Total Wellness, 6 people -> $119 each');
+  q = G.quote({ 'iv-hydration': 5, 'iv-nad': 2 });
+  ok(!q.group && q.totalC === 5 * 15900 + 2 * 27900, 'group: NAD+ does not count toward the minimum of 6 (5 eligible -> individual prices)');
+  q = G.quote({ 'iv-hydration': 6, 'iv-nad': 2 });
+  ok(q.group && q.totalC === 6 * 11900 + 2 * 27900 && q.people === 8, 'group: NAD+ keeps its own $279 price inside a group');
+  ok(G.parseItems({ 'iv-hydration': 2.5 }).error && G.parseItems({ 'clinic-consult': 6 }).error && G.parseItems({ 'iv-hydration': -1 }).error, 'group: fractional, negative or non-IV items rejected');
+  ok(G.parseItems('iv-glow:6,iv-nad:1').items['iv-glow'] === 6, 'group: compact items string accepted');
+  ok(!G.quote({ 'iv-hydration': 41 }).valid, 'group: more than maxPeople rejected');
+
+  const request = require('./request.js');
+  const gpost = async (body, ip) => { const res = mkRes(); await request({ method: 'POST', headers: { 'x-forwarded-for': ip }, body }, res); return res; };
+  const gb = (o = {}) => ({ service: 'iv-group', name: 'Group Test', phone: '+1 555 0199', email: 'g@example.test', location: 'Villa Test', setting: 'villa', date: plus(5), time: '11:00', items: { 'iv-hydration': 4, 'iv-glow': 6 }, lang: 'en', price: 1, ...o });
+  process.env.RESEND_API_KEY = 're_test'; process.env.NOTIFY_EMAIL = 'team@example.test'; withStore();
+  r = await gpost(gb({ items: { 'iv-hydration': 5 } }), '9.9.9.1');
+  ok(r.code === 400 && r.body.errors.items === 'min_group', 'group request: fewer than 6 eligible -> min_group error');
+  r = await gpost(gb({ setting: 'beach' }), '9.9.9.2');
+  ok(r.code === 400 && r.body.errors.setting, 'group request: unknown setting rejected');
+  r = await gpost(gb({ date: '' }), '9.9.9.3');
+  ok(r.code === 400 && r.body.errors.date === 'required', 'group request: date required');
+  r = await gpost(gb({ setting: 'clinic', location: '', phone: '+1 555 0144' }), '9.9.9.4');
+  ok(r.code === 200, 'group request: clinic setting needs no location');
+  calls = [];
+  r = await gpost(gb(), '9.9.9.5');
+  const gref = r.body.ref;
+  ok(r.code === 200 && r.body.saved && r.body.quote.totalC === 10 * 11900 && r.body.quote.depositC === 59500, 'group request: stored, server-priced quote returned (client price ignored)');
+  const team = calls.find(c => /resend/.test(c.host) && /team@example/.test(c.body));
+  const teamTxt = team ? JSON.parse(team.body).text : '';
+  const link = (teamTxt.match(/https:\/\/\S+\/api\/group-deposit\?ref=\S+/) || [])[0];
+  ok(!!link && /GROUP IV QUOTE/.test(teamTxt), 'group request: team email carries the quote and a signed confirmation link');
+  const client = calls.find(c => /resend/.test(c.host) && JSON.parse(c.body).to[0] === 'g@example.test');
+  ok(client && /Nothing has been charged/.test(JSON.parse(client.body).text) && !/group-deposit/.test(client.body), 'group request: client email says nothing charged and has no team link');
+  const grec = await loadRecord(getStore(), gref);
+  ok(grec.quote.totalC === 119000 && !JSON.stringify(grec).includes('iv-glow') && !JSON.stringify(grec).includes('Villa Test'), 'group request: drips and contact sealed; only amounts in clear');
+
+  const dep = require('./group-deposit.js');
+  const sig = link ? new URL(link).searchParams.get('sig') : '';
+  const call = async (method, params) => { const res = mkRes(); await dep(method === 'GET' ? { method, query: params } : { method, body: params }, res); return res; };
+  r = await call('GET', { ref: gref, sig: 'x'.repeat(32) });
+  ok(r.code === 404, 'group deposit: bad signature -> 404');
+  calls = [];
+  r = await call('GET', { ref: gref, sig });
+  ok(r.code === 200 && /Create deposit link/.test(r.body) && !calls.some(c => /stripe/.test(c.host)), 'group deposit: GET shows checklist, no Stripe call');
+  ok(r.headers['X-Robots-Tag'] === 'noindex, nofollow', 'group deposit: page is noindex');
+  process.env.STRIPE_SECRET_KEY = 'sk_test_mock_only';
+  calls = [];
+  r = await call('POST', { ref: gref, sig, access: '1', staff: '1', supplies: '1' });
+  ok(r.code === 400 && !calls.some(c => /stripe/.test(c.host)), 'group deposit: all four confirmations required before any charge');
+  calls = [];
+  r = await call('POST', { ref: gref, sig, access: '1', staff: '1', supplies: '1', capacity: '1', amount: '1' });
+  const sf = (calls.find(c => /stripe/.test(c.host)) || {}).form || new URLSearchParams();
+  ok(r.code === 200 && sf.get('line_items[0][price_data][unit_amount]') === '59500' && sf.get('metadata[service_total_usd]') === '1190', 'group deposit: Stripe session for 50% ($595) of the server total');
+  ok(sf.get('metadata[option]') === 'iv-group' && sf.get('client_reference_id') === gref, 'group deposit: folio and option in metadata (webhook compatible)');
+  ok(![...sf.values()].some(v => /glow|hydration|Total Wellness/i.test(v)), 'group deposit: no drip names sent to Stripe');
+  ok(((await loadRecord(getStore(), gref)) || {}).status === 'deposit_link_sent', 'group deposit: folio marked deposit_link_sent');
+  calls = [];
+  r = await call('POST', { ref: gref, sig, access: '1', staff: '1', supplies: '1', capacity: '1' });
+  ok(!calls.some(c => /stripe/.test(c.host)) && /Deposit link ready/.test(r.body), 'group deposit: second confirmation reuses the live link (no duplicate session)');
+  const { setStatus } = require('./_lib/store.js');
+  await setStatus(getStore(), gref, 'paid');
+  calls = [];
+  r = await call('POST', { ref: gref, sig, access: '1', staff: '1', supplies: '1', capacity: '1' });
+  ok(/already paid/.test(r.body) && !calls.some(c => /stripe/.test(c.host)), 'group deposit: paid folio never charged again');
+  process.env.GROUP_DEPOSIT = 'off';
+  r = await gpost(gb({ phone: '+1 555 0177' }), '9.9.9.6');
+  const ref2 = r.body.ref; calls = [];
+  r = await call('POST', { ref: ref2, sig: G.sign(getStore(), ref2), access: '1', staff: '1', supplies: '1', capacity: '1' });
+  ok(/paused/.test(r.body) && !calls.some(c => /stripe/.test(c.host)), 'group deposit: GROUP_DEPOSIT=off kill switch');
+  delete process.env.GROUP_DEPOSIT;
+  const gco = require('./checkout.js'); calls = []; r = mkRes();
+  await gco({ method: 'POST', body: { option: 'iv-group' } }, r);
+  ok(!calls.some(c => /stripe/.test(c.host)), 'group: public checkout never charges a group directly');
+}
+
 // ---------- 12. 410 page ----------
 const gone = require('./gone.js'); r = mkRes(); gone({}, r);
 ok(r.statusCode === 410 && /no longer offered/.test(r.body), 'gone: answers 410 with a helpful page');

@@ -7,6 +7,8 @@ const crypto = require("crypto");
 const CATALOG = require("./_catalog.json");
 const { getStore, seal, newFolio, saveRecord, loadRecord, setStatus, nowIso } = require("./_lib/store");
 const { emailTeam, emailClient, toCrm, whatsappTeam } = require("./_lib/notify");
+const GROUP = require("./_lib/group");
+const SITE = process.env.SITE_URL || "https://www.cabowalkinclinic.com";
 
 const WA = CATALOG.business.whatsapp;
 const DUP_WINDOW_S = 15 * 60;
@@ -39,7 +41,21 @@ function validate(b) {
   if (name.length < 2) e.name = "required";
   if (phone.replace(/\D/g, "").length < 7) e.phone = "invalid";
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) e.email = "invalid";
-  if (s && s.kind === "mobile" && !location) e.location = "required";
+  // V12 group IV: drip keys + quantities only; the server prices them from the catalog
+  let items = null, quote = null, setting = "";
+  if (service === "iv-group") {
+    setting = clean(b.setting, 10);
+    if (!GROUP.G.settings.includes(setting)) e.setting = "invalid";
+    const p = GROUP.parseItems(b.items);
+    if (p.error) e.items = "invalid";
+    else {
+      items = p.items; quote = GROUP.quote(items);
+      if (!quote.valid) e.items = "invalid";
+      else if (!quote.group) e.items = "min_group";
+    }
+    if (!date) e.date = "required";
+  }
+  if (s && s.kind === "mobile" && !location && !(service === "iv-group" && setting === "clinic")) e.location = "required";
   if (date) {
     const today = cabToday();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < today || date > addDays(today, 120)) e.date = "invalid";
@@ -54,7 +70,8 @@ function validate(b) {
       company: clean(b.company, 120),
       role: clean(b.role, 80),
       insurer: clean(b.insurer, 80),
-      people: Math.max(0, Math.min(50, parseInt(b.people, 10) || 0)),
+      people: quote ? quote.people : Math.max(0, Math.min(50, parseInt(b.people, 10) || 0)),
+      items, quote, setting,
       src: { utm_source: clean(b.utm_source, 60), utm_campaign: clean(b.utm_campaign, 120), domain: "cabowalkinclinic.com" },
     },
   };
@@ -80,12 +97,43 @@ function teamText(ref, d, label, intent) {
   if (d.insurer) lines.push(`Insurer (as typed): ${d.insurer}`);
   if (d.people) lines.push(`People: ${d.people}`);
   if (d.notes) lines.push(`Access / business notes: ${d.notes}`);
-  lines.push(`Language: ${d.lang.toUpperCase()}`, `Price list: ${d.s.price ? "$" + d.s.price + " USD tax incl." : "quote"}`);
+  if (d.quote) {
+    lines.push("", `GROUP IV QUOTE (${d.setting}, ${d.quote.people} people)`, GROUP.summary(d.quote, "en"));
+    if (d.sameDay) lines.push(`Other group requests for this date: ${d.sameDay} — check team capacity.`);
+    lines.push("Before charging: confirm venue access, staff, supplies, location and capacity. Each participant needs an individual medical assessment before any IV.");
+    if (d.confirmUrl) lines.push(`Team only — confirm and create the 50% deposit link: ${d.confirmUrl}`);
+    else lines.push("Deposit link: not available (register not configured). Quote manually.");
+  }
+  lines.push(`Language: ${d.lang.toUpperCase()}`, `Price list: ${d.quote ? "group quote above" : d.s.price ? "$" + d.s.price + " USD tax incl." : "quote"}`);
   lines.push("", "Next: confirm availability with the patient, then mark the folio confirmed. Do not reply with clinical details by email.");
   return lines.join("\n");
 }
 
 function clientText(ref, d, label) {
+  if (d.quote) {
+    const es = d.lang === "es";
+    return (es
+      ? `Recibimos tu solicitud de grupo ${ref}: ${label}, ${d.quote.people} personas, ${d.date}.
+Estado: recibida, pendiente de confirmación. No se ha cobrado nada.
+
+Cotización estimada:
+${GROUP.summary(d.quote, "es")}
+
+Antes de cobrar confirmamos acceso al lugar, personal, materiales y capacidad. Después te enviamos un enlace seguro para el anticipo del 50%. Cada participante recibe una valoración médica individual antes de cualquier suero. No garantizamos el acceso a ningún hotel; si el lugar niega el acceso y no podemos prestar el servicio, se reembolsa lo pagado por el servicio no prestado.
+WhatsApp: +52 624 226 1023
+
+Cabo Walk-In Clinic`
+      : `We received your group request ${ref}: ${label}, ${d.quote.people} people, ${d.date}.
+Status: received, pending confirmation. Nothing has been charged.
+
+Estimated quote:
+${GROUP.summary(d.quote, "en")}
+
+Before any charge we confirm venue access, staff, supplies and capacity. Then we send a secure link for the 50% deposit. Every participant has an individual medical assessment before any IV. We cannot guarantee access to any hotel; if the venue denies access and we cannot provide the service, the amount paid for the service not provided is refunded.
+WhatsApp: +52 624 226 1023
+
+Cabo Walk-In Clinic`);
+  }
   return d.lang === "es"
     ? `Recibimos tu solicitud ${ref}: ${label}.\nEstado: recibida, pendiente de confirmación. Todavía no está confirmada ni se ha cobrado nada.\nTe contactaremos por WhatsApp o teléfono para confirmar disponibilidad.\nWhatsApp: +52 624 226 1023\nSi es una emergencia, llama al 911.\n\nCabo Walk-In Clinic`
     : `We received your request ${ref}: ${label}.\nStatus: received, pending confirmation. It is not confirmed yet and nothing has been charged.\nWe will contact you by WhatsApp or phone to confirm availability.\nWhatsApp: +52 624 226 1023\nIf this is an emergency, call 911.\n\nCabo Walk-In Clinic`;
@@ -126,15 +174,23 @@ async function handler(req, res) {
 
   const rec = {
     ref, service: data.service, group: data.s.group, status: intent === "pay" ? "payment_pending" : "received", createdAt: nowIso(), updatedAt: nowIso(), lang: data.lang,
-    src: data.src, notified: { email: false, crm: false, whatsapp: false }, history: [{ at: nowIso(), status: intent === "pay" ? "payment_pending" : "received" }],
+    src: data.src, notified: { email: false, crm: false, whatsapp: false },
+    ...(data.quote ? { quote: { people: data.quote.people, eligible: data.quote.eligible, separate: data.quote.separate, totalC: data.quote.totalC, depositC: data.quote.depositC, balanceC: data.quote.balanceC, setting: data.setting, date: data.date, validUntil: [addDays(cabToday(), CATALOG.groupIv.quoteValidDays), data.date].sort()[0] } } : {}), history: [{ at: nowIso(), status: intent === "pay" ? "payment_pending" : "received" }],
   };
   let saved = false;
   if (store) {
     try {
-      rec.sealed = seal(store, { name: data.name, phone: data.phone, email: data.email, location: data.location, notes: data.notes, company: data.company, role: data.role, insurer: data.insurer, people: data.people, date: data.date, time: data.time });
+      rec.sealed = seal(store, { name: data.name, phone: data.phone, email: data.email, location: data.location, notes: data.notes, company: data.company, role: data.role, insurer: data.insurer, people: data.people, date: data.date, time: data.time, items: data.items, setting: data.setting });
       await saveRecord(store, rec);
       await store.kv.push("idx:requests", ref, 1000);
       saved = true;
+      if (data.quote) {
+        const others = await store.kv.range(`grp:date:${data.date}`, 50).catch(() => []);
+        data.sameDay = others.length;
+        await store.kv.push(`grp:date:${data.date}`, ref, 50);
+        await store.kv.push("idx:groups", ref, 500);
+        data.confirmUrl = `${SITE}/api/group-deposit?ref=${ref}&sig=${GROUP.sign(store, ref)}`;
+      }
     } catch { console.error("request store failed"); }
   }
 
@@ -154,7 +210,8 @@ async function handler(req, res) {
     return res.status(503).json({ ok: false, error: "not_registered", whatsapp: `https://wa.me/${WA}` });
   }
   if (data.email && intent === "request") await emailClient(data.email, data.lang === "es" ? `Solicitud ${ref} recibida — Cabo Walk-In Clinic` : `Request ${ref} received — Cabo Walk-In Clinic`, clientText(ref, data, label), `ack-${ref}`).catch(() => {});
-  return res.status(200).json({ ok: true, ref, saved, delivered, duplicate: false, status: intent === "pay" ? "payment_pending" : "received_pending_confirmation", whatsapp: waLink(data.lang, ref, label) });
+  const q = data.quote ? { people: data.quote.people, totalC: data.quote.totalC, depositC: data.quote.depositC, balanceC: data.quote.balanceC, savingsC: data.quote.savingsC } : undefined;
+  return res.status(200).json({ ok: true, ref, saved, delivered, duplicate: false, quote: q, status: intent === "pay" ? "payment_pending" : "received_pending_confirmation", whatsapp: waLink(data.lang, ref, label) });
 }
 
 module.exports = handler;
