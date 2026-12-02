@@ -96,6 +96,7 @@ function teamText(ref, d, label, intent) {
   if (d.company) lines.push(`Company: ${d.company}${d.role ? " (" + d.role + ")" : ""}`);
   if (d.insurer) lines.push(`Insurer (as typed): ${d.insurer}`);
   if (d.people) lines.push(`People: ${d.people}`);
+  if (d.src && (d.src.utm_source || d.src.utm_campaign)) lines.push(`Source: ${[d.src.utm_source, d.src.utm_campaign].filter(Boolean).join(" / ")}`);
   if (d.notes) lines.push(`Access / business notes: ${d.notes}`);
   if (d.quote) {
     lines.push("", `GROUP IV QUOTE (${d.setting}, ${d.quote.people} people)`, GROUP.summary(d.quote, "en"));

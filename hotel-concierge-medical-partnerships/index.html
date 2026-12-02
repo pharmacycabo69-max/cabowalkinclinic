@@ -41,6 +41,7 @@
 <p class="sub">Hotels and resorts, concierges, property managers and villa administrators, travel agencies, companies and event organizers, tour and nautical operators.</p>
 <div class="svc" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
 <article class="dcard" style="padding:18px"><h3>Doctor at the property</h3><p>A licensed doctor visits the guest&rsquo;s room, villa or yacht in Cabo San Lucas and the Tourist Corridor. $189 USD per visit, tax included, paid by the guest.</p></article>
+<article class="dcard" style="padding:18px"><h3>Group IV for weddings and events</h3><p>Groups of 6 or more pay $119 USD per person, tax included, for eligible drips (NAD+ excluded), at the property, a villa or a yacht. 50% deposit only after we confirm access, staff and supplies. <a href="/group-iv-therapy-los-cabos/">Group calculator</a>.</p></article>
 <article class="dcard" style="padding:18px"><h3>Walk-in clinic downtown</h3><p>Guests who can travel can walk in, 9 AM&ndash;11 PM daily, at Francisco I. Madero, Centro. Clinic visit $99 USD, tax included.</p></article>
 <article class="dcard" style="padding:18px"><h3>Tests and imaging, coordinated</h3><p>When the doctor orders them, we coordinate lab tests and X-rays with licensed partners and share a quote first.</p></article>
 <article class="dcard" style="padding:18px"><h3>Paperwork for insurers</h3><p>Itemized receipts in English and, when it applies, the clinical documents the guest needs to claim from their insurer. Coverage is never guaranteed.</p></article>
@@ -82,8 +83,9 @@
 <label>Role<input name="role" maxlength="80" autocomplete="organization-title" placeholder="Concierge, front office, manager&hellip;"></label>
 <label>WhatsApp / phone *<input name="phone" required type="tel" maxlength="40" autocomplete="tel"></label>
 <label>Email<input name="email" type="email" maxlength="120" autocomplete="email"></label>
-<label>Type<select name="role_type"><option>Hotel or resort</option><option>Villa or property management</option><option>Concierge service</option><option>Travel agency or tour operator</option><option>Company or event</option><option>Nautical / yacht operator</option><option>Other</option></select></label>
+<label>Type<select name="role_type"><option>Hotel or resort</option><option>Villa or property management</option><option>Concierge service</option><option>Travel agency or tour operator</option><option>Wedding planner</option><option>Event organizer or company</option><option>Nautical / yacht operator</option><option>Other</option></select></label>
 </div>
+<label>What do you need?<select name="need"><option>Partnership call</option><option>Group IV quote (6+ people)</option><option>Doctor visits for guests</option><option>Nursing care</option><option>Lab tests</option><option>X-ray coordination</option></select></label>
 <label>Message<textarea name="notes" rows="3" maxlength="500" placeholder="Number of rooms or villas, area, what your guests usually need. No guest health information, please."></textarea></label>
 <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
 <p><button class="btn" style="background:var(--navy);color:#fff" type="submit">Send request</button></p>
@@ -107,6 +109,8 @@
     var d = {}; new FormData(f).forEach(function (v, k) { d[k] = String(v); });
     if (!d.company || !d.name || d.phone.replace(/\D/g, '').length < 7) { out.textContent = 'Please fill in company, name and a valid phone.'; return; }
     d.service = 'partner'; d.lang = 'en'; d.role = [d.role, d.role_type].filter(Boolean).join(' · '); delete d.role_type;
+    d.notes = ['Need: ' + (d.need || '-'), d.notes].filter(Boolean).join(' · '); delete d.need;
+    try { var q = new URLSearchParams(location.search), a = JSON.parse(localStorage.getItem('cwc_attr') || '{}'); d.utm_source = (q.get('ref') || q.get('utm_source') || a.utm_source || 'b2b-page').replace(/[^\w.-]/g, '').slice(0, 60); d.utm_campaign = (q.get('utm_campaign') || 'b2b').replace(/[^\w.-]/g, '').slice(0, 60); } catch (x) {}
     var btn = f.querySelector('button'); btn.disabled = true; out.textContent = 'Sending…';
     fetch('/api/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) })
       .then(function (r) { return r.json(); })
