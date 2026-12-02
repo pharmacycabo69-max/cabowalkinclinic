@@ -258,7 +258,27 @@ r = mkRes(); await reconcile({ headers: {} }, r); ok(r.code === 401, 'reconcile:
 process.env.CRON_SECRET = 'cron-test';
 calls = []; r = mkRes(); await reconcile({ headers: { authorization: 'Bearer cron-test' } }, r);
 ok(r.code === 200 && r.body.retried >= 1 && calls.some(c => /resend/.test(c.host) && /\(retry\)/.test(c.body)), 'reconcile: failed notices re-sent from the persistent queue');
-ok(r.body.digestSent !== undefined && !calls.some(c => /daily check/.test(c.body) && /Ana Test|555/.test(c.body)), 'reconcile: digest has folios only');
+ok(r.body.digestSent === true && calls.some(c => /daily summary/.test(c.body)) && !calls.some(c => /daily summary/.test(c.body) && /Ana Test|555/.test(c.body)), 'reconcile: daily summary sent every day, folios and counts only');
+ok(r.body.kpi && r.body.kpi.month && typeof r.body.kpi.month.requests === 'number', 'reconcile: KPIs returned');
+{
+  const { kpis, kpiText } = require('./_lib/kpi.js');
+  const now = Date.parse('2026-12-01T20:00:00Z'), iso = h => new Date(now - h * 3600e3).toISOString();
+  const recs = [
+    { rec: { ref: 'A', service: 'home-doctor', status: 'paid', createdAt: iso(5), pay: { cents: 9450, paidAt: iso(4) } } },
+    { rec: { ref: 'B', service: 'iv-group', status: 'paid', createdAt: iso(50), quote: { totalC: 119000, depositC: 59500 }, src: { utm_source: 'hotel-x' }, pay: { cents: 59500, paidAt: iso(30) } } },
+    { rec: { ref: 'C', service: 'clinic-consult', status: 'received', createdAt: iso(2) } },
+    { rec: { ref: 'D', service: 'iv-group', status: 'received', createdAt: iso(3), quote: { totalC: 71400 }, src: { utm_source: 'v12-test' } } },
+    { rec: { ref: 'E', service: 'clinic-consult', status: 'received', createdAt: iso(1) }, name: 'PRUEBA V12 - NO ATENDER' },
+    { rec: { ref: 'F', service: 'test-pago', status: 'paid', createdAt: iso(1), pay: { cents: 100, paidAt: iso(1) } } },
+    { rec: { ref: 'G', service: 'home-doctor', status: 'refunded', createdAt: iso(400), refundedCents: 9450 } },
+    { rec: { ref: 'H', service: 'clinic-consult', status: 'received', createdAt: iso(24 * 40) } },
+  ];
+  const d = kpis(recs, now, 1), m = kpis(recs, now, 30);
+  ok(d.requests === 2 && d.tests === 3 && d.paid === 1 && d.collectedC === 9450 && d.bookedC === 18900 && d.balanceC === 9450, 'kpi: day counts real folios only, deposit vs booked value, no double counting');
+  ok(m.requests === 4 && m.paid === 2 && m.collectedC === 68950 && m.bookedC === 137900 && m.group.n === 1 && m.group.c === 59500 && m.individual.n === 1, 'kpi: 30 days, group deposit vs total quote, individual vs group');
+  ok(m.unconverted === 1 && m.refunds === 1 && m.refundedC === 9450 && m.bySource['hotel-x'] === 1 && !('v12-test' in m.bySource), 'kpi: unconverted, refunds, sources (tests excluded)');
+  ok(!/PRUEBA|NO ATENDER/.test(kpiText(m)) && kpiText(m).includes('booked value $1379.00'), 'kpi: text has amounts and no names');
+}
 
 // ---------- 11. Stripe webhook ----------
 resetEnv(); withStore();
