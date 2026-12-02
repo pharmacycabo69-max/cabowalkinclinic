@@ -10,7 +10,7 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 
 ## Hard rules
 - Never push to `main` or deploy without explicit owner approval. Work on a `dev/*` branch.
-- Prices (V6): video $59, clinic $99, house call $189, IV $159 standard / $169 others (owner 2026-11-24), NAD+ $279, Total Wellness IV $189 hidden until confirmed; nursing, lab, X-ray, IV groups by quote. USD, tax included. Never change charges without owner approval.
+- Prices (V12): video $59, clinic $99, house call $189, IV $159 standard / $169 others, Total Wellness IV $189 (public, request only), NAD+ $279; group IV $119 per person (see V12); nursing, lab, X-ray, specialists by quote. USD, tax included. Never change charges without owner approval.
 - Payments (V6 §13): clinic visits never require prepayment; deposit 50% (100% prepared behind `PAYMENT_FULL_APPROVED`, off); **video consultations are never charged with Stripe** (telemedicine prohibited for MX accounts); quotes never charged online. Amounts only server-side.
 - Hours (owner 2026-11-29): clinic 9:00–23:00 daily. After-hours (23:00–09:00) by appointment, subject to doctor confirmation. Google Business Profile must match. "24/7" only for **online requests** ("We receive online requests 24/7"), never for care. No "immediate" or arrival-time promises.
 - Requests: every request gets a folio; say "received, pending confirmation" only when it was stored or a team channel accepted it.
@@ -23,7 +23,7 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - `/assets/` is cached for a year (immutable). Change a file's **name** (`.vN`) whenever you change its content, and update every page that references it. Keep the previous version file for cached pages.
 - `_drafts/`, `docs/`, `tools/` and `CLAUDE.md` are excluded from deploy. The repo is public: confidential documents go to `.private/` (git-excluded), never to `docs/`.
 - No pharmacy catalog, medication catalog or locations content on this site.
-- Windows: 4 legacy files have `?` in their names; the checkout uses sparse-checkout to skip them.
+- Windows: legacy files have `?` in their names; the checkout skips them (skip-worktree / sparse). Never commit their deletion; if the index loses them, re-add with `git -c core.protectNTFS=false update-index --add --cacheinfo` and mark `--skip-worktree`.
 
 ## Workflow
 - Header/footer/mobile bar: `node tools/chrome.mjs`. Ads landings: `node tools/landing.mjs` (data in `tools/landings.data.mjs`). Wizard catalog: `node tools/catalog.mjs`.
@@ -53,3 +53,16 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - After-hours copy: never "any hour" or "at your door any hour"; say "by appointment, confirmed by a doctor". No pharmacy mentions anywhere, including FAQs and schema.
 - Do not privatize the GitHub repo without the owner's choice: Axel is not a Vercel team member, so on a private repo his commits would need manual authorization or a paid seat.
 - Future Ads copy must use the current site prices ($99 clinic, $189 house call, $159/$169 IV). Old ads said "From $200" and "from $149".
+
+## V12 (2026-12-01)
+- **Group IV policy (owner-approved):** $119 per person when 6+ people choose eligible drips (any mix, Total Wellness included); NAD+ always $279 and never counts toward the 6. Clinic, hotel, villa, yacht. No stacked discounts, no invented travel fees; extraordinary costs disclosed and accepted before payment. Never promise hotel access; refund services not provided if access is denied.
+- **Group flow:** the client gets a server quote and folio (`/api/request`, `service:"iv-group"`), nothing is charged. The team opens the signed link in its email (`/api/group-deposit`), ticks access/staff/supplies/capacity, and only then a single 50% Stripe deposit link is created (idempotent, 23 h, amounts re-priced server-side, no drip names in Stripe). Kill switch: env `GROUP_DEPOSIT=off`. Individual payments unchanged.
+- **Single price source** stays `api/_catalog.json` (`groupIv` block). After any change: `node tools/catalog.mjs` (wizard `book.v12.js`), `node tools/iv.mjs` (IV catalog widget `assets/iv/iv.v1.js` and the pages `/iv-therapy/`, `/group-iv-therapy-los-cabos/`, `/es/sueros-iv-cabo/`, `/es/sueros-iv-para-grupos-cabo/`), `node tools/chrome.mjs`, then `node tools/test.mjs`.
+- Generators must use **function replacements** in `String.replace` (prices like "$119" are read as `$1` back-references otherwise).
+- `/group-iv-therapy-los-cabos/` is a live page again; bachelorette/bachelor/wedding/corporate group URLs and `/?p=` 978, 897, 899, 901, 946 redirect to it. Re-running `node tools/wp-shortlinks.mjs --apply` would undo this: check the diff first.
+- IV images are AI illustrations, labelled "Illustration"; replace with real, authorised photos. IV copy: no medical outcome claims; pending medical review.
+- B2B form (`/hotel-concierge-medical-partnerships/`) carries `utm_source` from `?ref=` for partner/QR links; team emails show "Source:". Never publish partnerships, commissions or exclusivity that are not signed.
+- **Daily summary** (`/api/reconcile`, cron 15:00 UTC) is emailed every day: KPIs for 1 and 30 days (Stripe-confirmed collected vs booked value, balance, individual vs group, refunds, sources) plus pending folios. Test folios (service `test*`, `utm_source` containing "test", or name with PRUEBA/TEST/NO ATENDER) are excluded. A request without payment is never a sale. Label every production test that way.
+- Internal WhatsApp (UltraMsg) instance is **stopped for non-payment** (API answer, 2026-12-01). Email is the only working team channel. No CRM webhook is configured.
+- Performance: compare with the same tool and conditions (A/B on one machine or PageSpeed Insights); the local lab tool `tools/perf.mjs` varies with machine load. PSI mobile 2026-12-01: home 99/96/100/100, group page 99/97/100/100.
+- Owner decisions and the single executive report: `.private/v12/INFORME_V12.md` (supersedes V11).
