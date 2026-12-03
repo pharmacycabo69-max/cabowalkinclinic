@@ -2655,6 +2655,171 @@
       "source": "/x-ray-imaging-cabo/",
       "destination": "/radiology-x-ray-cabo-san-lucas/",
       "permanent": true
+    },
+    {
+      "source": "/iv-for-severe-dehydration-tourist-cabo/",
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/how-much-does-medical-iv-cost-cabo/",
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/doctor-prescribed-iv-therapy-cabo/",
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/nad-iv-therapy-benefits-explained/",
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/mobile-iv-doctor-cabo-san-lucas/",
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/iv-therapy/flu-rescue/",
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/iv-therapy-no-appointment-cabo/",
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/iv-therapy-near-le-blanc-los-cabos/",
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/hangover-iv-clinic-cabo-san-lucas/",
+      "destination": "/hangover-iv-drip-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/doctor-house-call-hotel-cabo/",
+      "destination": "/home-doctor/",
+      "permanent": true
+    },
+    {
+      "source": "/house-call-doctor-cabo-san-lucas/",
+      "destination": "/home-doctor/",
+      "permanent": true
+    },
+    {
+      "source": "/home-doctor-chronic-disease-cabo/",
+      "destination": "/home-doctor/",
+      "permanent": true
+    },
+    {
+      "source": "/24-hour-home-doctor-cabo/",
+      "destination": "/home-doctor/",
+      "permanent": true
+    },
+    {
+      "source": "/home-doctor-for-seniors-cabo/",
+      "destination": "/geriatric-care/",
+      "permanent": true
+    },
+    {
+      "source": "/when-to-hire-a-nurse-on-vacation/",
+      "destination": "/nurse-care/",
+      "permanent": true
+    },
+    {
+      "source": "/vitamin-injection-cabo-san-lucas/",
+      "destination": "/nurse-care/",
+      "permanent": true
+    },
+    {
+      "source": "/emergency-medical-services-near-me-2/",
+      "destination": "/emergency-care-cabo/",
+      "permanent": true
+    },
+    {
+      "source": "/atv-utv-accident-cabo-emergency-transport/",
+      "destination": "/emergency-care-cabo/",
+      "permanent": true
+    },
+    {
+      "source": "/minor-injury-sprain-treatment-cabo/",
+      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/uti-on-vacation-cabo/",
+      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/bronchitis-cough-treatment-cabo/",
+      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/seasickness-treatment-cabo/",
+      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/stings-bites-cabo-jellyfish-stingray/",
+      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/doctor-medano-beach-cabo/",
+      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/cabo-san-lucas-medical-services-2/",
+      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/doctor-takes-manulife-cabo-canadian/",
+      "destination": "/insurance-billing-cabo/",
+      "permanent": true
+    },
+    {
+      "source": "/does-canadian-provincial-cover-cabo/",
+      "destination": "/insurance-billing-cabo/",
+      "permanent": true
+    },
+    {
+      "source": "/medical-pre-authorization-cabo/",
+      "destination": "/insurance-billing-cabo/",
+      "permanent": true
+    },
+    {
+      "source": "/back-injury-pool-diving-imaging-cabo/",
+      "destination": "/radiology-x-ray-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/imaging-cruise-passengers-cabo/",
+      "destination": "/radiology-x-ray-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/sick-in-cabo-dont-speak-spanish/",
+      "destination": "/english-speaking-doctor-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/english-speaking-doctor-cabo-san-lucas-2/",
+      "destination": "/english-speaking-doctor-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/privacy/",
+      "destination": "/privacy-policy/",
+      "permanent": true
     }
   ],
   "headers": [
@@ -2915,6 +3080,18 @@
     },
     {
       "source": "/vaccinations-traveling-cabo-san-lucas/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/covid-flu-testing-cabo-san-lucas/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/travel-insurance-medical-evacuation-mexico/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/medical-repatriation-cabo/",
       "destination": "/api/gone"
     }
   ],
