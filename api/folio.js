@@ -39,7 +39,7 @@ function view(rec, who, ref, sig, sess, msg) {
 <dt>Phone</dt><dd>${esc(who.phone || "-")}</dd>
 <dt>Email</dt><dd>${esc(who.email || "-")}</dd>
 ${who.location ? `<dt>Location</dt><dd>${esc(who.location)}</dd>` : ""}
-<dt>Source</dt><dd>${esc((rec.src && rec.src.utm_source) || "direct/organic")}</dd>
+<dt>Source</dt><dd>${esc((rec.src && rec.src.utm_source) || "direct")}</dd>
 <dt>Language</dt><dd>${esc((rec.lang || "en").toUpperCase())}</dd></dl>
 ${rec.unreadable ? `<p class="st bad">Contact data was sealed with another environment's key: use the original team email.</p>` : ""}
 ${phone ? `<a class="btn wa" href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">WhatsApp the patient</a>` : ""}

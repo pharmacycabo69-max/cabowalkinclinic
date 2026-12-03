@@ -83,14 +83,17 @@ for (const { p, h } of live) {
     }
   }
   const hd = readFileSync(join(root, 'home-doctor/index.html'), 'utf8');
-  ok(/<title>Home Doctor in Cabo San Lucas \| Hotel &amp; House Calls<\/title>/.test(hd) && /<h1[^>]*>English-Speaking Doctors at Your Hotel or Home in <em>Cabo<\/em><\/h1>/.test(hd), '/home-doctor/: V13 title and H1');
+  ok(hd.includes('<title>Home Doctor in Cabo San Lucas | Hotel &amp; House Calls &ndash; $189</title>') && /<h1[^>]*>Home Doctor Visits in Cabo San Lucas &ndash; <em>English-Speaking Doctors<\/em><\/h1>/.test(hd), '/home-doctor/: V13.1 title and H1');
+  ok(/aria-labelledby="hl-t"/.test(hd) && /Call 911 or go to a hospital instead/.test(hd) && (hd.match(/href="\/(english-speaking-doctor-cabo-san-lucas|english-speaking-doctor-san-jose-del-cabo|after-hours-weekend-doctor-cabo|doctor-near-cabo-san-lucas-cruise-port)\/"/g) || []).length >= 4, '/home-doctor/: limits (hospital) and home-doctor cluster links');
   ok(hd.includes('$189') && !/immediate arrival(?! )|guaranteed|any hour/i.test(hd.replaceAll('we do not promise immediate arrival', '')), '/home-doctor/: $189, no immediate/guaranteed promises');
 }
 
 // ---------- 1a3. V13 IV pages: owner title, worked group examples, audiences, no invented durations ----------
 {
   const iv = readFileSync(join(root, 'iv-therapy/index.html'), 'utf8');
-  ok(iv.includes('<title>IV Therapy Cabo San Lucas | Mobile IV Drips &amp; Group Services</title>'), '/iv-therapy/: V13 title');
+  ok(iv.includes('<title>IV Therapy in Cabo San Lucas | Mobile IV Drips &amp; Hydration</title>') && /<h1[^>]*>IV Therapy in Cabo San Lucas &ndash; <em>Clinic, Hotel &amp; Villa Visits<\/em><\/h1>/.test(iv), '/iv-therapy/: V13.1 title and H1');
+  ok(/aria-labelledby="ivw-t"/.test(iv) && /aria-labelledby="ivs-t"/.test(iv) && /aria-labelledby="ivg-t"/.test(iv) && ['/group-iv-therapy-los-cabos/', '/hangover-iv-drip-cabo-san-lucas/', '/iv-therapy-san-jose-del-cabo/', '/jet-lag-post-flight-iv-los-cabos/'].every((u) => iv.includes(`href="${u}"`)), '/iv-therapy/: areas, individual vs group, safety sections and IV cluster links');
+  ok(!/You book online with a 50% deposit/.test(readFileSync(join(root, 'video-doctor-consultation/index.html'), 'utf8')), '/video-doctor-consultation/: never says a deposit is paid online (video visits are never charged with Stripe)');
   for (const p of ['iv-therapy', 'group-iv-therapy-los-cabos', 'es/sueros-iv-cabo', 'es/sueros-iv-para-grupos-cabo', 'hangover-iv-drip-cabo-san-lucas'])
     ok(!/\d+(&ndash;|–|-)\d+ min|\d+ minutes|\d+ minutos/.test(readFileSync(join(root, p, 'index.html'), 'utf8')), `/${p}/: no drip duration published (not confirmed by the medical team)`);
   for (const [p, n] of [['group-iv-therapy-los-cabos', 'per person'], ['es/sueros-iv-para-grupos-cabo', 'por persona']]) {
@@ -177,13 +180,15 @@ ok(vercel.redirects.some(r => r.source === '/x-ray-imaging-cabo/' && r.destinati
 }
 
 // ---------- 5. tracking + tags ----------
-const track = readFileSync(join(root, 'assets/shared/track.v4.js'), 'utf8');
+const track = readFileSync(join(root, 'assets/shared/track.v5.js'), 'utf8');
 ok(/link_url:h\.split\('\?'\)\[0\]/.test(track), 'track.v4 strips WhatsApp ?text= from analytics');
 ok(/delete extra\.service/.test(track) && /ev\('booking_start',\{\}\)/.test(track), 'track.v4 never sends the service (study/treatment) to analytics or ads');
+ok(/'organic\/google'/.test(track) && /'ai\/'\+rh/.test(track) && /new URL\(document\.referrer\)\.hostname/.test(track) && /!Object\.keys\(got\)\.length&&!old\.t/.test(track) && !/document\.referrer\.slice|ref:document\.referrer/.test(track), 'track.v5 keeps only the referrer class (organic / ai / referral host), never the full referrer URL, and never overrides UTMs');
+ok(existsSync(join(root, 'assets/shared/track.v4.js')), 'track.v4 kept for cached pages');
 ok(/var e = \{\}; if \(extra && extra\.value\)/.test(wiz) && !/bot_answer_' \+/.test(wiz), 'wizard and bot send no service or topic to analytics');
 for (const { p, h } of live) {
   ok(/AW-16881895258/.test(h), `${p}: Google Ads tag present`);
-  ok(/\/assets\/shared\/track\.v4\.js/.test(h), `${p}: conversion tracking script present`);
+  ok(/\/assets\/shared\/track.v5.js/.test(h), `${p}: conversion tracking script present`);
   ok(!/track\.v[23]\.js|book\.v([89]|10)\.js|site\.v[23]\.js/.test(h), `${p}: no stale asset versions`);
   if (/data-book/.test(h)) ok(/\/assets\/book\/book.v13.js/.test(h), `${p}: booking wizard v13 loaded`);
   ok(!/\b5 PM\b|5:00 PM|09:00-17:00|9:00 a 17:00/.test(h), `${p}: hours are 9:00-23:00 (owner 2026-11-29)`);
@@ -360,7 +365,7 @@ ok(calls.some(c => /resend/.test(c.host) && /\/emails\/x$/.test(c.url) && !c.bod
   ok(m.requests === 4 && m.paid === 2 && m.collectedC === 68950 && m.bookedC === 137900 && m.group.n === 1 && m.group.c === 59500 && m.individual.n === 1, 'kpi: 30 days, group deposit vs total quote, individual vs group');
   ok(m.unconverted === 1 && m.refunds === 1 && m.refundedC === 9450 && m.bySource['hotel-x'] === 1 && !('v12-test' in m.bySource), 'kpi: unconverted, refunds, sources (tests excluded)');
   ok(!/PRUEBA|NO ATENDER/.test(kpiText(m)) && kpiText(m).includes('booked value $1379.00'), 'kpi: text has amounts and no names');
-  ok(m.paidBySource['hotel-x'] === 1 && m.paidBySource['direct/organic'] === 1 && kpiText(m).includes('hotel-x 1/1 (100%)') && kpiText(m).includes('direct/organic 1/3 (33%)'), 'kpi: conversion by source = requests with a Stripe-confirmed payment');
+  ok(m.paidBySource['hotel-x'] === 1 && m.paidBySource['direct'] === 1 && kpiText(m).includes('hotel-x 1/1 (100%)') && kpiText(m).includes('direct 1/3 (33%)'), 'kpi: conversion by source = requests with a Stripe-confirmed payment');
   { // V12.2 weekly / monthly comparison: windows do not overlap
     const { compareText } = require('./_lib/kpi.js');
     const ago = (d) => new Date(now - d * 86400e3).toISOString();

@@ -56,13 +56,23 @@
       "permanent": true
     },
     {
+      "source": "/drive-up-iv-therapy-cabo-san-lucas/",
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/drive-up-iv-therapy-cabo-san-lucas",
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
       "source": "/24-7-caregiver-elderly-cabo/",
       "destination": "/geriatric-care/",
       "permanent": true
     },
     {
       "source": "/24-7-doctor-house-call-hotel-los-cabos/",
-      "destination": "/after-hours-weekend-doctor-cabo/",
+      "destination": "/home-doctor/",
       "permanent": true
     },
     {

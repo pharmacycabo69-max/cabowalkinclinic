@@ -35,7 +35,7 @@ function kpis(records, now, days) {
     if (t >= since && t <= now) {
       k.requests++;
       k.status[rec.status] = (k.status[rec.status] || 0) + 1;
-      const src = (rec.src && rec.src.utm_source) || "direct/organic";
+      const src = (rec.src && rec.src.utm_source) || "direct"; // V13.1: organic/<engine>, ai/<host>, referral/<host> come from track.v5 (referrer class only)
       k.bySource[src] = (k.bySource[src] || 0) + 1;
       if (rec.pay && rec.pay.cents) k.paidBySource[src] = (k.paidBySource[src] || 0) + 1; // V13: requests of this window that have a Stripe-confirmed payment
       if (["received", "payment_pending", "payment_expired", "payment_failed"].includes(rec.status)) k.unconverted++;
@@ -63,6 +63,9 @@ function kpis(records, now, days) {
 const median = (a) => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
 const dur = (ms) => ms == null ? "not measured yet (no folio marked by the team)" : ms < 3600e3 ? `${Math.round(ms / 60e3)} min` : `${(ms / 3600e3).toFixed(1)} h`;
 
+// V13.1: requests and Stripe-confirmed payments for every source starting with a prefix
+const grp = (k, p) => { let n = 0, paid = 0; for (const [s, v] of Object.entries(k.bySource)) if (s.startsWith(p)) { n += v; paid += k.paidBySource[s] || 0; } return `${n} request(s), ${paid} paid`; };
+
 function kpiText(k) {
   const list = o => Object.entries(o).sort((a, b) => b[1] - a[1]);
   return [
@@ -79,6 +82,7 @@ function kpiText(k) {
     `Team attention: ${list(k.attention).map(([s, n]) => `${s} ${n}`).join(", ") || "none marked"} · not attended yet: ${k.unattended}`,
     `Median first response: ${dur(median(k.responseMs))} · by staff: ${list(k.byStaff).map(([s, n]) => `${s} ${n}`).join(", ") || "-"}`,
     `Source: ${list(k.bySource).map(([s, n]) => `${s} ${n}`).join(", ") || "-"}`,
+    `Organic search (organic/*): ${grp(k, "organic/")} · AI assistants (ai/*): ${grp(k, "ai/")} · referrals (referral/*): ${grp(k, "referral/")}`,
     `Conversion by source (requests with a Stripe-confirmed payment): ${list(k.bySource).map(([s, n]) => `${s} ${k.paidBySource[s] || 0}/${n} (${Math.round(100 * (k.paidBySource[s] || 0) / n)}%)`).join(", ") || "-"} · clinic visits are paid at the clinic, so mark them "completed" to count them`,
   ].join("\n");
 }
