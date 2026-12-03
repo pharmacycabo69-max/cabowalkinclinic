@@ -24,7 +24,7 @@ function bookedCents(rec) {
 function kpis(records, now, days) {
   const since = now - days * DAY;
   const k = { days, requests: 0, tests: 0, status: {}, paid: 0, collectedC: 0, bookedC: 0, balanceC: 0, refundedC: 0, refunds: 0, disputes: 0,
-    individual: { n: 0, c: 0 }, group: { n: 0, c: 0 }, byService: {}, bySource: {}, unconverted: 0, groupQuotes: 0, groupQuotedC: 0, orphan: 0,
+    individual: { n: 0, c: 0 }, group: { n: 0, c: 0 }, byService: {}, bySource: {}, paidBySource: {}, unconverted: 0, groupQuotes: 0, groupQuotedC: 0, orphan: 0,
     fees: {}, attention: {}, byStaff: {}, responseMs: [], unattended: 0, extraPayments: 0 };
   for (const { rec, name } of records) {
     const t = Date.parse(rec.createdAt || "");
@@ -37,6 +37,7 @@ function kpis(records, now, days) {
       k.status[rec.status] = (k.status[rec.status] || 0) + 1;
       const src = (rec.src && rec.src.utm_source) || "direct/organic";
       k.bySource[src] = (k.bySource[src] || 0) + 1;
+      if (rec.pay && rec.pay.cents) k.paidBySource[src] = (k.paidBySource[src] || 0) + 1; // V13: requests of this window that have a Stripe-confirmed payment
       if (["received", "payment_pending", "payment_expired", "payment_failed"].includes(rec.status)) k.unconverted++;
       if (rec.quote) { k.groupQuotes++; k.groupQuotedC += rec.quote.totalC || 0; }
       const a = rec.attention;
@@ -78,6 +79,7 @@ function kpiText(k) {
     `Team attention: ${list(k.attention).map(([s, n]) => `${s} ${n}`).join(", ") || "none marked"} · not attended yet: ${k.unattended}`,
     `Median first response: ${dur(median(k.responseMs))} · by staff: ${list(k.byStaff).map(([s, n]) => `${s} ${n}`).join(", ") || "-"}`,
     `Source: ${list(k.bySource).map(([s, n]) => `${s} ${n}`).join(", ") || "-"}`,
+    `Conversion by source (requests with a Stripe-confirmed payment): ${list(k.bySource).map(([s, n]) => `${s} ${k.paidBySource[s] || 0}/${n} (${Math.round(100 * (k.paidBySource[s] || 0) / n)}%)`).join(", ") || "-"} · clinic visits are paid at the clinic, so mark them "completed" to count them`,
   ].join("\n");
 }
 

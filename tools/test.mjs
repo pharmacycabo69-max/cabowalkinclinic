@@ -360,6 +360,7 @@ ok(calls.some(c => /resend/.test(c.host) && /\/emails\/x$/.test(c.url) && !c.bod
   ok(m.requests === 4 && m.paid === 2 && m.collectedC === 68950 && m.bookedC === 137900 && m.group.n === 1 && m.group.c === 59500 && m.individual.n === 1, 'kpi: 30 days, group deposit vs total quote, individual vs group');
   ok(m.unconverted === 1 && m.refunds === 1 && m.refundedC === 9450 && m.bySource['hotel-x'] === 1 && !('v12-test' in m.bySource), 'kpi: unconverted, refunds, sources (tests excluded)');
   ok(!/PRUEBA|NO ATENDER/.test(kpiText(m)) && kpiText(m).includes('booked value $1379.00'), 'kpi: text has amounts and no names');
+  ok(m.paidBySource['hotel-x'] === 1 && m.paidBySource['direct/organic'] === 1 && kpiText(m).includes('hotel-x 1/1 (100%)') && kpiText(m).includes('direct/organic 1/3 (33%)'), 'kpi: conversion by source = requests with a Stripe-confirmed payment');
   { // V12.2 weekly / monthly comparison: windows do not overlap
     const { compareText } = require('./_lib/kpi.js');
     const ago = (d) => new Date(now - d * 86400e3).toISOString();
