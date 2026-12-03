@@ -90,3 +90,20 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Cabo Bay Medical is NOT the owner's (D18); it publishes Dra. Myriam Palacios's licence number. Do not attribute anything to anyone without evidence.
 - PSI public API has a small daily quota; use pagespeed.web.dev for comparable runs. `/book/` showed CLS 0.904 in PSI twice (not reproducible locally): open item.
 - Report: `.private/v12.2/INFORME_V12.2.md` (supersedes V12.1) + `KIT_B2B_Y_GBP.md`. Group-policy drafts there are NOT approved: do not publish them.
+
+## V13 (2026-12-02)
+- Restore point: tag `pre-v13` (c21587f).
+- **Phone layout:** the EN header overflowed 12px at 360px, which zoomed the mobile page out. PSI showed this as CLS 0.904 on `/book/`. After the fix `/book/` measured 94 with CLS 0, twice. CSS parts now end with `assets/shared/site.v5.css`, built by `chrome.mjs` into `cwc.5a59f15c9b.css` (the previous bundle is kept). Test guard: header and one-column grids (`.bk-grid`, `.split2`) never widen the page.
+- **Generator order:** `node tools/landing.mjs` → `node tools/iv.mjs` → `node tools/chrome.mjs` → `node tools/test.mjs`. `landing.mjs` alone rewrites `/iv-therapy/` with stale data and drops the sticky-bar icons. `iv.mjs` alone leaves the ES header half-done. `chrome.mjs` adds blank lines before the CSS link on `/book/` and `/es/reservar/`; remove them before committing.
+- `landing.mjs` keeps the FAQPage JSON-LD equal to the visible FAQs (Python-style JSON).
+- **Google rating:** show it exactly as on the public Maps listing (2026-12-02: 4.8 from 44 reviews). The test holds `RATING`/`COUNT`; update both when the listing changes. No self-published rating schema.
+- `/home-doctor/`: title "Home Doctor in Cabo San Lucas | Hotel & House Calls", H1 "English-Speaking Doctors at Your Hotel or Home in Cabo".
+- `/iv-therapy/`: title "IV Therapy Cabo San Lucas | Mobile IV Drips & Group Services". No drip durations (the "45–60 minutes" was unconfirmed and was removed).
+- Group pages show examples (6/10/15/20 × $119 per person, plus deposit) and 7 audience sections inside the page. A guard requires "$119" to always read as a per-person price.
+- **Indexing:** Google kept some WordPress-era **apex** URLs (`https://cabowalkinclinic.com/...`, last crawled Aug 2026) as canonical: group IV, hangover IV, cruise port. The apex → www 308 is correct. Request indexing of the apex URLs (one each) so Google sees the redirect. The daily request quota was exhausted on 2026-12-02. Legacy WP sitemap paths 308 to `/sitemap.xml`. Update `sitemap.xml` lastmod by hand for real content changes.
+- Old Ads display paths `/doctor-hotel/cabo`, `/iv/therapy`, `/video/doctor` 308 to their service pages. The old ad copy still says "House Call From $200": never reuse it.
+- **GBP:** the profile is managed from the owner's second Google account (primary owner) plus one administrator, "Empresas McCoy" (identity not verified: do not remove or attribute). Category "Clínica"; second phone 624 267 3177 listed (owner to confirm); no holiday hours set.
+- **Staff access:** neither owner Google account is in NOTIFY_EMAIL/STAFF_EMAILS (real test 2026-12-02: no login token created). Adding an address to `STAFF_EMAILS` is a permission change that needs owner approval.
+- Competitors: ivtherapycabo.com has had an expired TLS certificate since Feb 2024. getwellclinics.mx promises 24/7, "30 min" and direct billing; do not match those claims. No evidence that any competitor domain belongs to the owner.
+- Daily summary: conversion by source (requests with a Stripe-confirmed payment).
+- Report: `.private/v13/INFORME_V13.md` (supersedes V12.2).
