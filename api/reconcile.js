@@ -8,7 +8,7 @@ const SITE = process.env.SITE_URL || "https://www.cabowalkinclinic.com";
 const { emailTeam, channelHealth, emailEvent, apiBase } = require("./_lib/notify");
 const { folioUrl } = require("./_lib/folio");
 const CATALOG = require("./_catalog.json");
-const { kpis, kpiText, isTest } = require("./_lib/kpi");
+const { kpis, kpiText, compareText, isTest } = require("./_lib/kpi");
 
 const DAY = 24 * 3600 * 1000;
 const HOUR = 3600 * 1000;
@@ -110,7 +110,7 @@ module.exports = async (req, res) => {
   }
   const k1 = kpis(all, now, 1), k30 = kpis(all, now, 30);
   const lines = [
-    kpiText(k1), "", kpiText(k30),
+    kpiText(k1), "", kpiText(k30), "", compareText(all, now, 7), "", compareText(all, now, 30),
     "Response time and completed services count only folios the team marks in the team inbox.",
     "",
     "— Channels (read-only check, nothing sent) —",

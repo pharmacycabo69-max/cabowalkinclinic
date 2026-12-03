@@ -29,10 +29,10 @@ function kpis(records, now, days) {
   for (const { rec, name } of records) {
     const t = Date.parse(rec.createdAt || "");
     const paidAt = rec.pay && Date.parse(rec.pay.paidAt || "");
-    if (!(t >= since) && !(paidAt >= since)) continue;
+    if (!(t >= since && t <= now) && !(paidAt >= since && paidAt <= now)) continue; // window [now - days, now]
     if (isTest(rec, name)) { k.tests++; continue; }
     if (rec.orphan) k.orphan++;
-    if (t >= since) {
+    if (t >= since && t <= now) {
       k.requests++;
       k.status[rec.status] = (k.status[rec.status] || 0) + 1;
       const src = (rec.src && rec.src.utm_source) || "direct/organic";
@@ -44,7 +44,7 @@ function kpis(records, now, days) {
       else if (!rec.orphan) k.unattended++;
       if (a && a.firstAt) k.responseMs.push(Date.parse(a.firstAt) - t);
     }
-    if (rec.pay && rec.pay.cents && paidAt >= since) {
+    if (rec.pay && rec.pay.cents && paidAt >= since && paidAt <= now) {
       const c = rec.pay.cents, booked = Math.max(bookedCents(rec), c);
       k.paid++; k.collectedC += c; k.bookedC += booked; k.balanceC += booked - c;
       if (rec.pay.feeC != null) { const cur = (rec.pay.netCurrency || "usd").toUpperCase(); const x = k.fees[cur] || (k.fees[cur] = { n: 0, fee: 0, net: 0 }); x.n++; x.fee += rec.pay.feeC; x.net += rec.pay.netC; }
@@ -81,4 +81,14 @@ function kpiText(k) {
   ].join("\n");
 }
 
-module.exports = { kpis, kpiText, isTest };
+// V12.2: this period against the previous one of the same length (weekly 7 vs 7, monthly 30 vs 30)
+function compareText(records, now, days) {
+  const a = kpis(records, now, days), b = kpis(records, now - days * DAY, days);
+  const net = (x) => x.collectedC - x.refundedC;
+  const row = (label, f, money) => { const x = f(a), y = f(b), d = x - y; return `${label} ${money ? usd(x) : x} (previous ${money ? usd(y) : y}, ${d === 0 ? "same" : (d > 0 ? "+" : "-") + (money ? usd(Math.abs(d)) : Math.abs(d))})`; };
+  return [`— Last ${days} days vs the ${days} days before —`,
+    [row("Requests", (x) => x.requests), row("Stripe-confirmed payments", (x) => x.paid), row("Collected", (x) => x.collectedC, true), row("Refunded", (x) => x.refundedC, true), row("Net collected", net, true)].join(" · "),
+    [row("Group quotes", (x) => x.groupQuotes), row("Completed services (marked)", (x) => x.attention.completed || 0), row("Not attended", (x) => x.unattended)].join(" · ")].join("\n");
+}
+
+module.exports = { kpis, kpiText, compareText, isTest };
