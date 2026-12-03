@@ -67,6 +67,26 @@ for (const { p, h } of live) {
   ok(existsSync(join(root, 'assets/shared/cwc.1e850204ef.css')), 'CSS: previous bundle kept for cached pages');
 }
 
+// ---------- 1a2. V13 Google rating = public Maps listing; FAQ structured data = visible FAQs ----------
+{
+  const RATING = '4.8', COUNT = 44; // public Google Maps listing, checked 2026-12-02: update both when the listing changes
+  for (const { p, h } of pages) {
+    for (const m of h.matchAll(/<b>(\d\.\d)(?: &#9733;)?(?: Google)?<\/b>(?:<span>|<span><span[^>]*>[^<]*<\/span><small>)?(\d+) (?:Google reviews|reviews on Google|reviews from patients|rese(?:ñ|&ntilde;)as)/g))
+      ok(m[1] === RATING && +m[2] === COUNT, `${p}: Google rating ${m[1]}/${m[2]} matches the public listing (${RATING}/${COUNT})`);
+    const ld = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => { try { return JSON.parse(m[1]); } catch { return null; } });
+    ok(!ld.includes(null), `${p}: JSON-LD parses`);
+    ok(!/aggregateRating|ratingValue/.test(h), `${p}: no self-published rating markup`);
+    const faq = ld.find((j) => j && j['@type'] === 'FAQPage');
+    if (faq) {
+      const vis = [...h.matchAll(/<summary>([\s\S]*?)<\/summary>/g)].length;
+      ok(faq.mainEntity.length === vis, `${p}: FAQPage has the ${vis} visible questions`);
+    }
+  }
+  const hd = readFileSync(join(root, 'home-doctor/index.html'), 'utf8');
+  ok(/<title>Home Doctor in Cabo San Lucas \| Hotel &amp; House Calls<\/title>/.test(hd) && /<h1[^>]*>English-Speaking Doctors at Your Hotel or Home in <em>Cabo<\/em><\/h1>/.test(hd), '/home-doctor/: V13 title and H1');
+  ok(hd.includes('$189') && !/immediate arrival(?! )|guaranteed|any hour/i.test(hd.replaceAll('we do not promise immediate arrival', '')), '/home-doctor/: $189, no immediate/guaranteed promises');
+}
+
 // ---------- 1b. V12 IV widget data = master catalog ----------
 {
   const js = readFileSync(join(root, 'assets/iv/iv.v2.js'), 'utf8');
