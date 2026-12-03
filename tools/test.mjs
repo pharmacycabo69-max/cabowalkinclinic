@@ -53,6 +53,20 @@ for (const { p, h } of live) {
   ok([...mt.matchAll(/\$119\b/g)].every(m => /person|persona|group|grupo/i.test(mt.slice(Math.max(0, m.index - 160), m.index + 160))), `${p}: $119 appears only as the group per-person price`);
 }
 
+// ---------- 1a. V13 one CSS bundle, phone layout guards ----------
+{
+  const bundles = new Set();
+  for (const p of ['', 'book', 'es', 'es/reservar', 'iv-therapy', 'home-doctor', 'group-iv-therapy-los-cabos']) {
+    const h = readFileSync(join(root, p, 'index.html'), 'utf8');
+    const m = h.match(/\/assets\/shared\/cwc\.[0-9a-f]{10}\.css/g) || [];
+    ok(m.length === 1, `/${p}: exactly one CSS bundle`); m.forEach((x) => bundles.add(x));
+  }
+  ok(bundles.size === 1, 'CSS: every page uses the same bundle (node tools/chrome.mjs)');
+  const css = readFileSync(join(root, [...bundles][0].slice(1)), 'utf8');
+  ok(css.includes('header.top .brand{flex:0 1 auto;min-width:0;overflow:hidden}') && css.includes('.bk-grid>*,.split2>*{min-width:0}'), 'CSS: header and one-column grids cannot widen the page on phones');
+  ok(existsSync(join(root, 'assets/shared/cwc.1e850204ef.css')), 'CSS: previous bundle kept for cached pages');
+}
+
 // ---------- 1b. V12 IV widget data = master catalog ----------
 {
   const js = readFileSync(join(root, 'assets/iv/iv.v2.js'), 'utf8');

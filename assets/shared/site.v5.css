@@ -1,0 +1,12 @@
+/* V13 (2026-12-02): phone header and single-column grids never widen the page (EN header overflowed by 12px at 360px; /book/ and /es/ by 8-12px at 320px). */
+header.top .brand{flex:0 1 auto;min-width:0;overflow:hidden}
+header.top .hdr-actions{flex:0 0 auto}
+@media(max-width:400px){
+ header.top .wrap{padding:0 12px;gap:6px}
+ header.top .cwc-logo{gap:4px}
+ header.top .cwc-logo span{font-size:14px!important;letter-spacing:.6px!important}
+ header.top .hdr-actions{gap:6px}
+ header.top .hdr-book{padding:8px 12px}
+ header.top .nav-toggle{padding:8px 10px}
+}
+.bk-grid>*,.split2>*{min-width:0}
