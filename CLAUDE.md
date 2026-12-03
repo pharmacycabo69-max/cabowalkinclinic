@@ -78,3 +78,15 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Claims: no CT/MRI/ultrasound, no "partner hospital" (no signed agreement), no "free assessment". `/x-ray-imaging-cabo/` 308 → `/radiology-x-ray-cabo-san-lucas/`. Video visits: never "pay a deposit".
 - All generators use function replacements (landing.mjs and chrome.mjs fixed; three meta descriptions had been corrupted by `$1`).
 - Report: `.private/v12.1/INFORME_V12.1.md` (supersedes V12).
+
+## V12.2 (2026-12-02)
+- **Team pages need a staff session** (P0): `/api/folio` and `/api/group-deposit` require the signed link AND a session from `/api/staff` (one-time email link, 15 min; `__Host-cwc_staff` HttpOnly 12 h; hashed tokens; CSRF on every POST; 5 links/h per address; `safeNext` allows only team pages). Authorized addresses: env `STAFF_EMAILS`, else `NOTIFY_EMAIL`. Never weaken this or add a link-only bypass.
+- Team inbox `/api/staff`: open / closed / all, "no response yet" red after 2 h. Per folio: responsible (staff only), contact log (channel + result, no free text), states in `api/_lib/folio.js` (`ATTENTION`, `OPEN_STATES`, `CLOSED_STATES`). Every change logged with the staff address; payment status never overwritten; nothing charges, refunds or messages patients.
+- Store has `take` (GETDEL) and `del`. Team pages share `api/_lib/teamui.js` (no-store, noindex, CSP `default-src 'none'`, DENY frames).
+- Daily summary adds 7-vs-7 and 30-vs-30 comparisons (`compareText` in `api/_lib/kpi.js`; KPI windows are `[now-days, now]`).
+- Legacy 404s from Search Console are reviewed by hand; `tools/legacy-urls.mjs` regex fixed ("nad" matched "canadian"). Guides without an equivalent page stay 404.
+- Email DNS: root has no MX and no DMARC; Resend sends from `send.` (own MX/SPF) + DKIM `resend._domainkey`. Adding root MX for a mailbox/forwarder does not affect Resend. Do not change DNS without owner approval.
+- WhatsApp: the customer bot on +52 624 226 1023 must never be disconnected; an official Cloud API notice channel needs a different number. UltraMsg is used only by this clinic (stopped for non-payment).
+- Cabo Bay Medical is NOT the owner's (D18); it publishes Dra. Myriam Palacios's licence number. Do not attribute anything to anyone without evidence.
+- PSI public API has a small daily quota; use pagespeed.web.dev for comparable runs. `/book/` showed CLS 0.904 in PSI twice (not reproducible locally): open item.
+- Report: `.private/v12.2/INFORME_V12.2.md` (supersedes V12.1) + `KIT_B2B_Y_GBP.md`. Group-policy drafts there are NOT approved: do not publish them.
