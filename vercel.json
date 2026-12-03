@@ -1,6 +1,36 @@
 {
   "redirects": [
     {
+      "source": "/doctor-hotel/cabo",
+      "destination": "/home-doctor/",
+      "permanent": true
+    },
+    {
+      "source": "/doctor-hotel/cabo/",
+      "destination": "/home-doctor/",
+      "permanent": true
+    },
+    {
+      "source": "/iv/therapy",
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/iv/therapy/",
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/video/doctor",
+      "destination": "/video-doctor-consultation/",
+      "permanent": true
+    },
+    {
+      "source": "/video/doctor/",
+      "destination": "/video-doctor-consultation/",
+      "permanent": true
+    },
+    {
       "source": "/sitemap_index.xml",
       "destination": "/sitemap.xml",
       "permanent": true
