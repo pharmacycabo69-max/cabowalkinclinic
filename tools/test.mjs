@@ -87,6 +87,22 @@ for (const { p, h } of live) {
   ok(hd.includes('$189') && !/immediate arrival(?! )|guaranteed|any hour/i.test(hd.replaceAll('we do not promise immediate arrival', '')), '/home-doctor/: $189, no immediate/guaranteed promises');
 }
 
+// ---------- 1a3. V13 IV pages: owner title, worked group examples, audiences, no invented durations ----------
+{
+  const iv = readFileSync(join(root, 'iv-therapy/index.html'), 'utf8');
+  ok(iv.includes('<title>IV Therapy Cabo San Lucas | Mobile IV Drips &amp; Group Services</title>'), '/iv-therapy/: V13 title');
+  for (const p of ['iv-therapy', 'group-iv-therapy-los-cabos', 'es/sueros-iv-cabo', 'es/sueros-iv-para-grupos-cabo', 'hangover-iv-drip-cabo-san-lucas'])
+    ok(!/\d+(&ndash;|–|-)\d+ min|\d+ minutes|\d+ minutos/.test(readFileSync(join(root, p, 'index.html'), 'utf8')), `/${p}/: no drip duration published (not confirmed by the medical team)`);
+  for (const [p, n] of [['group-iv-therapy-los-cabos', 'per person'], ['es/sueros-iv-para-grupos-cabo', 'por persona']]) {
+    const h = readFileSync(join(root, p, 'index.html'), 'utf8');
+    const pp = CAT.groupIv.pricePerPerson;
+    for (const k of [6, 10, 15, 20]) ok(h.includes(`${k} × $${pp} ${n}</dt><dd>$${(k * pp).toLocaleString('en-US')} `), `/${p}/: example ${k} × $${pp} = $${(k * pp).toLocaleString('en-US')}`);
+    ok(pp !== 119 || (h.includes('$714') && h.includes('$1,190') && h.includes('$1,785') && h.includes('$2,380')), `/${p}/: owner examples 714 / 1,190 / 1,785 / 2,380`);
+    ok(/aria-labelledby="au-t"/.test(h) && (h.match(/<div class="w"><h3>/g) || []).length === 7, `/${p}/: 7 group audiences inside the page`);
+    ok(/not needed by everyone|no es necesario para todos/.test(h) && /consent|consentimiento/.test(h), `/${p}/: optional, individual assessment and consent`);
+  }
+}
+
 // ---------- 1b. V12 IV widget data = master catalog ----------
 {
   const js = readFileSync(join(root, 'assets/iv/iv.v2.js'), 'utf8');

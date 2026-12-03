@@ -17,7 +17,7 @@ const SITE = 'https://www.cabowalkinclinic.com';
 const KEYS = Object.keys(DRIPS);
 const ASSET_CSS = '/assets/iv/iv.v2.css', ASSET_JS = '/assets/iv/iv.v2.js';
 const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const usd = (n) => '$' + Number(n).toLocaleString('en-US');
+const usd = (n) => '$' + Number(n).toLocaleString('en-US', Number.isInteger(+n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // ---------- 1. widget data ----------
 const data = {
@@ -134,7 +134,32 @@ const condEn = [
   ['No hidden fees', 'No travel fee. Any extraordinary cost is explained and accepted before payment.'],
 ];
 const condHtml = (c) => '<ul class="ivx-cond">' + c.map(([b, t]) => `<li><b>${e(b)}</b>${e(t)}</li>`).join('') + '</ul>';
-const exHtml = (lang) => `<div class="ivx-ex"><dl><dt>${ex.n} × ${usd(G.pricePerPerson)}</dt><dd>${usd(ex.total)}</dd><dt>${lang === 'es' ? 'Anticipo 50%' : '50% deposit'}</dt><dd>${usd(ex.dep)}</dd><dt>${lang === 'es' ? 'Saldo' : 'Balance'}</dt><dd>${usd(ex.total - ex.dep)}</dd></dl><p class="ivc-note">${lang === 'es' ? `Ejemplo con ${ex.n} personas y sueros elegibles. ${L.es.tax}.` : `Example with ${ex.n} people on eligible drips. ${L.en.tax}.`}</p></div>`;
+// V13: worked examples (participating drips only), computed from the catalog
+const EXAMPLES = [G.minEligible, 10, 15, 20];
+const exHtml = (lang) => { const es = lang === 'es';
+  return `<div class="ivx-ex"><dl>${EXAMPLES.map((n) => `<dt>${n} × ${usd(G.pricePerPerson)} ${es ? 'por persona' : 'per person'}</dt><dd>${usd(n * G.pricePerPerson)} <small>${es ? 'anticipo' : 'deposit'} ${usd(n * G.pricePerPerson * G.depositShare)}</small></dd>`).join('')}</dl>` +
+    `<p class="ivc-note">${es ? `Solo participantes con sueros elegibles; cada NAD+ se suma aparte a $${CAT.services['iv-nad'].price}. Anticipo del 50% solo después de confirmar. ${L.es.tax}.` : `Participants on eligible drips only; each NAD+ is added at $${CAT.services['iv-nad'].price}. 50% deposit only after we confirm. ${L.en.tax}.`}</p></div>`; };
+// V13: who books group IV (sections inside the page, no new URLs). Optional for everyone; individual assessment and consent.
+const AUD = {
+  en: [['Bachelorette &amp; bachelor weekends', 'One session for the group at your villa, hotel or our clinic, planned around your schedule.'],
+    ['Weddings', 'For the wedding party or guests on the days around the event. We agree the time and place with you or your planner.'],
+    ['Private villas', 'We set up in a shared space. The villa or its manager must allow access for our team.'],
+    ['Yachts', 'At the marina, where the marina and captain allow it. Any boat transfer cost is explained and accepted before payment.'],
+    ['Corporate retreats', 'For teams at a resort or venue. Taking part is each person&rsquo;s own choice, never a company requirement.'],
+    ['Hotel guests', 'In a room or a space the hotel approves. We coordinate with the front desk, but cannot guarantee access to any hotel.'],
+    ['Golf &amp; fishing groups', 'Before or after a day on the course or the water, at your hotel, villa or our clinic.']],
+  es: [['Despedidas de soltera y soltero', 'Una sesión para el grupo en tu villa, hotel o nuestra clínica, según su agenda.'],
+    ['Bodas', 'Para los novios, el cortejo o los invitados en los días del evento. Acordamos lugar y horario contigo o con tu wedding planner.'],
+    ['Villas privadas', 'Nos instalamos en un área común. La villa o su administrador debe permitir el acceso del equipo.'],
+    ['Yates', 'En la marina, cuando la marina y el capitán lo permiten. Cualquier costo de traslado en lancha se explica y acepta antes de pagar.'],
+    ['Retiros corporativos', 'Para equipos en un resort o recinto. Participar es decisión de cada persona, nunca un requisito de la empresa.'],
+    ['Huéspedes de hotel', 'En una habitación o un espacio que el hotel autorice. Coordinamos con recepción, pero no garantizamos el acceso a ningún hotel.'],
+    ['Grupos de golf y pesca', 'Antes o después de un día en el campo o en el mar, en tu hotel, villa o nuestra clínica.']],
+};
+const audHtml = (lang) => { const es = lang === 'es';
+  return `<section class="sec" aria-labelledby="au-t"><div class="wrap"><span class="eyebrow">${es ? 'Para quién' : 'Who books'}</span><h2 id="au-t">${es ? 'Grupos que nos piden sueros IV en Los Cabos' : 'Groups who book IV therapy with us in Los Cabos'}</h2>` +
+    `<p class="sub">${es ? 'Un suero IV es opcional y no es necesario para todos. Cada participante tiene una valoración médica individual y da su consentimiento antes de su suero.' : 'An IV drip is optional and not needed by everyone. Each participant has an individual medical assessment and gives consent before their IV.'}</p>` +
+    `<div class="why4g">${AUD[lang].map(([t, p]) => `<div class="w"><h3>${t}</h3><p>${p}</p></div>`).join('')}</div></div></section>`; };
 const grpMain = (lang, faq, cond) => {
   const es = lang === 'es';
   return `<section class="sec" aria-labelledby="h1"><div class="wrap"><span class="eyebrow">${es ? 'Sueros IV para grupos · Los Cabos' : 'Group IV therapy · Los Cabos'}</span>` +
@@ -144,13 +169,14 @@ const grpMain = (lang, faq, cond) => {
     `<section class="sec alt" aria-labelledby="gb-t" id="group-builder"><div class="wrap"><span class="eyebrow">${es ? 'Cotización en línea' : 'Online quote'}</span><h2 id="gb-t">${es ? 'Arma la cotización de tu grupo' : 'Build your group quote'}</h2>` +
     `<p class="sub">${es ? 'Elige lugar, fecha y sueros. Ves el total, el ahorro y el anticipo al momento. No se cobra nada al enviar.' : 'Choose the place, date and drips. You see the total, savings and deposit instantly. Nothing is charged when you send it.'}</p>` +
     `<div id="iv-group"><noscript><p>${es ? 'Activa JavaScript o escríbenos por' : 'Enable JavaScript or message us on'} <a href="https://wa.me/${CAT.business.whatsapp}">WhatsApp</a>.</p></noscript></div></div></section>` +
-    `<section class="sec" aria-labelledby="cd-t"><div class="wrap"><span class="eyebrow">${es ? 'Condiciones' : 'Conditions'}</span><h2 id="cd-t">${es ? 'Condiciones claras antes de pagar' : 'Clear conditions before you pay'}</h2>${condHtml(cond)}<p class="ivc-note">${es ? 'Precios en USD, impuestos incluidos. El precio de grupo no se combina con otros descuentos.' : 'Prices in USD, tax included. Group pricing is not combined with other discounts.'} <a href="${es ? '/es/politica-de-reembolso/' : '/refund-policy/'}">${es ? 'Política de reembolso' : 'Refund policy'}</a>.</p></div></section>` +
-    `<section class="sec alt" aria-labelledby="st-t"><div class="wrap"><span class="eyebrow">${es ? 'Cómo funciona' : 'How it works'}</span><h2 id="st-t">${es ? 'Cinco pasos' : 'Five steps'}</h2><ol class="steps4">` +
+    audHtml(lang) +
+    `<section class="sec alt" aria-labelledby="cd-t"><div class="wrap"><span class="eyebrow">${es ? 'Condiciones' : 'Conditions'}</span><h2 id="cd-t">${es ? 'Condiciones claras antes de pagar' : 'Clear conditions before you pay'}</h2>${condHtml(cond)}<p class="ivc-note">${es ? 'Precios en USD, impuestos incluidos. El precio de grupo no se combina con otros descuentos.' : 'Prices in USD, tax included. Group pricing is not combined with other discounts.'} <a href="${es ? '/es/politica-de-reembolso/' : '/refund-policy/'}">${es ? 'Política de reembolso' : 'Refund policy'}</a>.</p></div></section>` +
+    `<section class="sec" aria-labelledby="st-t"><div class="wrap"><span class="eyebrow">${es ? 'Cómo funciona' : 'How it works'}</span><h2 id="st-t">${es ? 'Cinco pasos' : 'Five steps'}</h2><ol class="steps4">` +
     (es ? ['Envías la solicitud|Recibes un folio al momento.', 'Confirmamos|Acceso al lugar, personal, materiales y capacidad.', 'Anticipo|Te enviamos un enlace seguro para el 50%.', 'Valoración|El día del servicio, antes de cada suero.', 'Sesión|En el lugar y horario confirmados.']
         : ['Send the request|You get a folio right away.', 'We confirm|Venue access, staff, supplies and capacity.', 'Deposit|We send a secure link for the 50%.', 'Assessment|On the day of the service, before each IV.', 'Session|At the confirmed place and time.']).map((x) => { const [b, s] = x.split('|'); return `<li><b>${b}</b><span>${s}</span></li>`; }).join('') +
     `</ol></div></section>` +
-    `<section class="sec" aria-labelledby="mn-t"><div class="wrap"><span class="eyebrow">${es ? 'Menú' : 'Menu'}</span><h2 id="mn-t">${es ? 'Sueros disponibles' : 'Available drips'}</h2><p class="sub"><a href="${L[lang].url}">${es ? 'Ver el catálogo completo con detalles y comparador' : 'See the full catalog with details and compare'}</a></p>${staticList(lang)}</div></section>` +
-    `<section class="sec alt"><div class="wrap"><h2>${es ? 'Preguntas frecuentes' : 'Frequently asked questions'}</h2>${faqHtml(faq)}<p class="note">${es ? 'Dolor de pecho, dificultad para respirar o signos de derrame son emergencias: <strong>llama al 911</strong>.' : 'Chest pain, trouble breathing or stroke signs are emergencies: <strong>call 911</strong>.'}</p></div></section>`;
+    `<section class="sec alt" aria-labelledby="mn-t"><div class="wrap"><span class="eyebrow">${es ? 'Menú' : 'Menu'}</span><h2 id="mn-t">${es ? 'Sueros disponibles' : 'Available drips'}</h2><p class="sub"><a href="${L[lang].url}">${es ? 'Ver el catálogo completo con detalles y comparador' : 'See the full catalog with details and compare'}</a></p>${staticList(lang)}</div></section>` +
+    `<section class="sec"><div class="wrap"><h2>${es ? 'Preguntas frecuentes' : 'Frequently asked questions'}</h2>${faqHtml(faq)}<p class="note">${es ? 'Dolor de pecho, dificultad para respirar o signos de derrame son emergencias: <strong>llama al 911</strong>.' : 'Chest pain, trouble breathing or stroke signs are emergencies: <strong>call 911</strong>.'}</p></div></section>`;
 };
 build('iv-therapy/index.html', 'group-iv-therapy-los-cabos/index.html',
   { title: `Group IV Therapy in Los Cabos | $${G.pricePerPerson} per Person (6+)`, desc: `Group IV drips in Cabo for weddings, bachelorettes, retreats and yachts: $${G.pricePerPerson} USD per person for 6+, tax included. 50% deposit only after we confirm.`,
