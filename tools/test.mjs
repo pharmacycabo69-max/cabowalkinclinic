@@ -638,6 +638,72 @@ ok(/not a clinic payment/.test(r.body) && calls.length === 0, 'webhook: refunds 
   ok(/^Disallow: \/api\/$/m.test(robots) && !/^Disallow: \/\s*$/m.test(robots) && !/^Disallow: \/(assets|images|es)\b/m.test(robots), 'robots.txt blocks only /api/ (pages, CSS, JS and images stay crawlable)');
 }
 
+// ---------- 14. IndexNow: only new, changed or removed URLs; public key at the root (V14) ----------
+{
+  const inx = require('./indexnow.js');
+  ok(/^[0-9a-f]{32}$/.test(inx.KEY) && existsSync(join(root, inx.KEY + '.txt')) && readFileSync(join(root, inx.KEY + '.txt'), 'utf8').trim() === inx.KEY, 'indexnow: key file at the site root holds the key');
+  ok(vercel.crons.some(c => c.path === '/api/indexnow' && /^\d+ \d+ \* \* \*$/.test(c.schedule)), 'indexnow: daily cron configured');
+  ok(vercel.crons.some(c => c.path === '/api/reconcile' && c.schedule === '0 15 * * *'), 'reconcile cron unchanged');
+  const realFetch2 = globalThis.fetch;
+  let sitemapXml = '', posts = [], answer = 200;
+  const mk = list => '<urlset>' + list.map(([u, d]) => `<url><loc>https://www.cabowalkinclinic.com${u}</loc><lastmod>${d}</lastmod></url>`).join('') + '</urlset>';
+  const base = Array.from({ length: 12 }, (_, i) => [`/page-${i}/`, '2026-12-01']);
+  globalThis.fetch = async (url, opt = {}) => {
+    const u = String(url);
+    if (u.endsWith('/sitemap.xml')) return { ok: true, status: 200, text: async () => sitemapXml };
+    if (/api\.indexnow\.org/.test(u)) { posts.push(JSON.parse(opt.body)); return { ok: answer < 300, status: answer, text: async () => '' }; }
+    throw new Error('unexpected fetch ' + u);
+  };
+  resetEnv(); withStore();
+  r = mkRes(); await inx({ headers: {}, url: '/api/indexnow' }, r);
+  ok(r.code === 401, 'indexnow: requires CRON_SECRET');
+  process.env.CRON_SECRET = 'cron-test';
+  const run = async (q = '') => { const x = mkRes(); await inx({ headers: { authorization: 'Bearer cron-test' }, url: '/api/indexnow' + q }, x); return x; };
+  sitemapXml = mk([...base, ['/api/request/', '2026-12-01'], ['/book/?service=lab', '2026-12-01']]);
+  posts = []; r = await run();
+  ok(r.code === 200 && posts.length === 1 && posts[0].urlList.length === 12 && r.body.first === true, 'indexnow: first run sends the current sitemap once as the baseline');
+  ok(posts[0].key === inx.KEY && posts[0].keyLocation === `https://www.cabowalkinclinic.com/${inx.KEY}.txt` && posts[0].host === 'www.cabowalkinclinic.com', 'indexnow: key, key location and host sent');
+  ok(!posts[0].urlList.some(u => /\/api\/|\?/.test(u)), 'indexnow: never sends /api/ or query URLs');
+  posts = []; r = await run();
+  ok(r.code === 200 && posts.length === 0 && r.body.toSend === 0, 'indexnow: unchanged sitemap sends nothing (no daily resubmission)');
+  const changed = base.slice(1).map(([u, d]) => [u, u === '/page-3/' ? '2026-12-04' : d]).concat([['/page-new/', '2026-12-04']]);
+  sitemapXml = mk(changed);
+  posts = []; r = await run('?dry=1');
+  ok(posts.length === 0 && r.body.dry === true && r.body.toSend === 3, 'indexnow: dry run reports the diff without sending');
+  answer = 403; posts = []; r = await run();
+  ok(posts.length === 1 && r.body.accepted === false, 'indexnow: a refused submission is reported');
+  answer = 200; posts = []; r = await run();
+  const sent = posts[0] ? posts[0].urlList.map(u => u.replace('https://www.cabowalkinclinic.com', '')).sort() : [];
+  ok(JSON.stringify(sent) === JSON.stringify(['/page-0/', '/page-3/', '/page-new/']), 'indexnow: sends only the added, changed and removed URLs, and retries what was refused');
+  posts = []; r = await run();
+  ok(posts.length === 0, 'indexnow: state saved after an accepted submission');
+  sitemapXml = mk(base.slice(0, 3));
+  posts = []; r = await run();
+  ok(r.code === 502 && posts.length === 0, 'indexnow: a broken or tiny sitemap sends and forgets nothing');
+  process.env.INDEXNOW = 'off'; posts = []; r = await run();
+  ok(posts.length === 0 && /off/.test(r.body.skipped || ''), 'indexnow: INDEXNOW=off kill switch');
+  delete process.env.INDEXNOW;
+  const logs = await globalThis.__cwcMem.get('indexnow:log');
+  ok(logs && logs.v.length >= 3 && logs.v.every(e => !/@|\+52|\bphone\b/.test(e)), 'indexnow: every run logged (counts and HTTP status only)');
+  globalThis.fetch = realFetch2; resetEnv();
+}
+
+// ---------- 15. V14 commercial and privacy guards ----------
+for (const { p, h } of live) {
+  const t = text(main(h));
+  const bad = t.match(/(?<!guarantee\s+access\s+to\s+)\bany\s+hotel\b|\bevery hotel\b|all hotels in|deliver (it|them|your \w+) to your hotel|our (ground )?ambulances?\b|we dispatch (a |the )?ground ambulance|arrival window, even at|triage instantly|Online bookings take a 50%|Reserve with a 50% deposit/i);
+  ok(!bad, `${p}: V14 forbidden wording "${bad && bad[0]}"`);
+  ok(/gtag\('set',\{page_location:cwcU\(location\.href\),page_referrer:cwcU\(document\.referrer\)\}\);gtag\('config','AW-16881895258'\)/.test(h) && !/gtag\('config','AW-16881895258'\);[\s\S]*gtag\('set',\{page_location/.test(h), `${p}: Ads tag gets a sanitized page URL (no folio, service or other query values)`);
+}
+{
+  const cw = (live.find(x => x.p === '/').h.match(/function cwcU[\s\S]*?\}catch\(e\)\{return ''\}\}/) || [''])[0];
+  const cwcU = new Function(cw + '; return cwcU;')();
+  ok(cwcU('https://www.cabowalkinclinic.com/thanks/?ref=CWC-ABC123&gclid=G1') === 'https://www.cabowalkinclinic.com/thanks/?gclid=G1', 'gtag URL filter drops the folio and keeps the click id');
+  ok(cwcU('https://www.cabowalkinclinic.com/book/?service=lab&utm_source=x') === 'https://www.cabowalkinclinic.com/book/?utm_source=x', 'gtag URL filter drops the service');
+}
+for (const { p, h } of live) for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) ok(!/&[a-z]+;/.test(m[1]), `${p}: JSON-LD has no HTML entities (script text is not decoded)`);
+ok(/noindex/.test(readFileSync(join(root, 'category/travel-health-guide/index.html'), 'utf8')), 'travel health guide hub stays noindex until reviewed guides are published');
+
 // ---------- 12. 410 page ----------
 const gone = require('./gone.js'); r = mkRes(); gone({}, r);
 ok(r.statusCode === 410 && /no longer offered/.test(r.body), 'gone: answers 410 with a helpful page');

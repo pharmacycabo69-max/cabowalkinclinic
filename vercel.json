@@ -656,6 +656,21 @@
       "permanent": true
     },
     {
+      "source": "/choose-walk-in-doctor-cabo-san-lucas/",
+      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/doctor-house-calls-san-jose-del-cabo-2/",
+      "destination": "/english-speaking-doctor-san-jose-del-cabo/",
+      "permanent": true
+    },
+    {
+      "source": "/247-healthcare-services-cabo-san-lucas/",
+      "destination": "/after-hours-weekend-doctor-cabo/",
+      "permanent": true
+    },
+    {
       "source": "/access-emergency-medical-care-cabo-san-lucas/",
       "destination": "/emergency-care-cabo/",
       "permanent": true
@@ -3169,6 +3184,10 @@
     {
       "path": "/api/reconcile",
       "schedule": "0 15 * * *"
+    },
+    {
+      "path": "/api/indexnow",
+      "schedule": "30 15 * * *"
     }
   ]
 }
