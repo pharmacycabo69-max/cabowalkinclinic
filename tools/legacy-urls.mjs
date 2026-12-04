@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const [file, flag] = process.argv.slice(2);
 
-export const GONE = /pharm|prescription|refill|medication|\bmri\b|mri-|dental|vaccin|first-aid|covid|allergy-test|std-blood|beauty-glow|rejuvenation|bathing|meal-prep|parkinson|dementia|hospice|end-of-life|palliative|repatriation|evacuation|air-ambulance|pregnancy|private-hospital|best-hospital|hospital-near|emergency-room|hypertension|diabetes-care|exploring-local-clinics-market/;
+export const GONE = /pharm|antibiotic|otc-medic|medicine-labels|medicine-guide|medicine-without|pain-reliever|generic-vs-brand|prescription|refill|medication|\bmri\b|mri-|dental|vaccin|first-aid|covid|allergy-test|std-blood|beauty-glow|rejuvenation|bathing|meal-prep|parkinson|dementia|hospice|end-of-life|palliative|repatriation|evacuation|air-ambulance|pregnancy|private-hospital|best-hospital|hospital-near|emergency-room|hypertension|diabetes-care|exploring-local-clinics-market/;
 
 const RULES = [
   [/^\/iv-therapy\/hangover\//, '/hangover-iv-drip-cabo-san-lucas/'],

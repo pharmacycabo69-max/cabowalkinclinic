@@ -702,6 +702,7 @@ for (const { p, h } of live) {
   ok(cwcU('https://www.cabowalkinclinic.com/book/?service=lab&utm_source=x') === 'https://www.cabowalkinclinic.com/book/?utm_source=x', 'gtag URL filter drops the service');
 }
 for (const { p, h } of live) for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) ok(!/&[a-z]+;/.test(m[1]), `${p}: JSON-LD has no HTML entities (script text is not decoded)`);
+{ const goneSet = new Set((vercel.rewrites || []).filter(r => r.destination === '/api/gone').map(r => r.source)); for (const p of ['/generic-vs-brand-medication-mexico/', '/antibiotics-rules-mexico-travelers/', '/common-otc-medicines-mexico-vs-us-names/', '/can-you-buy-medicine-without-prescription-mexico/', '/tourist-pharmacy-cabo-san-lucas/']) ok(goneSet.has(p), p + ': medication page cited by Copilot answers 410'); }
 ok(/noindex/.test(readFileSync(join(root, 'category/travel-health-guide/index.html'), 'utf8')), 'travel health guide hub stays noindex until reviewed guides are published');
 
 // ---------- 12. 410 page ----------
