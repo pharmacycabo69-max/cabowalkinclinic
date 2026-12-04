@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+# Server endpoints: payments, booking requests, team pages. Not content.
+Disallow: /api/
 
 Sitemap: https://www.cabowalkinclinic.com/sitemap.xml

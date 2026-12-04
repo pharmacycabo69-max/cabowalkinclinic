@@ -619,6 +619,25 @@ ok(/not a clinic payment/.test(r.body) && calls.length === 0, 'webhook: refunds 
   ok(!calls.some(c => /stripe/.test(c.host)), 'group: public checkout never charges a group directly');
 }
 
+// ---------- 13. crawling: sitemap generated from the pages, robots.txt ----------
+{
+  const sm = await import(new URL('./sitemap.mjs', import.meta.url));
+  const cur = readFileSync(join(root, 'sitemap.xml'), 'utf8').replace(/\r\n/g, '\n');
+  ok(cur === sm.build().xml, 'sitemap.xml is up to date with the pages (run node tools/sitemap.mjs)');
+  const locs = [...cur.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].replace(sm.ORIGIN, ''));
+  ok(new Set(locs).size === locs.length, 'sitemap: no duplicate URLs');
+  for (const p of ['/', '/es/', '/iv-therapy/', '/home-doctor/', '/group-iv-therapy-los-cabos/', '/hangover-iv-drip-cabo-san-lucas/', '/iv-therapy-san-jose-del-cabo/', '/english-speaking-doctor-cabo-san-lucas/', '/walk-in-clinic-doctor-cabo-san-lucas/', '/video-doctor-consultation/', '/es/sueros-iv-cabo/', '/es/sueros-iv-para-grupos-cabo/', '/es/medico-a-domicilio-cabo-san-lucas/'])
+    ok(locs.includes(p), `sitemap lists ${p}`);
+  ok(!locs.some(p => p.startsWith('/api/') || p === '/thanks/' || /\?/.test(p)), 'sitemap: no API, confirmation or query URLs');
+  for (const x of sm.classify().filter(x => x.listed)) {
+    ok(!redirected.has(x.p) && !/noindex/.test(x.h) && x.h.includes(`<link rel="canonical" href="${sm.ORIGIN}${x.p}"`), `${x.p}: listed page is indexable with a self canonical`);
+  }
+  ok(/noindex/.test(readFileSync(join(root, 'thanks/index.html'), 'utf8')), '/thanks/ stays noindex');
+  const robots = readFileSync(join(root, 'robots.txt'), 'utf8');
+  ok(/^Sitemap: https:\/\/www\.cabowalkinclinic\.com\/sitemap\.xml$/m.test(robots), 'robots.txt points to the sitemap');
+  ok(/^Disallow: \/api\/$/m.test(robots) && !/^Disallow: \/\s*$/m.test(robots) && !/^Disallow: \/(assets|images|es)\b/m.test(robots), 'robots.txt blocks only /api/ (pages, CSS, JS and images stay crawlable)');
+}
+
 // ---------- 12. 410 page ----------
 const gone = require('./gone.js'); r = mkRes(); gone({}, r);
 ok(r.statusCode === 410 && /no longer offered/.test(r.body), 'gone: answers 410 with a helpful page');
