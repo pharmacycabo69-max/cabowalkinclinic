@@ -101,6 +101,7 @@ module.exports = async (req, res) => {
   }
   const entry = { at: new Date().toISOString(), ...summary, status: result.status, accepted: result.ok, attempts: result.attempts };
   await store.kv.push("indexnow:log", JSON.stringify(entry), 60);
+  console.log("indexnow run", JSON.stringify(entry)); // counts and HTTP status only, visible in Vercel logs
   if (!result.ok) console.error("indexnow: submission failed", result.status);
   return res.status(200).json({ ...entry, urls });
 };
