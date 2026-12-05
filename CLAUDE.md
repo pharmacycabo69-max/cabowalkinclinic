@@ -145,4 +145,10 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Bing IndexNow history shows the old WordPress (RankMath) submissions until 2026-10-14; ours are under host www.
 - **Bing AI Performance** (Copilot citations, Sep–Nov 2026): about 1K citations, mostly from old WordPress medication/pharmacy articles (generic vs brand, antibiotics, OTC medicines, buying medicine without a prescription). Those URLs now answer 410 (`legacy-urls.mjs` GONE regex extended; test guard). Clinical articles without an equivalent page stay 404 (e.g. saline vs lactated Ringer's). Never republish medication content to win those citations.
 - **Bing Places:** a listing already exists (id YN3F2C07DB34564E0B) with stale data: name "Cabo Walk-In Medical Clinic, Urgent Care & Mobile Visits", closes 10 PM, description "COFEPRIS-licensed … 24/7 mobile medical concierge", website without www. The owner must claim THIS listing (Microsoft/Facebook sign-in, ideally "import from Google Business Profile") and fix it to match GBP. Never create a second listing.
+- **Bing Places status (2026-12-04):**
+  - Claimed (bizid a162d379-a943-496e-8145-dd0304f38ba9) and verified once by a phone call.
+  - Name "Cabo Walk-In Clinic", phone +52 624 226 1023 and website www saved.
+  - Changing name/phone on a verified listing sends it back to "Necesita verificación" and locks hours and description; that day only a postal PIN was offered. Edit hours and description BEFORE identity fields next time.
+  - Still stale until re-verified: closes 10 PM, and the description says "COFEPRIS-licensed … 24/7 … pharmacy delivery". The replacement text is in the V14 report §17.3.
+  - Do not request the postal PIN without the owner: the address has no street number.
 - **Apple Maps:** no listing found for the clinic (2026-12-04, searches by name, address and "walk in clinic"). The owner creates it in Apple Business with their Apple ID, with data identical to GBP.
