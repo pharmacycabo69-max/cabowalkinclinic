@@ -30,7 +30,7 @@ ok(live.length >= 40, 'expected >=40 live pages, got ' + live.length);
 // ---------- 1. master catalog: one source for checkout, request API and wizard ----------
 const CAT = require('./_catalog.json');
 const S = CAT.services;
-const wiz = readFileSync(join(root, 'assets/book/book.v13.js'), 'utf8');
+const wiz = readFileSync(join(root, 'assets/book/book.v14.js'), 'utf8');
 const SVm = wiz.match(/\/\*SV\*\/var SV = (\[[\s\S]*?\]);\/\*SV-END\*\//);
 const SV = SVm ? JSON.parse(SVm[1]) : [];
 ok(SV.length === Object.keys(S).length, 'wizard catalog generated from api/_catalog.json (run node tools/catalog.mjs)');
@@ -190,7 +190,7 @@ for (const { p, h } of live) {
   ok(/AW-16881895258/.test(h), `${p}: Google Ads tag present`);
   ok(/\/assets\/shared\/track.v5.js/.test(h), `${p}: conversion tracking script present`);
   ok(!/track\.v[23]\.js|book\.v([89]|10)\.js|site\.v[23]\.js/.test(h), `${p}: no stale asset versions`);
-  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v13.js/.test(h), `${p}: booking wizard v13 loaded`);
+  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v14.js/.test(h), `${p}: booking wizard v14 loaded`);
   ok(!/\b5 PM\b|5:00 PM|09:00-17:00|9:00 a 17:00/.test(h), `${p}: hours are 9:00-23:00 (owner 2026-11-29)`);
   const sb = (h.match(/<div class="stickybar">[\s\S]*?<\/div>/) || [''])[0];
   if (sb) ok(/tel:\+526242261023/.test(sb) && /maps\.app\.goo\.gl/.test(sb) && /wa\.me/.test(sb), `${p}: mobile bar has call, directions and WhatsApp`);
@@ -268,6 +268,21 @@ ok(stripeCall().headers['Idempotency-Key'] === kA, 'checkout: double submit with
 ok(k1 !== kA, 'checkout: different folio, different session');
 calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: 'clinic-consult' } }, r);
 ok(stripeCall().form.get('line_items[0][price_data][unit_amount]') === '4950', 'checkout: optional clinic deposit 4950 cents');
+// tip (owner 2026-12-06): optional, 0/10/15/20 % of the service price or a custom amount, separate line, server-computed
+ok(!stripeCall().form.has('line_items[1][price_data][unit_amount]'), 'checkout: no tip sent -> no tip line');
+calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: 'home-doctor', location: 'x', tip: '15' } }, r);
+{ const f = stripeCall().form;
+  ok(f.get('line_items[0][price_data][unit_amount]') === '9450' && f.get('line_items[1][price_data][unit_amount]') === '2835', 'checkout: 15% tip of $189 = 2835 cents, deposit unchanged');
+  ok(f.get('metadata[tip_usd]') === '28.35' && /Tip for the care team/.test(f.get('line_items[1][price_data][product_data][name]')), 'checkout: tip labelled and in metadata'); }
+calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: 'home-doctor', location: 'x', tip: '0' } }, r);
+ok(!stripeCall().form.has('line_items[1][price_data][unit_amount]'), 'checkout: tip 0 -> no tip line');
+calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: 'home-doctor', location: 'x', tip: '50' } }, r);
+ok(!stripeCall().form.has('line_items[1][price_data][unit_amount]'), 'checkout: tip percent outside 0/10/15/20 is ignored');
+calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: 'home-doctor', location: 'x', tip_usd: '25' } }, r);
+ok(stripeCall().form.get('line_items[1][price_data][unit_amount]') === '2500', 'checkout: custom tip $25');
+calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: 'home-doctor', location: 'x', tip_usd: '9999' } }, r);
+ok(stripeCall().form.get('line_items[1][price_data][unit_amount]') === '18900', 'checkout: custom tip capped at the service price');
+ok(/tip: '15'/.test(wiz) && /data-tip/.test(wiz), 'wizard: tip step with 15% pre-selected');
 process.env.PAYMENT_FULL_APPROVED = 'yes';
 calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: 'home-doctor', location: 'x' } }, r);
 ok(stripeCall().form.get('line_items[0][price_data][unit_amount]') === '18900', 'checkout: 100% charge only when PAYMENT_FULL_APPROVED=yes (prepared, off by default)');

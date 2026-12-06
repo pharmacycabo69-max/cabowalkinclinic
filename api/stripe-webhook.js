@@ -67,7 +67,8 @@ function formatWhen(date, time) {
 function compose(session) {
   const m = session.metadata || {};
   const cd = session.customer_details || {};
-  const paid = (session.amount_total || 0) / 100;
+  const tip = Number(m.tip_usd) > 0 ? Number(m.tip_usd) : 0;
+  const paid = (session.amount_total || 0) / 100 - tip; // service money only; the tip is reported apart
   const total = m.service_total_usd ? Number(m.service_total_usd) : null;
   const hasTotal = total !== null && !Number.isNaN(total);
   const field = (session.custom_fields || []).find((f) => f.key === "location");
@@ -87,6 +88,7 @@ function compose(session) {
   ];
   if (location) lines.push(`Location: ${location}`);
   lines.push(`Deposit paid: $${paid.toFixed(2)} ${currency}`);
+  if (tip) lines.push(`Tip for the team: $${tip.toFixed(2)} ${currency} (not part of the service price)`);
   if (hasTotal) lines.push(`Balance due after service: $${(total - paid).toFixed(2)} (total $${total})`);
   if (session.payment_intent) lines.push(`Stripe: https://dashboard.stripe.com/payments/${session.payment_intent}`);
   const biz = process.env.BUSINESS_NAME ? `${process.env.BUSINESS_NAME} — ` : "";
@@ -198,7 +200,8 @@ async function forwardToTurno(session) {
         location: m.location || (field && field.text && field.text.value) || "",
         notes: "",
         currency: session.currency || "usd",
-        paid_amount: (session.amount_total || 0) / 100,
+        paid_amount: (session.amount_total || 0) / 100 - (Number(m.tip_usd) > 0 ? Number(m.tip_usd) : 0),
+        tip_amount: Number(m.tip_usd) > 0 ? Number(m.tip_usd) : 0,
         total_amount: m.service_total_usd || null,
         stripe_url: session.payment_intent ? `https://dashboard.stripe.com/payments/${session.payment_intent}` : "",
         lang: "en",
@@ -245,7 +248,8 @@ async function onPaid(store, session, eventId) {
   if (store) {
     try {
       const rec = ref ? await loadRecord(store, ref) : null;
-      const pay = { sessionId: session.id, paymentIntent: pi, cents: session.amount_total || 0, currency: session.currency || "usd", paidAt: nowIso() };
+      const tipC = Math.round((Number((session.metadata || {}).tip_usd) || 0) * 100);
+      const pay = { sessionId: session.id, paymentIntent: pi, cents: (session.amount_total || 0) - tipC, ...(tipC ? { tipC } : {}), currency: session.currency || "usd", paidAt: nowIso() };
       const already = rec && rec.pay && rec.pay.sessionId && rec.pay.sessionId !== session.id;
       const expected = rec && rec.depositLink && rec.depositLink.amountC;
       const mismatch = !!(expected && pay.cents !== expected);
