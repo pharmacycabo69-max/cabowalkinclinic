@@ -27,6 +27,18 @@ function chargeable(key) {
   return null;
 }
 
+// Optional tip (owner, 2026-12-06): 0/10/15/20 % of the service price (15 % pre-selected in the wizard) or a custom
+// amount, charged as a separate line in the same card payment. Computed here from the catalog price; capped at 100 %.
+const TIP_PCTS = [0, 10, 15, 20];
+function tipCents(b, price) {
+  const raw = clean(b.tip, 3);
+  const pct = Number(raw);
+  if (raw !== "" && TIP_PCTS.includes(pct)) return Math.round(price * pct);
+  const usd = Number(clean(b.tip_usd, 10).replace(/[^0-9.]/g, ""));
+  if (usd > 0 && Number.isFinite(usd)) return Math.min(Math.round(usd * 100), Math.round(price * 100));
+  return 0;
+}
+
 function share() {
   return process.env.PAYMENT_FULL_APPROVED === "yes" ? 1 : CATALOG.depositShare;
 }
@@ -53,6 +65,7 @@ module.exports = async (req, res) => {
   const part = share();
   const amount = Math.round(option.price * 100 * part); // cents, server side only
   const isFull = part === 1;
+  const tipC = tipCents(b, option.price);
   const date = /^\d{4}-\d{2}-\d{2}$/.test(clean(b.date, 10)) ? clean(b.date, 10) : "";
   const time = /^(ASAP|\d{2}:\d{2})$/.test(clean(b.time, 5)) ? clean(b.time, 5) : "";
   const email = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clean(b.email)) ? clean(b.email) : "";
@@ -78,6 +91,7 @@ module.exports = async (req, res) => {
     folio: ref,
     service_name: option.en,
     service_total_usd: String(option.price),
+    tip_usd: tipC ? (tipC / 100).toFixed(2) : "",
     booking_date: date,
     booking_time: time,
     customer_name: clean(b.name, 100),
@@ -98,13 +112,20 @@ module.exports = async (req, res) => {
     "line_items[0][price_data][product_data][description]": isFull
       ? `Full price $${option.price} USD, tax included. Folio ${ref}.`
       : `50% deposit of $${option.price} USD. The remaining balance is paid after the service. Folio ${ref}.`,
-    "payment_intent_data[description]": `${label} — ${option.en} (total $${option.price} USD) — ${ref}`,
+    "payment_intent_data[description]": `${label} — ${option.en} (total $${option.price} USD)${tipC ? ` + tip $${(tipC / 100).toFixed(2)}` : ""} — ${ref}`,
     "payment_intent_data[metadata][option]": key,
     "payment_intent_data[metadata][total_usd]": String(option.price),
     "metadata[option]": key,
     success_url: `${SITE}/thanks/?ref=${encodeURIComponent(ref)}`,
     cancel_url: `${SITE}${option.cancel}`,
   });
+  if (tipC > 0) {
+    p.set("line_items[1][quantity]", "1");
+    p.set("line_items[1][price_data][currency]", "usd");
+    p.set("line_items[1][price_data][unit_amount]", String(tipC));
+    p.set("line_items[1][price_data][product_data][name]", "Tip for the care team (optional)");
+    p.set("line_items[1][price_data][product_data][description]", "Voluntary tip. It does not change the price of the service.");
+  }
   p.set("phone_number_collection[enabled]", "true");
   if (email) p.set("customer_email", email);
   for (const [k, v] of Object.entries(details)) {

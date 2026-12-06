@@ -25,7 +25,7 @@ function kpis(records, now, days) {
   const since = now - days * DAY;
   const k = { days, requests: 0, tests: 0, status: {}, paid: 0, collectedC: 0, bookedC: 0, balanceC: 0, refundedC: 0, refunds: 0, disputes: 0,
     individual: { n: 0, c: 0 }, group: { n: 0, c: 0 }, byService: {}, bySource: {}, paidBySource: {}, unconverted: 0, groupQuotes: 0, groupQuotedC: 0, orphan: 0,
-    fees: {}, attention: {}, byStaff: {}, responseMs: [], unattended: 0, extraPayments: 0 };
+    tipsC: 0, tips: 0, fees: {}, attention: {}, byStaff: {}, responseMs: [], unattended: 0, extraPayments: 0 };
   for (const { rec, name } of records) {
     const t = Date.parse(rec.createdAt || "");
     const paidAt = rec.pay && Date.parse(rec.pay.paidAt || "");
@@ -48,6 +48,7 @@ function kpis(records, now, days) {
     if (rec.pay && rec.pay.cents && paidAt >= since && paidAt <= now) {
       const c = rec.pay.cents, booked = Math.max(bookedCents(rec), c);
       k.paid++; k.collectedC += c; k.bookedC += booked; k.balanceC += booked - c;
+      if (rec.pay.tipC) { k.tips++; k.tipsC += rec.pay.tipC; } // tips are reported apart, never as service revenue
       if (rec.pay.feeC != null) { const cur = (rec.pay.netCurrency || "usd").toUpperCase(); const x = k.fees[cur] || (k.fees[cur] = { n: 0, fee: 0, net: 0 }); x.n++; x.fee += rec.pay.feeC; x.net += rec.pay.netC; }
       if (rec.extraPayments) k.extraPayments += rec.extraPayments.length;
       const bucket = rec.service === "iv-group" ? k.group : k.individual; bucket.n++; bucket.c += c;
@@ -74,6 +75,7 @@ function kpiText(k) {
     `By status: ${list(k.status).map(([s, n]) => `${s} ${n}`).join(", ") || "-"}`,
     `Not converted (no payment / pending confirmation): ${k.unconverted}`,
     `Payments confirmed by Stripe: ${k.paid} · collected ${usd(k.collectedC)} · booked value ${usd(k.bookedC)} · balance to collect at service ${usd(k.balanceC)}`,
+    `Tips for the team (apart from service revenue): ${k.tips} · ${usd(k.tipsC)}`,
     `Average ticket (booked value per paid folio): ${k.paid ? usd(Math.round(k.bookedC / k.paid)) : "-"}`,
     `Individual: ${k.individual.n} paid (${usd(k.individual.c)}) · Group: ${k.group.n} deposits (${usd(k.group.c)}) · group quotes requested: ${k.groupQuotes} (${usd(k.groupQuotedC)})`,
     `Collected by service: ${list(k.byService).map(([s, c]) => `${s} ${usd(c)}`).join(", ") || "-"}`,

@@ -152,3 +152,8 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
   - Still stale until re-verified: closes 10 PM, and the description says "COFEPRIS-licensed … 24/7 … pharmacy delivery". The replacement text is in the V14 report §17.3.
   - Do not request the postal PIN without the owner: the address has no street number.
 - **Apple Maps:** no listing found for the clinic (2026-12-04, searches by name, address and "walk in clinic"). The owner creates it in Apple Business with their Apple ID, with data identical to GBP.
+
+## Tip (owner, 2026-12-06)
+- Every card payment offers an optional tip before Stripe: 0 / 10 / 15 / 20 % of the service price or a custom amount, **15 % pre-selected**. Wizard `assets/book/book.v14.js` (v13 kept for cached pages).
+- The server recomputes the tip from the catalog price (`tipCents` in `api/checkout.js`; percent outside the list ignored, custom capped at the service price) and sends it as a separate Stripe line "Tip for the care team (optional)" with `metadata.tip_usd`. The tip never goes to analytics.
+- The webhook keeps service money and tip apart (`pay.cents` = service, `pay.tipC` = tip); team email and daily summary show tips separately. Group deposit links (`/api/group-deposit`) have no tip yet.
