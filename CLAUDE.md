@@ -157,3 +157,9 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Every card payment offers an optional tip before Stripe: 0 / 10 / 15 / 20 % of the service price or a custom amount, **15 % pre-selected**. Wizard `assets/book/book.v14.js` (v13 kept for cached pages).
 - The server recomputes the tip from the catalog price (`tipCents` in `api/checkout.js`; percent outside the list ignored, custom capped at the service price) and sends it as a separate Stripe line "Tip for the care team (optional)" with `metadata.tip_usd`. The tip never goes to analytics.
 - The webhook keeps service money and tip apart (`pay.cents` = service, `pay.tipC` = tip); team email and daily summary show tips separately. Group deposit links (`/api/group-deposit`) have no tip yet.
+
+## Direct pay (owner, 2026-12-07)
+- House call, clinic consultation and every individual IV (NAD+ and Total Wellness included) booked online are **paid in full by card at booking**, plus the optional tip (15 % pre-selected). Catalog: top-level `depositShare: 1`; these services are `payment: "deposit"`. `PAYMENT_FULL_APPROVED` no longer exists.
+- Copy: "if we cannot attend you, we refund 100%" (EN/ES, wizard, refund policy, IV pages). Walk-in patients still pay at the clinic. Video visits and quotes are never charged online.
+- Group IV keeps its own 50 % deposit flow (`groupIv.depositShare: 0.5`, `/api/group-deposit`).
+- Assets: wizard `assets/book/book.v15.js` (v14 kept), IV widget `assets/iv/iv.v3.js` (v2 kept).

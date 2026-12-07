@@ -1,9 +1,9 @@
 {
-  "_doc": "Master catalog (V6, 2026-11-26). Single source for checkout, request API, booking wizard (tools/catalog.mjs) and tests. Public data only: never add internal costs or margins here (the repo is public). payment: deposit = 50% card deposit allowed now; optional = pay at the clinic, deposit optional; request = no online charge (team confirms first); quote = price after review. public:false = not listed until the owner confirms.",
-  "version": "2026-12-01",
+  "_doc": "Master catalog (V6, 2026-11-26). Single source for checkout, request API, booking wizard (tools/catalog.mjs) and tests. Public data only: never add internal costs or margins here (the repo is public). payment: deposit = paid in full by card at booking (owner, 2026-12-07: depositShare 1; 100% refund if we cannot attend); optional = pay at the clinic, card optional; request = no online charge (team confirms first); quote = price after review. public:false = not listed until the owner confirms.",
+  "version": "2026-12-07",
   "currency": "USD",
   "taxIncluded": true,
-  "depositShare": 0.5,
+  "depositShare": 1,
   "business": {
     "name": "Cabo Walk-In Clinic",
     "phone": "+52 624 226 1023",
@@ -28,7 +28,7 @@
     "quoteValidDays": 7
   },
   "services": {
-    "clinic-consult":  { "en": "Walk-in clinic visit",          "es": "Consulta en clínica",            "price": 99,   "kind": "clinic", "group": "doctor", "payment": "optional", "page": "/walk-in-clinic-doctor-cabo-san-lucas/", "cancel": "/walk-in-clinic-doctor-cabo-san-lucas/" },
+    "clinic-consult":  { "en": "Walk-in clinic visit",          "es": "Consulta en clínica",            "price": 99,   "kind": "clinic", "group": "doctor", "payment": "deposit", "page": "/walk-in-clinic-doctor-cabo-san-lucas/", "cancel": "/walk-in-clinic-doctor-cabo-san-lucas/" },
     "home-doctor":     { "en": "Doctor house call",             "es": "Médico a domicilio",             "price": 189,  "kind": "mobile", "group": "doctor", "payment": "deposit",  "page": "/home-doctor/", "cancel": "/home-doctor/" },
     "video-consult":   { "en": "Video doctor consultation",     "es": "Videoconsulta médica",           "price": 59,   "kind": "video",  "group": "doctor", "payment": "request",  "page": "/video-doctor-consultation/", "cancel": "/video-doctor-consultation/", "why": "Stripe lists telemedicine as prohibited for Mexico: no online charge until a permitted processor is confirmed" },
     "iv-hydration":    { "en": "IV Hydration Drip",             "es": "Suero de hidratación",           "price": 159,  "kind": "mobile", "group": "iv",     "payment": "deposit",  "page": "/iv-therapy/", "cancel": "/iv-therapy/" },
@@ -37,8 +37,8 @@
     "iv-postflight":   { "en": "IV Post-Flight Reset",          "es": "Suero post-vuelo",               "price": 169,  "kind": "mobile", "group": "iv",     "payment": "deposit",  "page": "/iv-therapy/", "cancel": "/iv-therapy/" },
     "iv-glow":         { "en": "IV Glow Drip",                  "es": "Suero Glow",                     "price": 169,  "kind": "mobile", "group": "iv",     "payment": "deposit",  "page": "/iv-therapy/", "cancel": "/iv-therapy/" },
     "iv-athletic":     { "en": "IV Athletic Recovery",          "es": "Suero de recuperación deportiva", "price": 169, "kind": "mobile", "group": "iv",     "payment": "deposit",  "page": "/iv-therapy/", "cancel": "/iv-therapy/" },
-    "iv-nad":          { "en": "NAD+ IV",                       "es": "Suero NAD+",                     "price": 279,  "kind": "mobile", "group": "iv",     "payment": "request",  "page": "/iv-therapy/", "cancel": "/iv-therapy/", "why": "new online charge needs owner approval; the doctor confirms suitability first" },
-    "iv-total-wellness": { "en": "Total Wellness IV",           "es": "Suero Total Wellness",           "price": 189,  "kind": "mobile", "group": "iv",     "payment": "request",  "page": "/iv-therapy/", "cancel": "/iv-therapy/", "why": "V12: public at $189 (owner); online deposit not enabled yet for single bookings" },
+    "iv-nad":          { "en": "NAD+ IV",                       "es": "Suero NAD+",                     "price": 279,  "kind": "mobile", "group": "iv",     "payment": "deposit",  "page": "/iv-therapy/", "cancel": "/iv-therapy/" },
+    "iv-total-wellness": { "en": "Total Wellness IV",           "es": "Suero Total Wellness",           "price": 189,  "kind": "mobile", "group": "iv",     "payment": "deposit",  "page": "/iv-therapy/", "cancel": "/iv-therapy/" },
     "iv-group":        { "en": "Group IV (6+ people)",          "es": "Sueros para grupos (6+)",       "price": 119,  "unit": "person", "kind": "mobile", "group": "iv", "payment": "group", "page": "/group-iv-therapy-los-cabos/", "cancel": "/group-iv-therapy-los-cabos/" },
     "nursing":         { "en": "Nursing care",                  "es": "Enfermería",                     "price": null, "kind": "mobile", "group": "care",   "payment": "quote",    "page": "/nurse-care/", "cancel": "/nurse-care/" },
     "lab":             { "en": "Laboratory tests",              "es": "Estudios de laboratorio",        "price": null, "kind": "clinic", "group": "care",   "payment": "quote",    "page": "/lab-tests/", "cancel": "/lab-tests/" },

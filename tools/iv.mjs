@@ -1,6 +1,6 @@
 // V12 IV catalog + group pages. Single source: api/_catalog.json (prices, names, group rule) + tools/iv.data.mjs (copy).
 // usage: node tools/iv.mjs   (run after any catalog or copy change; tests check the widget data matches the catalog)
-//  1. writes the widget data into assets/iv/iv.v2.js (IVDATA markers)
+//  1. writes the widget data into assets/iv/iv.v3.js (IVDATA markers)
 //  2. updates /iv-therapy/ in place (catalog section, group FAQ, hreflang, assets)
 //  3. builds /group-iv-therapy-los-cabos/, /es/sueros-iv-cabo/ and /es/sueros-iv-para-grupos-cabo/ from the site shells
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -15,7 +15,7 @@ const CAT = JSON.parse(rd('api/_catalog.json'));
 const S = CAT.services, G = CAT.groupIv;
 const SITE = 'https://www.cabowalkinclinic.com';
 const KEYS = Object.keys(DRIPS);
-const ASSET_CSS = '/assets/iv/iv.v2.css', ASSET_JS = '/assets/iv/iv.v2.js';
+const ASSET_CSS = '/assets/iv/iv.v2.css', ASSET_JS = '/assets/iv/iv.v3.js';
 const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const usd = (n) => '$' + Number(n).toLocaleString('en-US', Number.isInteger(+n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -100,7 +100,7 @@ const EN_FAQ_PRICE = ['How much is IV hydration?', `Hydration and recovery drips
 {
   const f = 'iv-therapy/index.html'; let h = rd(f);
   const sec = `<section class="sec alt" aria-labelledby="pr-t" id="iv-menu"><div class="wrap"><span class="eyebrow">IV menu &amp; prices</span><h2 id="pr-t">Choose your drip</h2>` +
-    `<p class="sub">US dollars, tax included. Same price at our clinic, your hotel, villa or yacht. Most drips can be booked with a 50% card deposit; NAD+ and Total Wellness are confirmed by the team first.</p>` +
+    `<p class="sub">US dollars, tax included. Same price at our clinic, your hotel, villa or yacht. Every drip is paid in full by card when you book, with a 100% refund if we cannot attend you.</p>` +
     `<div class="incl"><div><b>Included</b><ul><li>Medical screening</li><li>Nurse-administered IV</li><li>Physician supervision</li></ul></div><div><b>Not included</b><ul><li>Doctor visit if the screening shows you need one</li><li>Medicines beyond the drip</li></ul></div></div>` +
     `<div id="iv-catalog" class="ivc">${staticList('en')}</div>${promo('en')}</div></section>`;
   h = sub(h, /<section class="sec alt" aria-labelledby="pr-t"[\s\S]*?<\/section>/, sec);
@@ -215,7 +215,7 @@ const CAT_ES_FAQ = [
 const esCatMain = `<section class="sec" aria-labelledby="h1"><div class="wrap"><span class="eyebrow">Sueros IV · Cabo San Lucas</span><h1 id="h1">Sueros IV en Cabo San Lucas: clínica, hotel, villa o yate</h1>` +
   `<p class="lead">Sueros de hidratación y bienestar desde $159 USD, impuestos incluidos, con valoración previa y supervisión médica. Personal que habla inglés y español.</p>` +
   `<p><a class="btn btn--navy" href="#iv-menu">Ver sueros y precios</a> <a class="btn btn--line" href="${L.es.grp}">Grupos: $${G.pricePerPerson} por persona</a></p></div></section>` +
-  `<section class="sec alt" aria-labelledby="pr-t" id="iv-menu"><div class="wrap"><span class="eyebrow">Menú y precios</span><h2 id="pr-t">Elige tu suero</h2><p class="sub">USD, impuestos incluidos. Mismo precio en la clínica, tu hotel, villa o yate. La mayoría se reserva con anticipo del 50% con tarjeta; NAD+ y Total Wellness los confirma primero el equipo.</p>` +
+  `<section class="sec alt" aria-labelledby="pr-t" id="iv-menu"><div class="wrap"><span class="eyebrow">Menú y precios</span><h2 id="pr-t">Elige tu suero</h2><p class="sub">USD, impuestos incluidos. Mismo precio en la clínica, tu hotel, villa o yate. Cada suero se paga completo con tarjeta al reservar; si no podemos atenderte, te reembolsamos el 100%.</p>` +
   `<div class="incl"><div><b>Incluye</b><ul><li>Valoración médica</li><li>Suero aplicado por enfermería</li><li>Supervisión médica</li></ul></div><div><b>No incluye</b><ul><li>Consulta médica si la valoración la indica</li><li>Medicamentos adicionales</li></ul></div></div>` +
   `<div id="iv-catalog" class="ivc">${staticList('es')}</div>${promo('es')}</div></section>` +
   `<section class="sec" aria-labelledby="st-t"><div class="wrap"><span class="eyebrow">Cómo funciona</span><h2 id="st-t">Tres pasos, sin sorpresas</h2><ol class="steps4"><li><b>Reserva o escríbenos</b><span>Dinos dónde estás y cómo te sientes.</span></li><li><b>Valoración</b><span>Preguntas y signos vitales para confirmar que el suero es adecuado.</span></li><li><b>Suero y seguimiento</b><span>Te damos seguimiento después.</span></li></ol></div></section>` +
