@@ -30,7 +30,7 @@ ok(live.length >= 40, 'expected >=40 live pages, got ' + live.length);
 // ---------- 1. master catalog: one source for checkout, request API and wizard ----------
 const CAT = require('./_catalog.json');
 const S = CAT.services;
-const wiz = readFileSync(join(root, 'assets/book/book.v15.js'), 'utf8');
+const wiz = readFileSync(join(root, 'assets/book/book.v16.js'), 'utf8');
 const SVm = wiz.match(/\/\*SV\*\/var SV = (\[[\s\S]*?\]);\/\*SV-END\*\//);
 const SV = SVm ? JSON.parse(SVm[1]) : [];
 ok(SV.length === Object.keys(S).length, 'wizard catalog generated from api/_catalog.json (run node tools/catalog.mjs)');
@@ -190,7 +190,7 @@ for (const { p, h } of live) {
   ok(/AW-16881895258/.test(h), `${p}: Google Ads tag present`);
   ok(/\/assets\/shared\/track.v5.js/.test(h), `${p}: conversion tracking script present`);
   ok(!/track\.v[23]\.js|book\.v([89]|10)\.js|site\.v[23]\.js/.test(h), `${p}: no stale asset versions`);
-  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v15.js/.test(h), `${p}: booking wizard v15 loaded`);
+  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v16.js/.test(h), `${p}: booking wizard v16 loaded`);
   ok(!/\b5 PM\b|5:00 PM|09:00-17:00|9:00 a 17:00/.test(h), `${p}: hours are 9:00-23:00 (owner 2026-11-29)`);
   const sb = (h.match(/<div class="stickybar">[\s\S]*?<\/div>/) || [''])[0];
   if (sb) ok(/tel:\+526242261023/.test(sb) && /maps\.app\.goo\.gl/.test(sb) && /wa\.me/.test(sb), `${p}: mobile bar has call, directions and WhatsApp`);
@@ -705,7 +705,7 @@ ok(/not a clinic payment/.test(r.body) && calls.length === 0, 'webhook: refunds 
 // ---------- 15. V14 commercial and privacy guards ----------
 for (const { p, h } of live) {
   const t = text(main(h));
-  const bad = t.match(/(?<!guarantee\s+access\s+to\s+)\bany\s+hotel\b|\bevery hotel\b|all hotels in|deliver (it|them|your \w+) to your hotel|our (ground )?ambulances?\b|we dispatch (a |the )?ground ambulance|arrival window, even at|triage instantly|Online bookings take a 50%|Reserve with a 50% deposit/i);
+  const bad = t.match(/(?<!guarantee\s+access\s+to\s+)\bany\s+hotel\b|\bevery hotel\b|all hotels in|deliver (it|them|your \w+) to your hotel|our (ground )?ambulances?\b|we dispatch (a |the )?ground ambulance|arrival window, even at|triage instantly|Online bookings take a 50%|Reserve with a 50% deposit|50% deposit online|booked online take a 50%|held with a 50% card deposit|pay deposit\b|apartarse con un anticipo|o paga el anticipo/i);
   ok(!bad, `${p}: V14 forbidden wording "${bad && bad[0]}"`);
   ok(/gtag\('set',\{page_location:cwcU\(location\.href\),page_referrer:cwcU\(document\.referrer\)\}\);gtag\('config','AW-16881895258'\)/.test(h) && !/gtag\('config','AW-16881895258'\);[\s\S]*gtag\('set',\{page_location/.test(h), `${p}: Ads tag gets a sanitized page URL (no folio, service or other query values)`);
 }

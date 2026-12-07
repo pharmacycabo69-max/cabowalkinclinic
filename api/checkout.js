@@ -103,6 +103,7 @@ module.exports = async (req, res) => {
   const label = isFull ? "Payment" : "Deposit";
   const p = new URLSearchParams({
     mode: "payment",
+    locale: b.lang === "es" ? "es" : "en",
     client_reference_id: ref,
     // bucketed so an identical resubmit within 10 minutes produces the identical request (idempotency below)
     expires_at: String(Math.floor(Date.now() / 600000) * 600 + 70 * 60),
@@ -117,8 +118,9 @@ module.exports = async (req, res) => {
     "payment_intent_data[metadata][option]": key,
     "payment_intent_data[metadata][total_usd]": String(option.price),
     "metadata[option]": key,
-    success_url: `${SITE}/thanks/?ref=${encodeURIComponent(ref)}`,
-    cancel_url: `${SITE}${option.cancel}`,
+    success_url: `${SITE}/thanks/?ref=${encodeURIComponent(ref)}${b.lang === "es" ? "&lang=es" : ""}`,
+    // back to the booking, restored at the review step (book.v16.js), instead of an empty service page
+    cancel_url: `${SITE}${b.lang === "es" ? "/es/reservar/" : "/book/"}?service=${encodeURIComponent(key)}&cancelled=1`,
   });
   if (tipC > 0) {
     p.set("line_items[1][quantity]", "1");
@@ -127,7 +129,8 @@ module.exports = async (req, res) => {
     p.set("line_items[1][price_data][product_data][name]", "Tip for the care team (optional)");
     p.set("line_items[1][price_data][product_data][description]", "Voluntary tip. It does not change the price of the service.");
   }
-  p.set("phone_number_collection[enabled]", "true");
+  // the wizard already has the phone: asking again on Stripe is one more field for nothing
+  if (!details.customer_phone) p.set("phone_number_collection[enabled]", "true");
   if (email) p.set("customer_email", email);
   for (const [k, v] of Object.entries(details)) {
     if (!v) continue;

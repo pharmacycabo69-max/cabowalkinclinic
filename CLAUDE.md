@@ -163,3 +163,4 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Copy: "if we cannot attend you, we refund 100%" (EN/ES, wizard, refund policy, IV pages). Walk-in patients still pay at the clinic. Video visits and quotes are never charged online.
 - Group IV keeps its own 50 % deposit flow (`groupIv.depositShare: 0.5`, `/api/group-deposit`).
 - Assets: wizard `assets/book/book.v15.js` (v14 kept), IV widget `assets/iv/iv.v3.js` (v2 kept).
+- Pay UX (2026-12-07): wizard `book.v16.js` (v15 kept). Before Stripe it saves the booking in sessionStorage; Stripe's cancel goes to `/book/` or `/es/reservar/` `?service=&cancelled=1`, which reopens the review step with the data and a "nothing was charged" notice. Stripe asks for the phone only if the wizard did not send it; Checkout `locale` follows the page; `/thanks/?lang=es` shows Spanish. No page may still say "50% deposit" for individual services (test guard); group IV keeps its deposit wording.
