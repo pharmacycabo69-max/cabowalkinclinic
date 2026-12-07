@@ -40,7 +40,7 @@ Concurrency/double booking: there is no shared live calendar yet, so availabilit
 
 - 100% charge after confirmation: prepared (`PAYMENT_FULL_APPROVED=yes`), **off**.
 - Amount and currency are computed on the server from `api/_catalog.json`; client-sent prices are ignored (tested).
-- Stripe receives: folio, service name, total, date/time, name, phone, location. **Never** notes, symptoms, results or ad click ids.
+- Stripe receives: folio, service name, total, date/time, location. **Never** name or phone (owner, 2026-12-07: they stay in the sealed register), notes, symptoms, results or ad click ids.
 
 ## 4. Environment variables (Vercel → Settings → Environment Variables)
 | Variable | Production | Preview | Notes |

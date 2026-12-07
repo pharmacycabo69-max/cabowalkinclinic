@@ -259,6 +259,8 @@ ok(/^cwc-[0-9a-f]{40}$/.test(st.headers['Idempotency-Key'] || ''), 'checkout: St
 ok(+b.get('expires_at') > Date.now() / 1000 + 30 * 60, 'checkout: session expires (>= 30 min, Stripe minimum)');
 ok(b.get('payment_intent_data[metadata][total_usd]') === '189', 'checkout: total 189 in metadata');
 ok(![...b.keys()].some(k => /notes|gclid|gbraid|wbraid|utm/.test(k)) && ![...b.values()].some(v => /fever|vomit|G-123/.test(v)), 'checkout: notes and ad identifiers never sent to Stripe');
+ok(![...b.keys()].some(k => /customer_name|customer_phone/.test(k)) && ![...b.values()].some(v => /Test Person|555 0100/.test(v)), 'checkout: customer name and phone never sent to Stripe (owner 2026-12-07)');
+ok(!b.has('phone_number_collection[enabled]'), 'checkout: phone given in the wizard -> Stripe does not ask again');
 const k1 = st.headers['Idempotency-Key'];
 const same = { option: 'home-doctor', ref: 'CWC-2345-6789', name: 'Test Person', phone: '+1 555 0100', location: 'Hotel test', date: plus(3), time: '10:00' };
 calls = []; r = mkRes(); await checkout({ method: 'POST', body: { ...same } }, r);
@@ -397,13 +399,19 @@ process.env.TURNO_WEBHOOK_URL = 'https://turno.example.test/hook'; process.env.W
 const webhook = require('./stripe-webhook.js');
 const sign = (raw, secret = 'whsec_test') => { const t = Math.floor(Date.now() / 1000); return `t=${t},v1=${crypto.createHmac('sha256', secret).update(`${t}.${raw}`).digest('hex')}`; };
 const hook = async (evt, sig) => { const raw = JSON.stringify(evt); const res = mkRes(); await webhook({ method: 'POST', headers: { 'stripe-signature': sig || sign(raw) }, body: Buffer.from(raw) }, res); return res; };
-const session = (o = {}) => ({ id: 'cs_test_1', object: 'checkout.session', payment_status: 'paid', amount_total: 9450, currency: 'usd', payment_intent: 'pi_test_1', client_reference_id: 'CWC-ABCD-EFGH', customer_details: { email: 'p@example.test' }, metadata: { option: 'home-doctor', folio: 'CWC-ABCD-EFGH', service_name: 'Doctor house call', service_total_usd: '189', customer_name: 'Pat', customer_phone: '+1 555' }, ...o });
+const session = (o = {}) => ({ id: 'cs_test_1', object: 'checkout.session', payment_status: 'paid', amount_total: 9450, currency: 'usd', payment_intent: 'pi_test_1', client_reference_id: 'CWC-ABCD-EFGH', customer_details: { email: 'p@example.test' }, metadata: { option: 'home-doctor', folio: 'CWC-ABCD-EFGH', service_name: 'Doctor house call', service_total_usd: '189' }, ...o });
 const mails = () => calls.filter(c => /resend/.test(c.host));
+{ // name and phone live only in the sealed register; the webhook reads them by folio
+  const S = require('./_lib/store.js'); const st0 = S.getStore();
+  await S.saveRecord(st0, { ref: 'CWC-ABCD-EFGH', service: 'home-doctor', status: 'payment_pending', createdAt: S.nowIso(), updatedAt: S.nowIso(), sealed: S.seal(st0, { name: 'Pat Sealed', phone: '+1 555 0177' }), history: [] });
+}
 r = await hook({ id: 'evt_bad', type: 'checkout.session.completed', data: { object: session() } }, 't=1,v1=00'); ok(r.code === 400, 'webhook: invalid signature rejected');
 r = await hook({ id: 'evt_old', type: 'checkout.session.completed', data: { object: session() } }, sign('{}', 'other')); ok(r.code === 400, 'webhook: signature from another secret rejected');
 calls = []; r = await hook({ id: 'evt_1', type: 'checkout.session.completed', data: { object: session() } });
 ok(r.code === 200 && calls.filter(c => /turno/.test(c.host)).length === 1 && mails().length === 1, 'webhook: paid booking -> one QuickTurno entry and one email');
 ok(mails()[0] && /\[CWC-ABCD-EFGH\]/.test(mails()[0].body), 'webhook: email subject carries the folio');
+ok(mails()[0] && /Pat Sealed/.test(mails()[0].body) && /555 0177/.test(mails()[0].body), 'webhook: team email gets name and phone from the sealed register, not from Stripe');
+ok(calls.filter(c => /turno/.test(c.host)).some(c => /Pat Sealed/.test(c.body)), 'webhook: QuickTurno gets name and phone from the sealed register');
 calls = []; r = await hook({ id: 'evt_1', type: 'checkout.session.completed', data: { object: session() } });
 ok(r.body === 'duplicate' && calls.length === 0, 'webhook: duplicate event -> no second notice');
 failHosts = new Set(['api.resend.com']); calls = [];

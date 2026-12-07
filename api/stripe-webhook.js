@@ -17,7 +17,15 @@
 // Subscribe the endpoint to: checkout.session.completed, checkout.session.async_payment_succeeded,
 //   checkout.session.async_payment_failed, checkout.session.expired, charge.refunded, charge.dispute.created.
 const crypto = require("crypto");
-const { getStore, loadRecord, setStatus, saveRecord, nowIso } = require("./_lib/store");
+const { getStore, loadRecord, setStatus, saveRecord, nowIso, unseal } = require("./_lib/store");
+
+// Name and phone never travel in Stripe metadata (owner 2026-12-07): read them from the sealed register by folio.
+// Old sessions created before that change may still carry them in metadata, so those stay as a fallback.
+const contactOf = (store, rec) => (store && rec && rec.sealed ? unseal(store, rec.sealed) : null) || {};
+async function contactByRef(store, ref) {
+  if (!store || !ref) return {};
+  try { return contactOf(store, await loadRecord(store, ref)); } catch { return {}; }
+}
 
 const TOLERANCE_SECONDS = 300;
 
@@ -64,7 +72,7 @@ function formatWhen(date, time) {
   return [day, hour].filter(Boolean).join(" · ");
 }
 
-function compose(session) {
+function compose(session, who = {}) {
   const m = session.metadata || {};
   const cd = session.customer_details || {};
   const tip = Number(m.tip_usd) > 0 ? Number(m.tip_usd) : 0;
@@ -75,8 +83,8 @@ function compose(session) {
   const location = m.location || (field && field.text && field.text.value) || "";
   const when = [m.booking_date, m.booking_time === "ASAP" ? "as soon as possible" : m.booking_time].filter(Boolean).join(" ");
   const service = m.service_name || "service";
-  const name = m.customer_name || cd.name || "";
-  const phone = m.customer_phone || cd.phone || "";
+  const name = who.name || m.customer_name || cd.name || "";
+  const phone = who.phone || m.customer_phone || cd.phone || "";
   const currency = (session.currency || "usd").toUpperCase();
   const lines = [
     `New paid booking: ${service}`,
@@ -177,7 +185,7 @@ async function sendWhatsapp(text) {
 
 // Reenvía el pago a Turno (panel + WhatsApp al dueño y al cliente). Opcional: solo si están TURNO_WEBHOOK_URL y WEB_PAYMENT_SECRET.
 // No rompe nada si falla: el correo sigue siendo el aviso de respaldo.
-async function forwardToTurno(session) {
+async function forwardToTurno(session, who = {}) {
   const url = process.env.TURNO_WEBHOOK_URL, secret = process.env.WEB_PAYMENT_SECRET
   if (!url || !secret) { console.error("turno forward skipped: missing env", { TURNO_WEBHOOK_URL: !!url, WEB_PAYMENT_SECRET: !!secret }); return false }
   const m = session.metadata || {}
@@ -192,8 +200,8 @@ async function forwardToTurno(session) {
         source: "cabowalkinclinic",
         payment_ref: session.payment_intent || session.id,
         service_name: m.service_name || "service",
-        customer_name: m.customer_name || cd.name || "",
-        customer_phone: m.customer_phone || cd.phone || "",
+        customer_name: who.name || m.customer_name || cd.name || "",
+        customer_phone: who.phone || m.customer_phone || cd.phone || "",
         customer_email: cd.email || session.customer_email || "",
         booking_date: m.booking_date || "",
         booking_time: m.booking_time || "",
@@ -245,9 +253,11 @@ async function onPaid(store, session, eventId) {
   const ref = m.folio || session.client_reference_id || "";
   const pi = session.payment_intent || "";
   let dup = false;
+  let who = {};
   if (store) {
     try {
       const rec = ref ? await loadRecord(store, ref) : null;
+      who = contactOf(store, rec);
       const tipC = Math.round((Number((session.metadata || {}).tip_usd) || 0) * 100);
       const pay = { sessionId: session.id, paymentIntent: pi, cents: (session.amount_total || 0) - tipC, ...(tipC ? { tipC } : {}), currency: session.currency || "usd", paidAt: nowIso() };
       const already = rec && rec.pay && rec.pay.sessionId && rec.pay.sessionId !== session.id;
@@ -268,9 +278,9 @@ async function onPaid(store, session, eventId) {
     } catch { console.error("register update failed (paid)"); }
   }
   if (dup) return true; // the duplicate is reported above; it is not forwarded as a new booking
-  const msg = compose(session);
+  const msg = compose(session, who);
   // QuickTurno first (it sends the WhatsApp to owner and client); direct WhatsApp only as fallback
-  const inTurno = await once(store, `ch:${session.id}:turno`, () => forwardToTurno(session));
+  const inTurno = await once(store, `ch:${session.id}:turno`, () => forwardToTurno(session, who));
   if (!inTurno) await once(store, `ch:${session.id}:wa`, async () => { await sendWhatsapp(`💰 ${msg.text}`); return true; });
   await once(store, `ch:${session.id}:email`, async () => { await sendEmail(msg); return true; });
   return true;
@@ -326,10 +336,11 @@ async function handler(req, res) {
         const failed = event.type.endsWith("failed");
         if (store && ref) { try { await setStatus(store, ref, failed ? "payment_failed" : "payment_expired"); } catch {} }
         const m = obj.metadata;
+        const who = await contactByRef(store, ref);
         await plainAlert(store, event.id, `[${ref || "NO FOLIO"}] ${failed ? "Payment FAILED" : "Checkout not completed"}: ${m.service_name || m.option}`, [
           failed ? "The bank payment failed after checkout." : "The patient opened the payment page but did not pay within the time limit.",
           `Folio: ${ref || "-"}`, `Service: ${m.service_name || m.option}`, `Preferred: ${[m.booking_date, m.booking_time].filter(Boolean).join(" ") || "-"}`,
-          `Name: ${m.customer_name || "-"}`, `Phone: ${m.customer_phone || "-"}`,
+          `Name: ${who.name || m.customer_name || "-"}`, `Phone: ${who.phone || m.customer_phone || "-"}`,
           "", "Next: contact the patient to confirm or offer another way to pay. Do not discuss clinical details by email.",
         ]);
         return finish("ok");

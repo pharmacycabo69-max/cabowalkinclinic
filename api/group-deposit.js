@@ -136,7 +136,7 @@ module.exports = async (req, res) => {
     success_url: `${SITE}/thanks/?ref=${encodeURIComponent(ref)}`,
     cancel_url: `${SITE}/group-iv-therapy-los-cabos/`,
   });
-  const meta = { option: "iv-group", folio: ref, service_name: `Group IV therapy (${q.people} people)`, service_total_usd: String(q.totalC / 100), booking_date: who.date || "", booking_time: who.time || "", customer_name: who.name || "", customer_phone: who.phone || "", location: who.location || rec.quote.setting };
+  const meta = { option: "iv-group", folio: ref, service_name: `Group IV therapy (${q.people} people)`, service_total_usd: String(q.totalC / 100), booking_date: who.date || "", booking_time: who.time || "", location: who.location || rec.quote.setting };
   for (const [k, v] of Object.entries(meta)) { if (!v) continue; p.set(`metadata[${k}]`, v); p.set(`payment_intent_data[metadata][${k}]`, v); }
   if (who.email) p.set("customer_email", who.email);
   try {
