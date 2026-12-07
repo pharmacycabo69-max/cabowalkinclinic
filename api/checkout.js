@@ -11,7 +11,7 @@
 //    60 minutes, and never includes notes, symptoms or ad identifiers.
 // Requires env STRIPE_SECRET_KEY. Without it (or on any Stripe error) the visitor is sent to WhatsApp, as before.
 const CATALOG = require("./_catalog.json");
-const { getStore, newFolio, loadRecord, saveRecord, setStatus, nowIso } = require("./_lib/store");
+const { getStore, seal, newFolio, loadRecord, saveRecord, setStatus, nowIso } = require("./_lib/store");
 const { apiBase } = require("./_lib/notify");
 
 const SITE = process.env.SITE_URL || "https://www.cabowalkinclinic.com";
@@ -79,7 +79,9 @@ module.exports = async (req, res) => {
       const rec = ref ? await loadRecord(store, ref) : null;
       if (!rec || rec.service !== key) {
         ref = newFolio();
-        await saveRecord(store, { ref, service: key, group: option.group, status: "payment_pending", createdAt: nowIso(), updatedAt: nowIso(), lang: b.lang === "es" ? "es" : "en", history: [{ at: nowIso(), status: "payment_pending" }] });
+        // name and phone stay in our sealed register (the team email reads them from here), never in Stripe
+        const contact = { name: clean(b.name, 100), phone: clean(b.phone, 40), email, location: clean(b.location), date, time };
+        await saveRecord(store, { ref, service: key, group: option.group, status: "payment_pending", createdAt: nowIso(), updatedAt: nowIso(), lang: b.lang === "es" ? "es" : "en", ...(contact.name || contact.phone ? { sealed: seal(store, contact) } : {}), history: [{ at: nowIso(), status: "payment_pending" }] });
         await store.kv.push("idx:requests", ref, 1000);
       } else {
         await setStatus(store, ref, "payment_pending");
@@ -95,10 +97,9 @@ module.exports = async (req, res) => {
     tip_usd: tipC ? (tipC / 100).toFixed(2) : "",
     booking_date: date,
     booking_time: time,
-    customer_name: clean(b.name, 100),
-    customer_phone: clean(b.phone, 40),
     location: clean(b.location),
-    // notes, symptoms and ad click identifiers are NOT sent to Stripe (V6 §13, §21)
+    // the customer's name and phone, notes, symptoms and ad click identifiers are NOT sent to Stripe (V6 §13, §21;
+    // owner 2026-12-07): the team reads name and phone from the sealed register by folio
   };
   const label = isFull ? "Payment" : "Deposit";
   const p = new URLSearchParams({
@@ -130,7 +131,7 @@ module.exports = async (req, res) => {
     p.set("line_items[1][price_data][product_data][description]", "Voluntary tip. It does not change the price of the service.");
   }
   // the wizard already has the phone: asking again on Stripe is one more field for nothing
-  if (!details.customer_phone) p.set("phone_number_collection[enabled]", "true");
+  if (!clean(b.phone, 40)) p.set("phone_number_collection[enabled]", "true");
   if (email) p.set("customer_email", email);
   for (const [k, v] of Object.entries(details)) {
     if (!v) continue;
