@@ -108,7 +108,7 @@ for (const { p, h } of live) {
 
 // ---------- 1b. V12 IV widget data = master catalog ----------
 {
-  const js = readFileSync(join(root, 'assets/iv/iv.v3.js'), 'utf8');
+  const js = readFileSync(join(root, 'assets/iv/iv.v4.js'), 'utf8');
   const m = js.match(/\/\*IVDATA\*\/var IV = (\{[\s\S]*?\});\/\*IVDATA-END\*\//);
   const IVD = m ? JSON.parse(m[1]) : { drips: {}, group: {} };
   ok(Object.keys(IVD.drips).length >= 8, 'IV widget: data generated (node tools/iv.mjs)');
@@ -117,7 +117,7 @@ for (const { p, h } of live) {
   ok(!/gtag\([^)]*items|cwcTrack\([^)]*(items|drip|k\b)/.test(js), 'IV widget: drip choices never passed to analytics');
   for (const p of ['iv-therapy', 'group-iv-therapy-los-cabos', 'es/sueros-iv-cabo', 'es/sueros-iv-para-grupos-cabo']) {
     const h = readFileSync(join(root, p, 'index.html'), 'utf8');
-    ok(h.includes('/assets/iv/iv.v3.js') && h.includes('/assets/iv/iv.v2.css'), `/${p}/: IV widget assets loaded`);
+    ok(h.includes('/assets/iv/iv.v4.js') && h.includes('/assets/iv/iv.v2.css'), `/${p}/: IV widget assets loaded`);
     ok(/Illustration|Ilustraci/.test(js) && !/beauty-glow/.test(h + js), `/${p}/: illustrations labelled, no cosmetic image`);
   }
 }
@@ -169,7 +169,7 @@ ok(vercel.redirects.some(r => r.source === '/x-ray-imaging-cabo/' && r.destinati
   ok(/No charges, penalties or surcharges are ever added automatically/.test(en) && /Nunca se agregan cargos, penalizaciones ni recargos automáticos/.test(es), 'refund policy: no automatic penalties');
   ok(/hreflang="es" href="https:\/\/www\.cabowalkinclinic\.com\/es\/politica-de-reembolso\/"/.test(en), 'refund policy: hreflang pair');
   ok(/politica-de-reembolso/.test(readFileSync(join(root, 'sitemap.xml'), 'utf8')), 'refund policy ES in sitemap');
-  const iv2 = readFileSync(join(root, 'assets/iv/iv.v3.js'), 'utf8');
+  const iv2 = readFileSync(join(root, 'assets/iv/iv.v4.js'), 'utf8');
   ok(/Request availability/.test(iv2) && /Solicitar disponibilidad/.test(iv2), 'IV widget: request label for request-mode drips');
   ok(/on the day of the service, before their IV/.test(iv2) && !/each participant has an individual medical assessment, availability/.test(iv2), 'IV widget: consent follows the real order (deposit after confirmation, assessment on the day)');
   ok(/data-pick/.test(iv2) && /X\.howReq/.test(iv2), 'IV widget: comparator has a booking action and how-to-book row');
