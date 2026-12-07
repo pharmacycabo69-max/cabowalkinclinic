@@ -1,6 +1,6 @@
 // V12 IV catalog + group pages. Single source: api/_catalog.json (prices, names, group rule) + tools/iv.data.mjs (copy).
 // usage: node tools/iv.mjs   (run after any catalog or copy change; tests check the widget data matches the catalog)
-//  1. writes the widget data into assets/iv/iv.v3.js (IVDATA markers)
+//  1. writes the widget data into assets/iv/iv.v4.js (IVDATA markers)
 //  2. updates /iv-therapy/ in place (catalog section, group FAQ, hreflang, assets)
 //  3. builds /group-iv-therapy-los-cabos/, /es/sueros-iv-cabo/ and /es/sueros-iv-para-grupos-cabo/ from the site shells
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -15,7 +15,7 @@ const CAT = JSON.parse(rd('api/_catalog.json'));
 const S = CAT.services, G = CAT.groupIv;
 const SITE = 'https://www.cabowalkinclinic.com';
 const KEYS = Object.keys(DRIPS);
-const ASSET_CSS = '/assets/iv/iv.v2.css', ASSET_JS = '/assets/iv/iv.v3.js';
+const ASSET_CSS = '/assets/iv/iv.v2.css', ASSET_JS = '/assets/iv/iv.v4.js';
 const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const usd = (n) => '$' + Number(n).toLocaleString('en-US', Number.isInteger(+n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
