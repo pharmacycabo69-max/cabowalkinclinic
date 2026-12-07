@@ -29,8 +29,12 @@ const RULES = [
   [/emergency|urgent-medical-help|local-emergency/, '/emergency-care-cabo/'],
   [/english|speak-english/, '/english-speaking-doctor-cabo-san-lucas/'],
   [/food-poisoning|diarrhea/, '/food-poisoning-doctor-cabo/'],
+  [/fever|sore-throat|cough/, '/fever-treatment-cabo-san-lucas/'],
+  [/sinus|ear-infection|swimmers-ear/, '/sinus-infection-treatment-cabo/'],
+  [/uti-|urinary/, '/uti-treatment-cabo-san-lucas/'],
+  [/sunburn|heat-exhaustion|heat-stroke|dehydration-doctor/, '/sunburn-heat-exhaustion-treatment-cabo/'],
   [/tourist|travel|snowbird|jetlag|big-night/, '/tourist-medical-clinic-cabo-san-lucas/'],
-  [/walk-in|urgent-care|find-urgent|clinic|consultation|family-medicine|medical-services|doctor-cabo-marina|doctor-pedregal|doctor-quivira|checkup|wellness-exam|preventive|certificate|treatment|illnesses|medical-issues|healthcare|safe-to-see-a-doctor|health-tips|fever|sinus|uti-|sunburn|vertigo|rash|irritation|allerg|back-pain|migraine/, '/walk-in-clinic-doctor-cabo-san-lucas/'],
+  [/walk-in|urgent-care|find-urgent|clinic|consultation|family-medicine|medical-services|doctor-cabo-marina|doctor-pedregal|doctor-quivira|checkup|wellness-exam|preventive|certificate|treatment|illnesses|medical-issues|healthcare|safe-to-see-a-doctor|health-tips|vertigo|rash|irritation|allerg|back-pain|migraine/, '/walk-in-clinic-doctor-cabo-san-lucas/'],
 ];
 
 export function classify(path) {

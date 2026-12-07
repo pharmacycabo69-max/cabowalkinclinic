@@ -951,11 +951,6 @@
       "permanent": true
     },
     {
-      "source": "/fever-treatment-cabo-san-lucas/",
-      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
-      "permanent": true
-    },
-    {
       "source": "/find-urgent-medical-care-cabo-san-lucas/",
       "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
       "permanent": true
@@ -1241,11 +1236,6 @@
       "permanent": true
     },
     {
-      "source": "/sinus-infection-treatment-cabo/",
-      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
-      "permanent": true
-    },
-    {
       "source": "/skin-rash-treatment-cabo/",
       "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
       "permanent": true
@@ -1253,11 +1243,6 @@
     {
       "source": "/staying-independent-as-a-senior-in-los-cabos/",
       "destination": "/geriatric-care/",
-      "permanent": true
-    },
-    {
-      "source": "/sunburn-heat-exhaustion-treatment-cabo/",
-      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
       "permanent": true
     },
     {
@@ -1346,11 +1331,6 @@
       "permanent": true
     },
     {
-      "source": "/uti-treatment-cabo-san-lucas/",
-      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
-      "permanent": true
-    },
-    {
       "source": "/vacation-health-services-cabo-san-lucas/",
       "destination": "/home-doctor/",
       "permanent": true
@@ -1377,12 +1357,12 @@
     },
     {
       "source": "/video-doctor-consultation/sinus-infection/",
-      "destination": "/video-doctor-consultation/",
+      "destination": "/sinus-infection-treatment-cabo/",
       "permanent": true
     },
     {
       "source": "/video-doctor-consultation/uti-treatment/",
-      "destination": "/video-doctor-consultation/",
+      "destination": "/uti-treatment-cabo-san-lucas/",
       "permanent": true
     },
     {
