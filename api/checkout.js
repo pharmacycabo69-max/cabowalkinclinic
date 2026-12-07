@@ -1,11 +1,12 @@
 // POST /api/checkout  (form field: option; optional ref = folio from /api/request)
-// Creates a Stripe Checkout Session for the card deposit of a clinic service and redirects to Stripe.
+// Creates a Stripe Checkout Session for the card payment of a clinic service and redirects to Stripe.
 // Amounts come only from _catalog.json (server side); the browser sends the service key, never a price.
 // V6 rules:
 //  - only services whose catalog payment is "deposit" or "optional" can be charged online;
 //  - video consultations are NOT charged with Stripe (telemedicine is listed as prohibited for Mexico): they go to the
 //    request flow instead;
-//  - the share is 50% (current approved policy). 100% is prepared but only active with PAYMENT_FULL_APPROVED=yes;
+//  - the share is CATALOG.depositShare: 100% since 2026-12-07 (owner: pay in full at booking, 100% refund if we cannot
+//    attend). Group IV keeps its own 50% deposit (api/group-deposit.js);
 //  - every session carries an opaque folio (client_reference_id + metadata) and a Stripe idempotency key, expires in
 //    60 minutes, and never includes notes, symptoms or ad identifiers.
 // Requires env STRIPE_SECRET_KEY. Without it (or on any Stripe error) the visitor is sent to WhatsApp, as before.
@@ -40,7 +41,7 @@ function tipCents(b, price) {
 }
 
 function share() {
-  return process.env.PAYMENT_FULL_APPROVED === "yes" ? 1 : CATALOG.depositShare;
+  return CATALOG.depositShare;
 }
 
 module.exports = async (req, res) => {
@@ -110,7 +111,7 @@ module.exports = async (req, res) => {
     "line_items[0][price_data][unit_amount]": String(amount),
     "line_items[0][price_data][product_data][name]": `${label} — ${option.en}`,
     "line_items[0][price_data][product_data][description]": isFull
-      ? `Full price $${option.price} USD, tax included. Folio ${ref}.`
+      ? `Full price $${option.price} USD, tax included. If we cannot attend you, we refund 100%. Folio ${ref}.`
       : `50% deposit of $${option.price} USD. The remaining balance is paid after the service. Folio ${ref}.`,
     "payment_intent_data[description]": `${label} — ${option.en} (total $${option.price} USD)${tipC ? ` + tip $${(tipC / 100).toFixed(2)}` : ""} — ${ref}`,
     "payment_intent_data[metadata][option]": key,

@@ -30,7 +30,7 @@ ok(live.length >= 40, 'expected >=40 live pages, got ' + live.length);
 // ---------- 1. master catalog: one source for checkout, request API and wizard ----------
 const CAT = require('./_catalog.json');
 const S = CAT.services;
-const wiz = readFileSync(join(root, 'assets/book/book.v14.js'), 'utf8');
+const wiz = readFileSync(join(root, 'assets/book/book.v15.js'), 'utf8');
 const SVm = wiz.match(/\/\*SV\*\/var SV = (\[[\s\S]*?\]);\/\*SV-END\*\//);
 const SV = SVm ? JSON.parse(SVm[1]) : [];
 ok(SV.length === Object.keys(S).length, 'wizard catalog generated from api/_catalog.json (run node tools/catalog.mjs)');
@@ -40,7 +40,7 @@ for (const [k, v] of Object.entries(S)) {
 }
 ok(S['home-doctor'].price === 189 && S['clinic-consult'].price === 99 && S['video-consult'].price === 59 && S['iv-nad'].price === 279 && S['iv-hydration'].price === 159, 'V6 master prices: 189 / 99 / 59 / NAD+ 279 / IV 159');
 ok(S['video-consult'].payment === 'request', 'V6: video consultations are not charged with Stripe');
-ok(S['clinic-consult'].payment === 'optional', 'V6: walk-in patients are never required to prepay');
+ok(S['clinic-consult'].payment === 'deposit' && CAT.depositShare === 1, 'owner 2026-12-07: online clinic bookings paid in full at booking (walk-in still pays at the clinic)');
 ok(['lab', 'xray', 'nursing'].every(k => S[k].price === null && S[k].payment === 'quote'), 'V6: lab, X-ray and nursing are quote-based');
 ok(S['iv-group'].price === 119 && S['iv-group'].payment === 'group' && CAT.groupIv.minEligible === 6 && CAT.groupIv.pricePerPerson === 119 && !CAT.groupIv.eligible.includes('iv-nad') && CAT.groupIv.eligible.includes('iv-total-wellness'), 'V12 group policy: $119 per person, 6+ eligible, NAD+ excluded, Total Wellness included');
 ok(S['iv-total-wellness'].public !== false && S['iv-total-wellness'].price === 189, 'V12: Total Wellness IV public at $189');
@@ -108,7 +108,7 @@ for (const { p, h } of live) {
 
 // ---------- 1b. V12 IV widget data = master catalog ----------
 {
-  const js = readFileSync(join(root, 'assets/iv/iv.v2.js'), 'utf8');
+  const js = readFileSync(join(root, 'assets/iv/iv.v3.js'), 'utf8');
   const m = js.match(/\/\*IVDATA\*\/var IV = (\{[\s\S]*?\});\/\*IVDATA-END\*\//);
   const IVD = m ? JSON.parse(m[1]) : { drips: {}, group: {} };
   ok(Object.keys(IVD.drips).length >= 8, 'IV widget: data generated (node tools/iv.mjs)');
@@ -117,7 +117,7 @@ for (const { p, h } of live) {
   ok(!/gtag\([^)]*items|cwcTrack\([^)]*(items|drip|k\b)/.test(js), 'IV widget: drip choices never passed to analytics');
   for (const p of ['iv-therapy', 'group-iv-therapy-los-cabos', 'es/sueros-iv-cabo', 'es/sueros-iv-para-grupos-cabo']) {
     const h = readFileSync(join(root, p, 'index.html'), 'utf8');
-    ok(h.includes('/assets/iv/iv.v2.js') && h.includes('/assets/iv/iv.v2.css'), `/${p}/: IV widget assets loaded`);
+    ok(h.includes('/assets/iv/iv.v3.js') && h.includes('/assets/iv/iv.v2.css'), `/${p}/: IV widget assets loaded`);
     ok(/Illustration|Ilustraci/.test(js) && !/beauty-glow/.test(h + js), `/${p}/: illustrations labelled, no cosmetic image`);
   }
 }
@@ -169,12 +169,12 @@ ok(vercel.redirects.some(r => r.source === '/x-ray-imaging-cabo/' && r.destinati
   ok(/No charges, penalties or surcharges are ever added automatically/.test(en) && /Nunca se agregan cargos, penalizaciones ni recargos automáticos/.test(es), 'refund policy: no automatic penalties');
   ok(/hreflang="es" href="https:\/\/www\.cabowalkinclinic\.com\/es\/politica-de-reembolso\/"/.test(en), 'refund policy: hreflang pair');
   ok(/politica-de-reembolso/.test(readFileSync(join(root, 'sitemap.xml'), 'utf8')), 'refund policy ES in sitemap');
-  const iv2 = readFileSync(join(root, 'assets/iv/iv.v2.js'), 'utf8');
+  const iv2 = readFileSync(join(root, 'assets/iv/iv.v3.js'), 'utf8');
   ok(/Request availability/.test(iv2) && /Solicitar disponibilidad/.test(iv2), 'IV widget: request label for request-mode drips');
   ok(/on the day of the service, before their IV/.test(iv2) && !/each participant has an individual medical assessment, availability/.test(iv2), 'IV widget: consent follows the real order (deposit after confirmation, assessment on the day)');
   ok(/data-pick/.test(iv2) && /X\.howReq/.test(iv2), 'IV widget: comparator has a booking action and how-to-book row');
   ok(/sessionStorage/.test(iv2) && /data-fe=/.test(iv2) && /data-mini/.test(iv2), 'IV widget: draft kept, field errors, summary next to the action');
-  ok(/T\.balRow/.test(wiz) && /balRow: 'Balance after the service'/.test(wiz) && /send: 'Request availability'/.test(wiz) && /send: 'Solicitar disponibilidad'/.test(wiz), 'wizard: balance before paying and request label');
+  ok(/payDep: 'Pay and book'/.test(wiz) && /send: 'Request availability'/.test(wiz) && /send: 'Solicitar disponibilidad'/.test(wiz), 'wizard: full price shown before paying and request label');
   const ivp = readFileSync(join(root, 'iv-therapy/index.html'), 'utf8');
   ok(/<p class="ivx-jump"><a href="#iv-menu">/.test(ivp) && /group-iv-therapy-los-cabos\/#group-builder/.test(ivp), '/iv-therapy/: catalog and group calculator reachable from the hero');
 }
@@ -190,7 +190,7 @@ for (const { p, h } of live) {
   ok(/AW-16881895258/.test(h), `${p}: Google Ads tag present`);
   ok(/\/assets\/shared\/track.v5.js/.test(h), `${p}: conversion tracking script present`);
   ok(!/track\.v[23]\.js|book\.v([89]|10)\.js|site\.v[23]\.js/.test(h), `${p}: no stale asset versions`);
-  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v14.js/.test(h), `${p}: booking wizard v14 loaded`);
+  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v15.js/.test(h), `${p}: booking wizard v15 loaded`);
   ok(!/\b5 PM\b|5:00 PM|09:00-17:00|9:00 a 17:00/.test(h), `${p}: hours are 9:00-23:00 (owner 2026-11-29)`);
   const sb = (h.match(/<div class="stickybar">[\s\S]*?<\/div>/) || [''])[0];
   if (sb) ok(/tel:\+526242261023/.test(sb) && /maps\.app\.goo\.gl/.test(sb) && /wa\.me/.test(sb), `${p}: mobile bar has call, directions and WhatsApp`);
@@ -245,14 +245,14 @@ let r = mkRes(); await checkout({ method: 'GET', body: {} }, r); ok(r.code === 4
 r = mkRes(); await checkout({ method: 'POST', body: { option: 'nope' } }, r); ok(r.code === 400, 'checkout: unknown option -> 400');
 r = mkRes(); await checkout({ method: 'POST', body: { option: 'clinic-consult' } }, r); ok(r.code === 303 && /wa\.me/.test(r.loc), 'checkout: no secret -> WhatsApp fallback');
 process.env.STRIPE_SECRET_KEY = 'sk_test_mock_only';
-for (const k of ['video-consult', 'lab', 'xray', 'iv-group', 'iv-nad', 'insurance-check']) {
+for (const k of ['video-consult', 'lab', 'xray', 'iv-group', 'insurance-check']) {
   calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: k } }, r);
   ok(r.code === 303 && r.loc.endsWith('/book/?service=' + k) && !calls.some(c => /stripe/.test(c.host)), `checkout: ${k} is never charged online (request flow)`);
 }
 calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: 'home-doctor', name: 'Test Person', phone: '+1 555 0100', location: 'Hotel test', notes: 'fever and vomiting', gclid: 'G-123', price: '1', amount: '1', date: plus(3), time: '10:00' } }, r);
 let st = stripeCall(); let b = st.form;
 ok(r.code === 303 && r.loc === 'https://checkout.stripe.test/session', 'checkout: redirects to Stripe session');
-ok(b.get('line_items[0][price_data][unit_amount]') === '9450', 'checkout: house call deposit is 50% of $189 = 9450 cents (client price ignored)');
+ok(b.get('line_items[0][price_data][unit_amount]') === '18900', 'checkout: house call paid in full, $189 = 18900 cents (client price ignored)');
 ok(b.get('line_items[0][price_data][currency]') === 'usd', 'checkout: currency fixed to USD on the server');
 ok(/^CWC-[2-9A-Z]{4}-[2-9A-Z]{4}$/.test(b.get('client_reference_id') || '') && b.get('metadata[folio]') === b.get('client_reference_id'), 'checkout: opaque folio in client_reference_id and metadata');
 ok(/^cwc-[0-9a-f]{40}$/.test(st.headers['Idempotency-Key'] || ''), 'checkout: Stripe idempotency key sent');
@@ -267,12 +267,12 @@ calls = []; r = mkRes(); await checkout({ method: 'POST', body: { ...same } }, r
 ok(stripeCall().headers['Idempotency-Key'] === kA, 'checkout: double submit with the same folio reuses the same Stripe session');
 ok(k1 !== kA, 'checkout: different folio, different session');
 calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: 'clinic-consult' } }, r);
-ok(stripeCall().form.get('line_items[0][price_data][unit_amount]') === '4950', 'checkout: optional clinic deposit 4950 cents');
+ok(stripeCall().form.get('line_items[0][price_data][unit_amount]') === '9900', 'checkout: clinic visit paid in full, 9900 cents');
 // tip (owner 2026-12-06): optional, 0/10/15/20 % of the service price or a custom amount, separate line, server-computed
 ok(!stripeCall().form.has('line_items[1][price_data][unit_amount]'), 'checkout: no tip sent -> no tip line');
 calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: 'home-doctor', location: 'x', tip: '15' } }, r);
 { const f = stripeCall().form;
-  ok(f.get('line_items[0][price_data][unit_amount]') === '9450' && f.get('line_items[1][price_data][unit_amount]') === '2835', 'checkout: 15% tip of $189 = 2835 cents, deposit unchanged');
+  ok(f.get('line_items[0][price_data][unit_amount]') === '18900' && f.get('line_items[1][price_data][unit_amount]') === '2835', 'checkout: 15% tip of $189 = 2835 cents, service charged in full');
   ok(f.get('metadata[tip_usd]') === '28.35' && /Tip for the care team/.test(f.get('line_items[1][price_data][product_data][name]')), 'checkout: tip labelled and in metadata'); }
 calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: 'home-doctor', location: 'x', tip: '0' } }, r);
 ok(!stripeCall().form.has('line_items[1][price_data][unit_amount]'), 'checkout: tip 0 -> no tip line');
@@ -283,10 +283,9 @@ ok(stripeCall().form.get('line_items[1][price_data][unit_amount]') === '2500', '
 calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: 'home-doctor', location: 'x', tip_usd: '9999' } }, r);
 ok(stripeCall().form.get('line_items[1][price_data][unit_amount]') === '18900', 'checkout: custom tip capped at the service price');
 ok(/tip: '15'/.test(wiz) && /data-tip/.test(wiz), 'wizard: tip step with 15% pre-selected');
-process.env.PAYMENT_FULL_APPROVED = 'yes';
-calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: 'home-doctor', location: 'x' } }, r);
-ok(stripeCall().form.get('line_items[0][price_data][unit_amount]') === '18900', 'checkout: 100% charge only when PAYMENT_FULL_APPROVED=yes (prepared, off by default)');
-delete process.env.PAYMENT_FULL_APPROVED;
+calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: 'iv-nad', location: 'x' } }, r);
+ok(stripeCall().form.get('line_items[0][price_data][unit_amount]') === '27900', 'checkout: NAD+ paid in full at booking (owner 2026-12-07)');
+ok(/Pay now by card/.test(wiz) && !/50%/.test(wiz.match(/fineDep:[^\n]*/)[0]), 'wizard v15: full payment copy, no 50% deposit text');
 failHosts.add('api.stripe.com');
 r = mkRes(); await checkout({ method: 'POST', body: { option: 'home-doctor', location: 'x' } }, r); ok(r.code === 303 && /wa\.me/.test(r.loc), 'checkout: Stripe error -> WhatsApp fallback, no crash');
 failHosts = new Set();
