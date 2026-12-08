@@ -87,7 +87,7 @@ function teamText(ref, d, label, intent) {
   const when = [d.date, d.time === "ASAP" ? "earliest available" : d.time].filter(Boolean).join(" ") || "not specified";
   const lines = [
     `New request ${ref}: ${label}`,
-    intent === "pay" ? `Status: the patient is opening the card deposit page. A separate "Paid booking" email confirms the payment; if it never arrives, call the patient.` : `Status: received — pending confirmation (nothing charged)`,
+    intent === "pay" ? `Status: the patient is opening the card payment page. A separate "Paid booking" email confirms the payment; if it never arrives, call the patient.` : `Status: received — pending confirmation (nothing charged)`,
     `Preferred: ${when} (Cabo time)`,
     `Name: ${d.name}`,
     `Phone / WhatsApp: ${d.phone}  https://wa.me/${d.phone.replace(/\D/g, "")}`,
@@ -106,7 +106,7 @@ function teamText(ref, d, label, intent) {
     if (d.confirmUrl) lines.push(`Team only — confirm and create the 50% deposit link: ${d.confirmUrl}`);
     else lines.push("Deposit link: not available (register not configured). Quote manually.");
   }
-  lines.push(`Language: ${d.lang.toUpperCase()}`, `Amount: ${d.quote ? "group quote above (nothing paid yet)" : d.s.price ? "$" + d.s.price + " USD tax incl." + (intent === "pay" ? " · 50% deposit being paid online, balance at the service" : " · nothing paid yet") : "by quote · nothing paid yet"}`);
+  lines.push(`Language: ${d.lang.toUpperCase()}`, `Amount: ${d.quote ? "group quote above (nothing paid yet)" : d.s.price ? "$" + d.s.price + " USD tax incl." + (intent === "pay" ? (CATALOG.depositShare === 1 ? " · full price being paid online by card, nothing to collect at the service" : " · deposit being paid online, balance at the service") : " · nothing paid yet") : "by quote · nothing paid yet"}`);
   if (d.folioUrl) lines.push(`Team only (sign-in required) — folio status, payments and attention: ${d.folioUrl}`);
   lines.push("", "Next: assign a responsible, contact the patient, confirm availability and log each step in the folio link. Do not reply with clinical details by email.");
   return lines.join("\n");
@@ -198,7 +198,7 @@ async function handler(req, res) {
     } catch { console.error("request store failed"); }
   }
 
-  const subject = `[${ref}] ${intent === "pay" ? "Card deposit started" : "New request"}: ${data.s.en}${data.date ? " — " + data.date : ""}`;
+  const subject = `[${ref}] ${intent === "pay" ? "Card payment started" : "New request"}: ${data.s.en}${data.date ? " — " + data.date : ""}`;
   const [mailR, crm, waR] = await Promise.all([
     emailTeamDetail(subject, teamText(ref, data, data.s.en, intent), `req-${ref}`),
     toCrm({ type: "request", ref, service: data.service, service_name: data.s.en, status: intent === "pay" ? "payment_pending" : "received", date: data.date, time: data.time, lang: data.lang, name: data.name, phone: data.phone, email: data.email, location: data.location, company: data.company, source: "cabowalkinclinic" }, `req-${ref}`),

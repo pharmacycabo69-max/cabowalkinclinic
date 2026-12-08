@@ -95,9 +95,11 @@ function compose(session, who = {}) {
     `Email: ${cd.email || "-"}`,
   ];
   if (location) lines.push(`Location: ${location}`);
-  lines.push(`Deposit paid: $${paid.toFixed(2)} ${currency}`);
+  // since 2026-12-07 individual services are paid in full (balance 0); group deposits keep a balance
+  const full = hasTotal && paid >= total - 0.005;
+  lines.push(`${full ? "Paid in full" : "Deposit paid"}: $${paid.toFixed(2)} ${currency}`);
   if (tip) lines.push(`Tip for the team: $${tip.toFixed(2)} ${currency} (not part of the service price)`);
-  if (hasTotal) lines.push(`Balance due after service: $${(total - paid).toFixed(2)} (total $${total})`);
+  if (hasTotal) lines.push(full ? `Nothing to collect at the service (total $${total})` : `Balance due after service: $${(total - paid).toFixed(2)} (total $${total})`);
   if (session.payment_intent) lines.push(`Stripe: https://dashboard.stripe.com/payments/${session.payment_intent}`);
   const biz = process.env.BUSINESS_NAME ? `${process.env.BUSINESS_NAME} — ` : "";
   return {
@@ -130,6 +132,8 @@ function renderHtml(d) {
   if (d.location) rows.push(row("Location", esc(d.location) + small(link("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(d.location), "Open in Google Maps"))));
   if (d.notes) rows.push(row("Notes", `<span style="font-weight:400">${esc(d.notes)}</span>`));
   const balance = d.total !== null ? Math.max(0, d.total - d.paid) : null;
+  const full = balance !== null && balance < 0.005; // paid in full (individual services since 2026-12-07)
+  const paidLabel = full ? "Paid in full" : "Deposit paid";
   const pay = (label, val, strong) =>
     `<tr><td style="padding:6px 0;font-size:14px;color:${mute}">${label}</td><td align="right" style="padding:6px 0;font-size:${strong ? 18 : 14}px;font-weight:${strong ? 800 : 600};color:${strong ? "#1b7a43" : ink}">${val}</td></tr>`;
   const button = d.intent
@@ -137,14 +141,14 @@ function renderHtml(d) {
     : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Paid booking</title></head>
 <body style="margin:0;padding:0;background:#eef1f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#eef1f5">${esc(d.service)} &middot; ${esc(d.when || "no date")} &middot; deposit ${esc(money(d.paid))} paid</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#eef1f5">${esc(d.service)} &middot; ${esc(d.when || "no date")} &middot; ${full ? "paid in full" : "deposit"} ${esc(money(d.paid))}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef1f5"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden">
 <tr><td style="background:${brand};padding:22px 28px"><div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:${gold};font-weight:700">${esc(d.biz)}</div><div style="font-size:22px;font-weight:800;color:#ffffff;margin-top:4px">New paid booking</div></td></tr>
-<tr><td style="padding:26px 28px 6px"><span style="display:inline-block;background:#e4f4ea;color:#1b7a43;font-size:11px;font-weight:800;letter-spacing:.08em;padding:4px 10px;border-radius:999px">DEPOSIT PAID</span><div style="font-size:24px;font-weight:800;color:${brand};line-height:1.25;margin-top:10px">${esc(d.service)}</div></td></tr>
+<tr><td style="padding:26px 28px 6px"><span style="display:inline-block;background:#e4f4ea;color:#1b7a43;font-size:11px;font-weight:800;letter-spacing:.08em;padding:4px 10px;border-radius:999px">${full ? "PAID IN FULL" : "DEPOSIT PAID"}</span><div style="font-size:24px;font-weight:800;color:${brand};line-height:1.25;margin-top:10px">${esc(d.service)}</div></td></tr>
 <tr><td style="padding:14px 28px 6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf6ee;border-left:4px solid ${gold};border-radius:8px"><tr><td style="padding:14px 16px"><div style="font-size:12px;color:${mute};text-transform:uppercase;letter-spacing:.08em">When</div><div style="font-size:19px;font-weight:800;color:${ink};margin-top:3px">${esc(d.when) || "Not specified"}</div><div style="font-size:12px;color:${mute};margin-top:2px">Cabo San Lucas time</div></td></tr></table></td></tr>
 <tr><td style="padding:10px 28px 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows.join("")}</table></td></tr>
-<tr><td style="padding:18px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f8fb;border-radius:12px"><tr><td style="padding:14px 18px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${pay("Deposit paid (" + esc(d.currency) + ")", esc(money(d.paid)), true)}${balance !== null ? pay("Balance due after the service", esc(money(balance)), false) + pay("Service total", esc(money(d.total)), false) : ""}</table></td></tr></table></td></tr>
+<tr><td style="padding:18px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f8fb;border-radius:12px"><tr><td style="padding:14px 18px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${pay(paidLabel + " (" + esc(d.currency) + ")", esc(money(d.paid)), true)}${balance !== null ? (full ? pay("Nothing to collect at the service", "&mdash;", false) : pay("Balance due after the service", esc(money(balance)), false)) + pay("Service total", esc(money(d.total)), false) : ""}</table></td></tr></table></td></tr>
 ${button}
 <tr><td style="padding:0 28px 24px;font-size:12px;color:${mute};line-height:1.5;border-top:1px solid ${line}"><div style="padding-top:16px">Automated notice. Contact the customer to confirm the exact time. The payment is recorded in Stripe and in the clinic register under the folio.</div></td></tr>
 </table></td></tr></table></body></html>`;

@@ -343,7 +343,7 @@ r = await post(reqBody({ service: 'partner', company: 'Hotel Test', location: ''
 let last; for (let i = 0; i < 9; i++) last = await post(reqBody({ phone: '+1 555 01' + (10 + i) }), '9.9.9.9');
 ok(last.code === 429, 'request: rate limited after 8 per hour per IP');
 calls = []; r = await post(reqBody({ service: 'home-doctor', intent: 'pay', phone: '+1 555 0199' }), '5.5.5.5');
-ok(r.body.ok && r.body.status === 'payment_pending' && !calls.some(c => /ultramsg/.test(c.host)) && calls.some(c => /resend/.test(c.host) && /Card deposit started/.test(c.body)), 'request: pay intent records payment_pending and tells the team');
+ok(r.body.ok && r.body.status === 'payment_pending' && !calls.some(c => /ultramsg/.test(c.host)) && calls.some(c => /resend/.test(c.host) && /Card payment started/.test(c.body) && /full price being paid online by card, nothing to collect/.test(c.body) && !/50% deposit/.test(c.body)), 'request: pay intent records payment_pending and tells the team');
 calls = []; r = await post(reqBody({ service: 'video-consult', intent: 'pay', location: '', phone: '+1 555 0198' }), '5.5.5.5');
 ok(r.body.status === 'received_pending_confirmation', 'request: pay intent ignored for services that are not charged online');
 failHosts = new Set(['api.resend.com', 'api.ultramsg.com', 'crm.example.test']); process.env.REQUEST_WEBHOOK_URL = 'https://crm.example.test/hook';
@@ -412,6 +412,13 @@ ok(r.code === 200 && calls.filter(c => /turno/.test(c.host)).length === 1 && mai
 ok(mails()[0] && /\[CWC-ABCD-EFGH\]/.test(mails()[0].body), 'webhook: email subject carries the folio');
 ok(mails()[0] && /Pat Sealed/.test(mails()[0].body) && /555 0177/.test(mails()[0].body), 'webhook: team email gets name and phone from the sealed register, not from Stripe');
 ok(calls.filter(c => /turno/.test(c.host)).some(c => /Pat Sealed/.test(c.body)), 'webhook: QuickTurno gets name and phone from the sealed register');
+ok(mails()[0] && /DEPOSIT PAID/.test(mails()[0].body) && /Balance due after/.test(mails()[0].body), 'webhook: a partial payment is still labelled as a deposit with a balance');
+{ // V15: individual services are paid in full since 2026-12-07; the team must not be told to collect a balance
+  calls = []; const full = session({ id: 'cs_test_full', payment_intent: 'pi_test_full', amount_total: 18900 + 2835, client_reference_id: 'CWC-FULL-0001', metadata: { option: 'home-doctor', folio: 'CWC-FULL-0001', service_name: 'Doctor house call', service_total_usd: '189', tip_usd: '28.35' } });
+  r = await hook({ id: 'evt_full', type: 'checkout.session.completed', data: { object: full } });
+  const b = mails()[0] ? mails()[0].body : '';
+  ok(r.code === 200 && /PAID IN FULL/.test(b) && /Nothing to collect at the service/.test(b) && !/Balance due/.test(b) && !/DEPOSIT PAID/.test(b), 'webhook: full payment -> "Paid in full", nothing to collect, no balance');
+}
 calls = []; r = await hook({ id: 'evt_1', type: 'checkout.session.completed', data: { object: session() } });
 ok(r.body === 'duplicate' && calls.length === 0, 'webhook: duplicate event -> no second notice');
 failHosts = new Set(['api.resend.com']); calls = [];
