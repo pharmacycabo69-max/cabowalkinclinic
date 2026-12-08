@@ -58,7 +58,10 @@
   </url>
   <url>
     <loc>https://www.cabowalkinclinic.com/english-speaking-doctor-san-jose-del-cabo/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.cabowalkinclinic.com/english-speaking-doctor-san-jose-del-cabo/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.cabowalkinclinic.com/es/medico-a-domicilio-san-jose-del-cabo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.cabowalkinclinic.com/english-speaking-doctor-san-jose-del-cabo/"/>
   </url>
   <url>
     <loc>https://www.cabowalkinclinic.com/es/clinica-medica-cabo-san-lucas/</loc>
@@ -76,10 +79,17 @@
   </url>
   <url>
     <loc>https://www.cabowalkinclinic.com/es/medico-a-domicilio-cabo-san-lucas/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.cabowalkinclinic.com/home-doctor/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://www.cabowalkinclinic.com/es/medico-a-domicilio-cabo-san-lucas/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.cabowalkinclinic.com/home-doctor/"/>
+  </url>
+  <url>
+    <loc>https://www.cabowalkinclinic.com/es/medico-a-domicilio-san-jose-del-cabo/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.cabowalkinclinic.com/english-speaking-doctor-san-jose-del-cabo/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.cabowalkinclinic.com/es/medico-a-domicilio-san-jose-del-cabo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.cabowalkinclinic.com/english-speaking-doctor-san-jose-del-cabo/"/>
   </url>
   <url>
     <loc>https://www.cabowalkinclinic.com/es/politica-de-reembolso/</loc>
@@ -104,7 +114,7 @@
   </url>
   <url>
     <loc>https://www.cabowalkinclinic.com/es/sueros-iv-cabo/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.cabowalkinclinic.com/iv-therapy/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://www.cabowalkinclinic.com/es/sueros-iv-cabo/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.cabowalkinclinic.com/iv-therapy/"/>
@@ -115,6 +125,13 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.cabowalkinclinic.com/group-iv-therapy-los-cabos/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://www.cabowalkinclinic.com/es/sueros-iv-para-grupos-cabo/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.cabowalkinclinic.com/group-iv-therapy-los-cabos/"/>
+  </url>
+  <url>
+    <loc>https://www.cabowalkinclinic.com/es/sueros-iv-san-jose-del-cabo/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.cabowalkinclinic.com/iv-therapy-san-jose-del-cabo/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.cabowalkinclinic.com/es/sueros-iv-san-jose-del-cabo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.cabowalkinclinic.com/iv-therapy-san-jose-del-cabo/"/>
   </url>
   <url>
     <loc>https://www.cabowalkinclinic.com/es/videoconsulta-medica/</loc>
@@ -170,7 +187,10 @@
   </url>
   <url>
     <loc>https://www.cabowalkinclinic.com/iv-therapy-san-jose-del-cabo/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.cabowalkinclinic.com/iv-therapy-san-jose-del-cabo/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.cabowalkinclinic.com/es/sueros-iv-san-jose-del-cabo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.cabowalkinclinic.com/iv-therapy-san-jose-del-cabo/"/>
   </url>
   <url>
     <loc>https://www.cabowalkinclinic.com/iv-therapy/</loc>

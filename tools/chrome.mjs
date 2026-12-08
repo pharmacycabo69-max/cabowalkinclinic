@@ -20,6 +20,8 @@ export const PAIRS = {
   '/contact/': '/es/contacto/',
   '/book/': '/es/reservar/',
   '/refund-policy/': '/es/politica-de-reembolso/',
+  '/english-speaking-doctor-san-jose-del-cabo/': '/es/medico-a-domicilio-san-jose-del-cabo/',
+  '/iv-therapy-san-jose-del-cabo/': '/es/sueros-iv-san-jose-del-cabo/',
 };
 const ES2EN = Object.fromEntries(Object.entries(PAIRS).map(([a, b]) => [b, a]));
 

@@ -727,6 +727,24 @@ for (const { p, h } of live) for (const m of h.matchAll(/<script type="applicati
 { const goneSet = new Set((vercel.rewrites || []).filter(r => r.destination === '/api/gone').map(r => r.source)); for (const p of ['/generic-vs-brand-medication-mexico/', '/antibiotics-rules-mexico-travelers/', '/common-otc-medicines-mexico-vs-us-names/', '/can-you-buy-medicine-without-prescription-mexico/', '/tourist-pharmacy-cabo-san-lucas/']) ok(goneSet.has(p), p + ': medication page cited by Copilot answers 410'); }
 ok(/noindex/.test(readFileSync(join(root, 'category/travel-health-guide/index.html'), 'utf8')), 'travel health guide hub stays noindex until reviewed guides are published');
 
+// ---------- 16. V15 San José del Cabo (owner 2026-12-07: homes and condos, same priority as Cabo San Lucas) ----------
+for (const [p, svc, home] of [
+  ['/english-speaking-doctor-san-jose-del-cabo/', 'home-doctor', /home, condo, hotel or villa/],
+  ['/iv-therapy-san-jose-del-cabo/', 'iv-hydration', /home, condo, hotel or villa/],
+  ['/es/medico-a-domicilio-san-jose-del-cabo/', 'home-doctor', /casa, condominio, hotel o villa/],
+  ['/es/sueros-iv-san-jose-del-cabo/', 'iv-hydration', /casa, condominio, hotel o villa/],
+]) {
+  const h = readFileSync(join(root, p, 'index.html'), 'utf8');
+  const first = h.slice(h.indexOf('<main'), h.indexOf('</section>', h.indexOf('<main')));
+  ok(home.test(first.replace(/<[^>]+>/g, '')), `${p}: homes and condos named in the first screen`);
+  ok(new RegExp(`data-book="${svc}"`).test(first), `${p}: first-screen button preselects ${svc}`);
+  ok(/Cabo San Lucas/.test(first.replace(/<[^>]+>/g, '').replace(/&eacute;/g, 'é')), `${p}: says the clinic is in Cabo San Lucas near the booking option`);
+  ok(!/<title>[^<]*\|\s*<\/title>/.test(h) && !/\\u00e2\\u0080/.test(h), `${p}: no dangling "|" in the title, no mojibake in JSON-LD`);
+  ok(!/arrival window|ventana de llegada|we deliver|delivered to your|fend off|re-energize/i.test(h), `${p}: no arrival windows, delivery wording or outcome claims`);
+}
+ok(!/ventana de llegada/.test(readFileSync(join(root, 'es/medico-a-domicilio-cabo-san-lucas/index.html'), 'utf8')), '/es/medico-a-domicilio-cabo-san-lucas/: no arrival window');
+ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es/sueros-iv-cabo/index.html'), 'utf8')) && /href="\/es\/medico-a-domicilio-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es/medico-a-domicilio-cabo-san-lucas/index.html'), 'utf8')), 'ES main service pages link to their San José pages');
+
 // ---------- 12. 410 page ----------
 const gone = require('./gone.js'); r = mkRes(); gone({}, r);
 ok(r.statusCode === 410 && /no longer offered/.test(r.body), 'gone: answers 410 with a helpful page');
