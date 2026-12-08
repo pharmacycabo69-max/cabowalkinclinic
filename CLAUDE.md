@@ -164,3 +164,13 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Group IV keeps its own 50 % deposit flow (`groupIv.depositShare: 0.5`, `/api/group-deposit`).
 - Assets: wizard `assets/book/book.v15.js` (v14 kept), IV widget `assets/iv/iv.v3.js` (v2 kept).
 - Pay UX (2026-12-07): wizard `book.v16.js` (v15 kept). Before Stripe it saves the booking in sessionStorage; Stripe's cancel goes to `/book/` or `/es/reservar/` `?service=&cancelled=1`, which reopens the review step with the data and a "nothing was charged" notice. Stripe asks for the phone only if the wizard did not send it; Checkout `locale` follows the page; `/thanks/?lang=es` shows Spanish. No page may still say "50% deposit" for individual services (test guard); group IV keeps its deposit wording.
+
+## V15 (2026-12-08) — San José del Cabo (branch `dev/v15-sjd`, restore tag `pre-v15` = 7171681)
+- Owner (2026-12-07): house calls and IV in San José del Cabo, including **private homes and condos**, with the same priority as Cabo San Lucas. Pages: `/english-speaking-doctor-san-jose-del-cabo/` (H1 "Doctor House Calls in San José del Cabo"), `/iv-therapy-san-jose-del-cabo/`, and the ES pairs `/es/medico-a-domicilio-san-jose-del-cabo/`, `/es/sueros-iv-san-jose-del-cabo/` (built by `tools/es.mjs`; pairs in `chrome.mjs` PAIRS). The first screen names home, condo, hotel or villa and says the clinic is in downtown Cabo San Lucas (test section 16).
+- The EN San José pages are hand-written (not from a generator). Their FAQPage JSON-LD must equal the visible FAQs.
+- Running `tools/es.mjs` rewrites every ES page from stale templates (e.g. `/es/` loses the group IV row): keep only the pages you meant to change and `git checkout` the rest; `chrome.mjs` adds blank lines to many pages (revert those that only gain blank lines).
+- The booking form's Location field takes a hotel and room OR a home address; access notes reach the team (request email). No structured zone or place-type field yet.
+- Team emails: a full payment reads "Paid in full / Nothing to collect at the service"; only group deposits show a balance.
+- Unconfirmed in San José: lab, nursing and X-ray at the patient's location, any travel charge, pediatric care. Do not announce them until the owner confirms.
+- Preview deployments are SSO-protected with `X-Robots-Tag: noindex` (set by Vercel, not by the repo). Preview has no Stripe, Resend or register: booking scenarios are simulated locally against the real handlers (`.private/v15/scenarios.mjs`).
+- Report: `.private/v15/INFORME_V15.md` (dashboard with fixed queries and map points).
