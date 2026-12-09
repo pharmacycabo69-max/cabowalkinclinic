@@ -756,6 +756,33 @@ for (const [p, svc, home] of [
 ok(!/ventana de llegada/.test(readFileSync(join(root, 'es/medico-a-domicilio-cabo-san-lucas/index.html'), 'utf8')), '/es/medico-a-domicilio-cabo-san-lucas/: no arrival window');
 ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es/sueros-iv-cabo/index.html'), 'utf8')) && /href="\/es\/medico-a-domicilio-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es/medico-a-domicilio-cabo-san-lucas/index.html'), 'utf8')), 'ES main service pages link to their San José pages');
 
+// ---------- 16b. V17 (2026-12-08): clean titles, JSON-LD text, descriptive links, Service schema ----------
+{
+  const locs = [...readFileSync(join(root, 'sitemap.xml'), 'utf8').matchAll(/<loc>https:\/\/www\.cabowalkinclinic\.com([^<]+)<\/loc>/g)].map(m => m[1]);
+  for (const p of locs) {
+    const h = readFileSync(join(root, p, 'index.html'), 'utf8');
+    const title = (h.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
+    ok(!/\|\s*$/.test(title) && !/same.day/i.test(title), `${p}: title not cut off and without "same day"`);
+    ok(!/\\u00e2\\u0080|\\u00c3\\u00[89ab]/.test(h), `${p}: no mojibake in JSON-LD`);
+    ok(!/>(Full )?IV menu →<|>Request a doctor →<|>IV therapy menu</.test(h), `${p}: links to service pages say where they go`);
+    if (!p.startsWith('/es/')) ok(!/arrival window|Same-Day Relief|re-energize|we can also dispatch/i.test(h), `${p}: no arrival windows or outcome claims`);
+    ok(!/9s?ams?(–|-|to)s?5s?pm|5s?pm daily/i.test(h), `${p}: no old 9am-5pm clinic hours (clinic 9:00-23:00)`);
+  }
+  const svc = (p) => { const m = readFileSync(join(root, p, 'index.html'), 'utf8').match(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema.org","@type":"Service"[^<]*)<\/script>/); return m && JSON.parse(m[1]); };
+  const S = CAT.services || CAT;
+  for (const p of ['home-doctor', 'english-speaking-doctor-san-jose-del-cabo']) {
+    const s = svc(p);
+    ok(s && s.offers.price === String(S['home-doctor'].price) && s.url.endsWith(`/${p}/`), `/${p}/: Service schema with the catalog house-call price`);
+  }
+  const ivs = svc('iv-therapy-san-jose-del-cabo'), iv = svc('iv-therapy');
+  ok(ivs && iv && JSON.stringify(ivs.offers) === JSON.stringify(iv.offers), '/iv-therapy-san-jose-del-cabo/: Service schema offers equal /iv-therapy/');
+  const jl = readFileSync(join(root, 'jet-lag-post-flight-iv-los-cabos/index.html'), 'utf8');
+  const jm = jl.slice(jl.indexOf('<main'), jl.indexOf('</main>'));
+  ok(!/\$159/.test(jm) && /\$169/.test(jm) && S['iv-postflight'].price === 169 && /data-book="iv-postflight"/.test(jl), '/jet-lag-post-flight-iv-los-cabos/: one price, the catalog IV Post-Flight Reset $169');
+  const hg = readFileSync(join(root, 'hangover-iv-drip-cabo-san-lucas/index.html'), 'utf8');
+  ok(!/anti-nausea|30-to-60|we&#8217;ll be there|regularly treat|feel human/i.test(hg) && /data-book="iv-recovery"/.test(hg) && /does not count toward the 6/.test(hg), '/hangover-iv-drip-cabo-san-lucas/: no ingredients, durations or promises; group rule stated');
+}
+
 // ---------- 12. 410 page ----------
 const gone = require('./gone.js'); r = mkRes(); gone({}, r);
 ok(r.statusCode === 410 && /no longer offered/.test(r.body), 'gone: answers 410 with a helpful page');
