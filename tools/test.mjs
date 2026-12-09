@@ -83,7 +83,8 @@ for (const { p, h } of live) {
     }
   }
   const hd = readFileSync(join(root, 'home-doctor/index.html'), 'utf8');
-  ok(hd.includes('<title>Home Doctor in Cabo San Lucas | Hotel &amp; House Calls &ndash; $189</title>') && /<h1[^>]*>Home Doctor Visits in Cabo San Lucas &ndash; <em>English-Speaking Doctors<\/em><\/h1>/.test(hd), '/home-doctor/: V13.1 title and H1');
+  ok(hd.includes('<title>Hotel Doctor in Cabo San Lucas | English-Speaking House Calls</title>') && /<h1[^>]*>Hotel Doctor in Cabo San Lucas &ndash; <em>English-Speaking House Calls<\/em><\/h1>/.test(hd), '/home-doctor/: V16 title and H1');
+  ok(/Need a doctor to come to your hotel in Cabo San Lucas\?/.test(hd) && /data-book="home-doctor">(<svg[\s\S]*?<\/svg>)?Book a Doctor Visit &middot; \$189/.test(hd) && !/arrival window|main symptoms|We handle access/.test(hd), '/home-doctor/: V16 first block (hotel, access, price, Book a Doctor Visit), no arrival window');
   ok(/aria-labelledby="hl-t"/.test(hd) && /Call 911 or go to a hospital instead/.test(hd) && (hd.match(/href="\/(english-speaking-doctor-cabo-san-lucas|english-speaking-doctor-san-jose-del-cabo|after-hours-weekend-doctor-cabo|doctor-near-cabo-san-lucas-cruise-port)\/"/g) || []).length >= 4, '/home-doctor/: limits (hospital) and home-doctor cluster links');
   ok(hd.includes('$189') && !/immediate arrival(?! )|guaranteed|any hour/i.test(hd.replaceAll('we do not promise immediate arrival', '')), '/home-doctor/: $189, no immediate/guaranteed promises');
 }
@@ -91,7 +92,10 @@ for (const { p, h } of live) {
 // ---------- 1a3. V13 IV pages: owner title, worked group examples, audiences, no invented durations ----------
 {
   const iv = readFileSync(join(root, 'iv-therapy/index.html'), 'utf8');
-  ok(iv.includes('<title>IV Therapy in Cabo San Lucas | Mobile IV Drips &amp; Hydration</title>') && /<h1[^>]*>IV Therapy in Cabo San Lucas &ndash; <em>Clinic, Hotel &amp; Villa Visits<\/em><\/h1>/.test(iv), '/iv-therapy/: V13.1 title and H1');
+  ok(iv.includes('<title>Mobile IV Therapy in Cabo San Lucas | Hotel &amp; Villa Visits</title>') && /<h1[^>]*>Mobile IV Therapy in Cabo San Lucas &ndash; <em>Hotel, Villa &amp; Clinic<\/em><\/h1>/.test(iv), '/iv-therapy/: V16 title and H1');
+  { const first = iv.slice(iv.indexOf('<main'), iv.indexOf('</section>', iv.indexOf('<main')));
+    ok(/hotel, villa, condo or vacation rental/.test(first) && /data-book="iv-hydration">(<svg[\s\S]*?<\/svg>)?Book Mobile IV &middot; from \$159/.test(first) && /Same price at our clinic/.test(first), '/iv-therapy/: V16 first block answers lodging, confirmation and mobile price; the button preselects a drip (no service list)'); }
+  ok(/Can I book mobile IV therapy for a group staying at a villa\?/.test(iv) && /NAD\+ keeps its \$279 price and does not count toward the 6/.test(iv) && /50% deposit is requested only after we confirm/.test(iv), '/iv-therapy/: group villa FAQ matches the group policy (6+, $119, NAD+ excluded, 50% deposit after confirmation)');
   ok(/aria-labelledby="ivw-t"/.test(iv) && /aria-labelledby="ivs-t"/.test(iv) && /aria-labelledby="ivg-t"/.test(iv) && ['/group-iv-therapy-los-cabos/', '/hangover-iv-drip-cabo-san-lucas/', '/iv-therapy-san-jose-del-cabo/', '/jet-lag-post-flight-iv-los-cabos/'].every((u) => iv.includes(`href="${u}"`)), '/iv-therapy/: areas, individual vs group, safety sections and IV cluster links');
   ok(!/You book online with a 50% deposit/.test(readFileSync(join(root, 'video-doctor-consultation/index.html'), 'utf8')), '/video-doctor-consultation/: never says a deposit is paid online (video visits are never charged with Stripe)');
   for (const p of ['iv-therapy', 'group-iv-therapy-los-cabos', 'es/sueros-iv-cabo', 'es/sueros-iv-para-grupos-cabo', 'hangover-iv-drip-cabo-san-lucas'])
