@@ -1,6 +1,6 @@
 // V12 IV catalog + group pages. Single source: api/_catalog.json (prices, names, group rule) + tools/iv.data.mjs (copy).
 // usage: node tools/iv.mjs   (run after any catalog or copy change; tests check the widget data matches the catalog)
-//  1. writes the widget data into assets/iv/iv.v4.js (IVDATA markers)
+//  1. writes the widget data into assets/iv/iv.v5.js (IVDATA markers)
 //  2. updates /iv-therapy/ in place (catalog section, group FAQ, hreflang, assets)
 //  3. builds /group-iv-therapy-los-cabos/, /es/sueros-iv-cabo/ and /es/sueros-iv-para-grupos-cabo/ from the site shells
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -15,7 +15,7 @@ const CAT = JSON.parse(rd('api/_catalog.json'));
 const S = CAT.services, G = CAT.groupIv;
 const SITE = 'https://www.cabowalkinclinic.com';
 const KEYS = Object.keys(DRIPS);
-const ASSET_CSS = '/assets/iv/iv.v2.css', ASSET_JS = '/assets/iv/iv.v4.js';
+const ASSET_CSS = '/assets/iv/iv.v2.css', ASSET_JS = '/assets/iv/iv.v5.js';
 const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const usd = (n) => '$' + Number(n).toLocaleString('en-US', Number.isInteger(+n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -87,11 +87,13 @@ function setHead(h, { title, desc, url, en, es, ld }) {
   h = sub(h, '</head>', ld.map(ldTag).join('\n') + '\n</head>');
   return h;
 }
-function build(shellPath, out, head, main, sticky) {
+function build(shellPath, out, head, main, sticky, mainClass) {
   let h = rd(shellPath);
   h = setHead(h, head);
   h = sub(h, /(<main id="main"[^>]*>)[\s\S]*<\/main>/, (m, a) => `${a}\n${main}\n</main>`);
-  if (sticky) h = sub(h, /<div class="stickybar"><a class="btn btn--call" href="[^"]*"( data-book="[^"]*")?>[^<]*<\/a>/, `<div class="stickybar"><a class="btn btn--call" href="${sticky.href}">${sticky.label}</a>`);
+  if (sticky) h = sub(h, /<div class="stickybar"><a class="btn btn--call" href="[^"]*"( data-book="[^"]*")?>[^<]*<\/a>/, `<div class="stickybar"><a class="btn btn--call" href="${sticky.href}"${sticky.book ? ` data-book="${sticky.book}"` : ''}>${sticky.label}</a>`);
+  h = h.replace(/<link rel="preload" as="image" href="\/images\/dr-kevin[^>]*>/g, '');
+  if (mainClass) h = sub(h, /<main id="main" class="[^"]*"/, `<main id="main" class="${mainClass}"`);
   wr(out, withAssets(h));
 }
 
@@ -105,7 +107,7 @@ const EN_FAQ_PRICE = ['How much is IV hydration?', `Hydration and recovery drips
     `<div id="iv-catalog" class="ivc">${staticList('en')}</div>${promo('en')}</div></section>`;
   h = sub(h, /<section class="sec alt" aria-labelledby="pr-t"[\s\S]*?<\/section>/, sec);
   h = h.replace(/<p class="ivx-jump">[\s\S]*?<\/p>/g, '');
-  h = sub(h, /(<div class="ctas">[\s\S]*?<\/div>)/, (m) => `${m}<p class="ivx-jump"><a href="#iv-menu">See all drips &amp; prices</a><a href="${L.en.grp}#group-builder">Group of ${G.minEligible}+? ${usd(G.pricePerPerson)} per person</a></p>`);
+  h = sub(h, /(<div class="ctas">[\s\S]*?<\/div>)/, (m) => `${m}<p class="ivx-jump"><a href="#iv-menu">See all drips &amp; prices</a></p>`);
   h = sub(h, /<li><a href="[^"]*"( data-book="[^"]*")?>Group bookings <span>[^<]*<\/span><\/a><\/li>/, `<li><a href="${L.en.grp}">Group bookings <span>$${G.pricePerPerson} pp</span></a></li>`);
   h = h.replace(/Hydration and recovery drips are \$159 USD, other drips \$169, (Total Wellness \$189, )?NAD\+ \$279, tax included\.[^<"]*/g, () => EN_FAQ_PRICE[1]);
   h = h.replace(/<link rel="alternate" hreflang="[^"]*" href="[^"]*">\n?/g, '');
@@ -165,7 +167,7 @@ const grpMain = (lang, faq, cond) => {
   return `<section class="sec" aria-labelledby="h1"><div class="wrap"><span class="eyebrow">${es ? 'Sueros IV para grupos · Los Cabos' : 'Group IV therapy · Los Cabos'}</span>` +
     `<h1 id="h1">${es ? `Sueros IV para grupos en Cabo: ${usd(G.pricePerPerson)} por persona` : `Group IV therapy in Cabo: ${usd(G.pricePerPerson)} per person`}</h1>` +
     `<p class="lead">${es ? `Para bodas, despedidas de soltera, retiros y viajes en familia de ${G.minEligible} o más personas. En nuestra clínica, tu hotel, una villa privada o un yate en Los Cabos. Cada quien elige su suero; NAD+ conserva su precio.` : `For weddings, bachelorette weekends, retreats and family trips of ${G.minEligible} or more. At our clinic, your hotel, a private villa or a yacht in Los Cabos. Everyone picks their own drip; NAD+ keeps its own price.`}</p>` +
-    `<p><a class="btn btn--navy" href="#group-builder">${es ? 'Calcular y solicitar' : 'Build your group quote'}</a> <a class="btn btn--wa" href="https://wa.me/${CAT.business.whatsapp}?text=${encodeURIComponent(es ? 'Hola, quiero información de sueros IV para un grupo.' : 'Hi! I would like information about group IV therapy.')}" target="_blank" rel="noopener">WhatsApp</a></p>${exHtml(lang)}</div></section>` +
+    `<p class="grp-rules">${es ? `Sin cobro al solicitar. Anticipo del 50% solo después de confirmar acceso, personal y materiales. Si el lugar niega el acceso y no podemos dar el servicio, te reembolsamos lo pagado por él. NAD+ no entra en el precio de grupo.` : `Nothing is charged when you ask. A 50% deposit is due only after we confirm access, staff and supplies. If the venue denies access and we cannot provide the service, we refund what you paid for it. NAD+ is not part of the group price.`}</p><div class="ctas"><a class="btn btn--navy" href="#group-builder">${es ? 'Calcular y solicitar' : 'Build your group quote'}</a> <a class="btn btn--wa" href="https://wa.me/${CAT.business.whatsapp}?text=${encodeURIComponent(es ? 'Hola, quiero información de sueros IV para un grupo.' : 'Hi! I would like information about group IV therapy.')}" target="_blank" rel="noopener">WhatsApp</a></div>${exHtml(lang)}<p class="ivc-note">${es ? `¿Son menos de ${G.minEligible}? Un suero individual cuesta desde $159; Total Wellness, $189. <a href="${L.es.url}">Sueroterapia a domicilio</a>.` : `Fewer than ${G.minEligible}? A single drip is from $159; Total Wellness is $189. <a href="${L.en.url}">Mobile IV therapy</a>.`}</p></div></section>` +
     `<section class="sec alt" aria-labelledby="gb-t" id="group-builder"><div class="wrap"><span class="eyebrow">${es ? 'Cotización en línea' : 'Online quote'}</span><h2 id="gb-t">${es ? 'Arma la cotización de tu grupo' : 'Build your group quote'}</h2>` +
     `<p class="sub">${es ? 'Elige lugar, fecha y sueros. Ves el total, el ahorro y el anticipo al momento. No se cobra nada al enviar.' : 'Choose the place, date and drips. You see the total, savings and deposit instantly. Nothing is charged when you send it.'}</p>` +
     `<div id="iv-group"><noscript><p>${es ? 'Activa JavaScript o escríbenos por' : 'Enable JavaScript or message us on'} <a href="https://wa.me/${CAT.business.whatsapp}">WhatsApp</a>.</p></noscript></div></div></section>` +
@@ -181,7 +183,7 @@ const grpMain = (lang, faq, cond) => {
 build('iv-therapy/index.html', 'group-iv-therapy-los-cabos/index.html',
   { title: `Group IV Therapy in Los Cabos | $${G.pricePerPerson} per Person (6+)`, desc: `Group IV drips in Cabo for weddings, bachelorettes, retreats and yachts: $${G.pricePerPerson} USD per person for 6+, tax included. 50% deposit only after we confirm.`,
     url: L.en.grp, en: L.en.grp, es: L.es.grp, ld: [crumbs('en', 'Group IV therapy', L.en.grp), faqLd('en', GRP_EN_FAQ), serviceLd('en', L.en.grp)] },
-  grpMain('en', GRP_EN_FAQ, condEn), { href: '#group-builder', label: `Group quote · $${G.pricePerPerson} pp` });
+  grpMain('en', GRP_EN_FAQ, condEn), { href: '#group-builder', label: `Group IV · $${G.pricePerPerson} pp` });
 
 // ---------- 3b. ES group page ----------
 const GRP_ES_FAQ = [
@@ -203,26 +205,35 @@ const condEs = [
 build('es/clinica-medica-cabo-san-lucas/index.html', 'es/sueros-iv-para-grupos-cabo/index.html',
   { title: `Sueros IV para grupos en Los Cabos | $${G.pricePerPerson} por persona`, desc: `Sueros IV para bodas, despedidas, retiros y yates en Cabo: $${G.pricePerPerson} USD por persona para grupos de 6+, impuestos incluidos. Anticipo del 50% solo tras confirmar.`,
     url: L.es.grp, en: L.en.grp, es: L.es.grp, ld: [crumbs('es', 'Sueros IV para grupos', L.es.grp), faqLd('es', GRP_ES_FAQ), serviceLd('es', L.es.grp)] },
-  grpMain('es', GRP_ES_FAQ, condEs), { href: '#group-builder', label: `Cotizar grupo · $${G.pricePerPerson} c/u` });
+  grpMain('es', GRP_ES_FAQ, condEs), { href: '#group-builder', label: `Grupo · $${G.pricePerPerson} c/u` });
 
 // ---------- 3c. ES catalog page ----------
 const CAT_ES_FAQ = [
   ['¿Cuánto cuesta un suero IV en Cabo?', `Hidratación y recuperación $159 USD; otros sueros $169; Total Wellness $189; NAD+ $279, impuestos incluidos. Grupos de ${G.minEligible} o más: $${G.pricePerPerson} por persona (sin NAD+).`],
   ['¿El suero es seguro para todos?', 'No. Primero hay una valoración; algunas condiciones de salud hacen que el suero no sea adecuado y te podemos referir con un médico.'],
-  ['¿Pueden ir a mi hotel?', 'Sí. Vamos a tu hotel, villa o yate en Los Cabos, cuando el lugar lo permite. El precio es el mismo que en la clínica.'],
+  ['¿Hacen sueroterapia a domicilio en hoteles y villas?', 'Sí. Vamos a hoteles, villas, condominios y casas en Cabo San Lucas, el Corredor Turístico y San José del Cabo, cuando el lugar lo permite. Algunos hoteles piden autorización previa o no admiten proveedores externos, y no podemos garantizar el acceso.'],
+  ['¿Cambia el precio si van a mi hotel?', 'No. El precio en línea es el mismo en la clínica y en tu hotel, villa, condominio o casa. Si estás en un yate fuera del muelle, o no sabes si llegamos a tu zona, pregúntanos por WhatsApp antes de reservar.'],
+  ['¿Cómo se paga un suero individual?', 'Completo, con tarjeta, al reservar en línea. Si no podemos atenderte, te reembolsamos el 100%. El anticipo del 50% es solo para grupos.'],
+  [`¿Cuánto cuesta para un grupo?`, `$${G.pricePerPerson} USD por persona, impuestos incluidos, para ${G.minEligible} o más personas con sueros elegibles, en clínica, hotel, villa o yate. NAD+ conserva su precio de $279 y no cuenta para el mínimo.`],
   ['¿El suero cura la resaca o una enfermedad?', 'No. Los sueros rehidratan; no son una cura. Si te sientes muy mal, consulta a un médico.'],
 ];
-const esCatMain = `<section class="sec" aria-labelledby="h1"><div class="wrap"><span class="eyebrow">Sueros IV · Cabo San Lucas</span><h1 id="h1">Sueros IV en Cabo San Lucas: clínica, hotel, villa o yate</h1>` +
-  `<p class="lead">Sueros de hidratación y bienestar desde $159 USD, impuestos incluidos, con valoración previa y supervisión médica. Personal que habla inglés y español.</p>` +
-  `<p><a class="btn btn--navy" href="#iv-menu">Ver sueros y precios</a> <a class="btn btn--line" href="${L.es.grp}">Grupos: $${G.pricePerPerson} por persona</a></p></div></section>` +
+const ES_BOOK = '/es/reservar/?service=iv-hydration';
+const esCatMain = `<section class="h4 hero-doc" aria-labelledby="h1"><div class="wrap"><div><span class="eyebrow">Sueros IV · Los Cabos</span><h1 id="h1">Sueroterapia a domicilio <em>en Cabo San Lucas y Los Cabos</em></h1>` +
+  `<p class="lead">Una enfermera puede aplicarte el suero en tu hotel, villa, condominio o casa, o en nuestra clínica del centro. Primero hay una valoración, con supervisión médica.</p>` +
+  `<div class="offer"><span class="offer-price">desde $159</span><span class="offer-text">Hidratación y recuperación $159, otros sueros $169, Total Wellness $189. Impuestos incluidos. Mismo precio en la clínica.</span></div>` +
+  `<a class="offer" href="${L.es.grp}"><span class="offer-price">$${G.pricePerPerson}</span><span class="offer-text">por persona en grupos de ${G.minEligible} o más, en clínica, hotel, villa o yate (sin NAD+). <span class="offer-more">Sueros para grupos</span></span></a>` +
+  `<div class="ctas"><a class="btn btn--navy" href="${ES_BOOK}" data-book="iv-hydration">Reservar suero · desde $159</a><a class="btn btn--wa" href="https://wa.me/5216242261023?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20sueros%20IV%20a%20domicilio.%20Estoy%20en%3A%20" target="_blank" rel="noopener">WhatsApp</a><a class="btn btn--line" href="#iv-menu">Ver precios</a></div>` +
+  `<p class="cta-note">Se paga completo con tarjeta al reservar. Te confirmamos la enfermera y la hora; si no podemos atenderte, te reembolsamos el 100%.</p>` +
+  `<div class="clinic-card hrs3"><div><small>Solicitudes en línea</small><b>Las 24 horas</b><span>El equipo te responde para confirmar</span></div><div data-open-status><small>Clínica, sin cita</small><b><span class="open-dot" aria-hidden="true"></span><span class="st">Abierto todos los días, 9 AM – 11 PM</span></b><span>Centro de Cabo San Lucas</span></div><div><small>Sueros a domicilio</small><b>Ya confirmados</b><span>De 11 PM a 9 AM: con cita, confirmada por un médico</span></div></div><p class="hrs-addr">Clínica: Francisco I. Madero S/N, centro de Cabo San Lucas · <a href="https://maps.app.goo.gl/6KLir6R7JC4PyAMd6" target="_blank" rel="noopener">Cómo llegar</a></p>` +
+  `</div><figure class="lp-img"><img src="/images/iv/hydration.webp" alt="Silla y sombrilla frente al mar (ilustración)" width="800" height="800" fetchpriority="high"><figcaption>Ilustración</figcaption></figure></div></section>` +
   `<section class="sec alt" aria-labelledby="pr-t" id="iv-menu"><div class="wrap"><span class="eyebrow">Menú y precios</span><h2 id="pr-t">Elige tu suero</h2><p class="sub">USD, impuestos incluidos. Mismo precio en la clínica, tu casa, condominio, hotel, villa o yate, en Cabo San Lucas, el Corredor y <a href="/es/sueros-iv-san-jose-del-cabo/">San José del Cabo</a>. Cada suero se paga completo con tarjeta al reservar; si no podemos atenderte, te reembolsamos el 100%.</p>` +
   `<div class="incl"><div><b>Incluye</b><ul><li>Valoración médica</li><li>Suero aplicado por enfermería</li><li>Supervisión médica</li></ul></div><div><b>No incluye</b><ul><li>Consulta médica si la valoración la indica</li><li>Medicamentos adicionales</li></ul></div></div>` +
   `<div id="iv-catalog" class="ivc">${staticList('es')}</div>${promo('es')}</div></section>` +
-  `<section class="sec" aria-labelledby="st-t"><div class="wrap"><span class="eyebrow">Cómo funciona</span><h2 id="st-t">Tres pasos, sin sorpresas</h2><ol class="steps4"><li><b>Reserva o escríbenos</b><span>Dinos dónde estás y cómo te sientes.</span></li><li><b>Valoración</b><span>Preguntas y signos vitales para confirmar que el suero es adecuado.</span></li><li><b>Suero y seguimiento</b><span>Te damos seguimiento después.</span></li></ol></div></section>` +
-  `<section class="sec alt"><div class="wrap"><h2>Preguntas frecuentes</h2>${faqHtml(CAT_ES_FAQ)}<p class="note">Dolor de pecho, dificultad para respirar o signos de derrame son emergencias: <strong>llama al 911</strong>. No somos sala de urgencias.</p></div></section>`;
+  `<section class="sec" aria-labelledby="wh-t"><div class="wrap"><span class="eyebrow">En clínica o a domicilio</span><h2 id="wh-t">¿Dónde quieres tu suero?</h2><p class="sub">Antes de cada suero, enfermería revisa tu historial y tus signos vitales, con supervisión médica. Lo que necesitamos confirmar depende del lugar.</p><table class="choose"><thead><tr><th scope="col">Lugar</th><th scope="col">Qué confirmamos</th><th scope="col">Cómo reservar</th></tr></thead><tbody><tr><th scope="row">Nuestra clínica, centro de Cabo San Lucas</th><td>Enfermera y espacio. Abierta de 9 AM a 11 PM todos los días, sin tramitar acceso a ningún hotel. Si la valoración indica que necesitas un médico, la <a href="/es/clinica-medica-cabo-san-lucas/">consulta en clínica</a> cuesta $99.</td><td><a href="/es/reservar/?service=iv-hydration" data-book="iv-hydration">Reserva en línea</a> y escribe «clínica» en la ubicación. <a href="https://maps.app.goo.gl/6KLir6R7JC4PyAMd6" target="_blank" rel="noopener">Cómo llegar</a></td></tr><tr><th scope="row">Tu hotel, villa, condominio o casa</th><td>El horario de la enfermera, la distancia y el acceso. Algunos hoteles piden autorización previa o no admiten proveedores externos.</td><td><a href="/es/reservar/?service=iv-hydration" data-book="iv-hydration">Reserva en línea</a> con tu hotel y habitación, o tu dirección.</td></tr><tr><th scope="row">Un yate</th><td>El acceso a la marina y el permiso del capitán. Si están fuera del muelle, primero hay que acordar el traslado en lancha.</td><td><a href="https://wa.me/5216242261023?text=Hola%2C%20quiero%20un%20suero%20IV%20en%20un%20yate.%20La%20marina%20es%3A%20" target="_blank" rel="noopener">Pregúntanos por WhatsApp</a> antes de pagar.</td></tr><tr><th scope="row">Un grupo de 6 o más</th><td>Acceso, personal, materiales y capacidad. El anticipo del 50% se pide solo después de eso.</td><td><a href="/es/sueros-iv-para-grupos-cabo/">Cotiza el suero para tu grupo</a>, $119 por persona (sin NAD+).</td></tr><tr><th scope="row">Fuera de horario, 11 PM – 9 AM</th><td>Un médico debe confirmar la visita. Solo con cita.</td><td>Envía tu solicitud en línea o por WhatsApp.</td></tr></tbody></table><p class="sub" style="margin-top:18px">También: <a href="/es/medico-a-domicilio-cabo-san-lucas/">médico a domicilio en Cabo San Lucas</a> · <a href="/es/sueros-iv-san-jose-del-cabo/">sueroterapia en San José del Cabo</a></p></div></section><section class="sec alt" aria-labelledby="st-t"><div class="wrap"><span class="eyebrow">Cómo funciona</span><h2 id="st-t">Tres pasos, sin sorpresas</h2><ol class="steps4"><li><b>Reserva o escríbenos</b><span>Elige tu suero y dinos dónde estás.</span></li><li><b>Valoración</b><span>Preguntas y signos vitales para confirmar que el suero es adecuado.</span></li><li><b>Suero y seguimiento</b><span>Te damos seguimiento después.</span></li></ol></div></section>` +
+  `<section class="sec"><div class="wrap"><h2>Preguntas frecuentes</h2>${faqHtml(CAT_ES_FAQ)}<p class="note">Dolor de pecho, dificultad para respirar o signos de derrame son emergencias: <strong>llama al 911</strong>. No somos sala de urgencias.</p></div></section>`;
 build('es/clinica-medica-cabo-san-lucas/index.html', 'es/sueros-iv-cabo/index.html',
-  { title: 'Sueros IV en Cabo San Lucas | Desde $159 USD', desc: 'Sueros IV en Cabo San Lucas desde $159 USD, impuestos incluidos: en clínica, hotel, villa o yate. Valoración previa, supervisión médica y grupos desde $119 por persona.',
+  { title: 'Sueroterapia a domicilio en Los Cabos | Sueros desde $159', desc: 'Sueros IV en tu hotel, villa o casa en Cabo San Lucas y Los Cabos, o en la clínica, desde $159 USD con impuestos, tras una valoración. Grupos: $119 por persona.',
     url: L.es.url, en: L.en.url, es: L.es.url, ld: [crumbs('es', 'Sueros IV', L.es.url), faqLd('es', CAT_ES_FAQ), serviceLd('es', L.es.url)] },
-  esCatMain, { href: '#iv-menu', label: 'Ver sueros · desde $159' });
+  esCatMain, { href: ES_BOOK, book: 'iv-hydration', label: 'Suero · desde $159' }, 'home4 lp');
 
 console.log('iv: widget data + 4 pages written');

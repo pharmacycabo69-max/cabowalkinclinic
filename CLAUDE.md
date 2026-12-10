@@ -188,3 +188,11 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Service JSON-LD (price from the catalog) on `/home-doctor/`, `/english-speaking-doctor-san-jose-del-cabo/`, `/iv-therapy-san-jose-del-cabo/` (offers equal `/iv-therapy/`).
 - Test section 16b guards all of the above on every sitemap page.
 - Still unreviewed clinical text (food poisoning, cruise port ship-price comparisons): needs a real clinical reviewer before further edits. Report: `.private/v17/INFORME_V17.md`.
+
+## V18 (2026-12-10) — house calls and IV: first screen, payment wording, links (branch `dev/v18-seo`, restore tag `pre-v18` = e035384)
+- Visible H1 (tests guard): `/home-doctor/` "Hotel Doctor & House Calls in Cabo San Lucas" (the V16 `<title>` stays); ES "Médico a domicilio en Cabo San Lucas: hotel, villa o casa"; `/es/sueros-iv-cabo/` title "Sueroterapia a domicilio en Los Cabos | Sueros desde $159".
+- First screen on phones of the house-call pages: doctor strip (Dr. Kevin, IPN, cédula), $189, hotel subject to authorization, book; then three separate hours (online requests 24/7 / clinic 9 AM–11 PM / visits once confirmed). Options in `tools/landings.data.mjs`: `heroDoc`, `docStrip`, `hours3`, `ctaNote`, `groupOffer`, `early`. CSS part `assets/shared/site.v6.css`.
+- Individual payment wording: never "50%" or "confirmed by the team first" for single drips (the IV compare table said 50%; now `assets/iv/iv.v5.js`, v4 kept). 50% is for group IV only. Test section 16c.
+- ES pages: booking links go to `/es/reservar/`, never `/book/`. `/es/medico-a-domicilio-cabo-san-lucas/` is hand-written now (do not let `tools/es.mjs` overwrite it); `/es/sueros-iv-cabo/` is built by `tools/iv.mjs`.
+- `chrome.mjs` normalizes CRLF and collapses blank lines in `<head>`; the old "revert pages that only gain blank lines" step is no longer needed.
+- No published rule for an individual IV refused at the screening, and no confirmed San José or yacht transfer charge: owner decisions, do not invent them. Report: `.private/v18/INFORME_V18.md`.

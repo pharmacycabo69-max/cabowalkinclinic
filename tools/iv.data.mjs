@@ -24,8 +24,8 @@ export const DRIPS = {
     en: { best: 'Our most complete wellness drip', desc: 'Our broadest wellness formula. The physician confirms the formula, and whether it suits you, at the screening.' },
     es: { best: 'Nuestro suero de bienestar más completo', desc: 'Nuestra fórmula de bienestar más amplia. El médico confirma la fórmula, y si es adecuada para ti, en la valoración.' } },
   'iv-nad': { cat: 'advanced', img: '/images/iv/nad-plus.webp', w: 1600, h: 1120,
-    en: { best: 'By request, after a medical screening', desc: 'NAD+ infusion, scheduled only after a medical screening. It takes longer than other drips and keeps its own price in groups.' },
-    es: { best: 'Bajo solicitud, tras valoración médica', desc: 'Infusión de NAD+, solo después de una valoración médica. Dura más que otros sueros y conserva su precio en grupos.' } },
+    en: { best: 'After a medical screening', desc: 'NAD+ infusion, given only after a medical screening. It takes longer than other drips and keeps its own price in groups.' },
+    es: { best: 'Tras valoración médica', desc: 'Infusión de NAD+, solo después de una valoración médica. Dura más que otros sueros y conserva su precio en grupos.' } },
 };
 
 export const UI = {

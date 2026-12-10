@@ -42,9 +42,9 @@ const T = {
     svc: [
       ['/walk-in-clinic-doctor-cabo-san-lucas/', 'Walk-in clinic', 'See a doctor today, downtown', '$99'],
       ['/video-doctor-consultation/', 'Video visit', 'A doctor by video, from your room', '$59'],
-      ['/home-doctor/', 'Doctor house call', 'Hotel, villa or yacht', '$189'],
-      ['/iv-therapy/', 'IV therapy', 'After a medical screening', 'from $159'],
-      ['/group-iv-therapy-los-cabos/', 'Group IV', '6+ people: clinic, hotel, villa or yacht', '$119 pp'],
+      ['/home-doctor/', 'Hotel doctor &amp; house calls', 'A doctor at your hotel or villa', '$189'],
+      ['/iv-therapy/', 'Mobile IV therapy', 'Hotel, villa or our clinic', 'from $159'],
+      ['/group-iv-therapy-los-cabos/', 'Group IV therapy', '6+ people: clinic, hotel, villa or yacht', '$119 pp'],
       ['/lab-tests/', 'Lab tests', 'Blood draws, hotel or clinic', 'Quote'],
       ['/radiology-x-ray-cabo-san-lucas/', 'X-ray', 'Licensed radiology team', 'Quote'],
       ['/nurse-care/', 'Nurse care', 'Wound care, injections, post-op', 'Quote'],
@@ -56,7 +56,7 @@ const T = {
       visit: 'Visit', addr: 'Francisco I. Madero S/N, between Vicente Guerrero &amp; Miguel Hidalgo, Centro, 23450, Cabo San Lucas, B.C.S., Mexico',
       hours: 'Clinic: 9:00 AM &ndash; 11:00 PM daily, walk-ins welcome<br>After hours (11 PM &ndash; 9 AM): by appointment, confirmed by a doctor<br>Online requests received 24/7',
       maps: 'Get directions', care: 'Care', company: 'Clinic',
-      careLinks: [['/walk-in-clinic-doctor-cabo-san-lucas/', 'Walk-in clinic'], ['/video-doctor-consultation/', 'Video visit'], ['/home-doctor/', 'Doctor house call'], ['/iv-therapy/', 'IV therapy'], ['/lab-tests/', 'Lab tests'], ['/radiology-x-ray-cabo-san-lucas/', 'X-ray'], ['/nurse-care/', 'Nurse care'], ['/english-speaking-doctor-cabo-san-lucas/', 'English-speaking doctor'], ['/urgent-care-near-me-cabo-san-lucas/', 'Urgent care']],
+      careLinks: [['/walk-in-clinic-doctor-cabo-san-lucas/', 'Walk-in clinic'], ['/video-doctor-consultation/', 'Video visit'], ['/home-doctor/', 'Hotel doctor &amp; house calls'], ['/iv-therapy/', 'Mobile IV therapy'], ['/group-iv-therapy-los-cabos/', 'Group IV therapy'], ['/english-speaking-doctor-san-jose-del-cabo/', 'Doctor in San Jos&eacute; del Cabo'], ['/iv-therapy-san-jose-del-cabo/', 'IV in San Jos&eacute; del Cabo'], ['/lab-tests/', 'Lab tests'], ['/radiology-x-ray-cabo-san-lucas/', 'X-ray'], ['/nurse-care/', 'Nurse care'], ['/english-speaking-doctor-cabo-san-lucas/', 'English-speaking doctor'], ['/urgent-care-near-me-cabo-san-lucas/', 'Urgent care']],
       coLinks: [['/about/', 'About &amp; team'], ['/insurance-billing-cabo/', 'Insurance &amp; billing'], ['/hotel-concierge-medical-partnerships/', 'Hotels &amp; concierge partners'], ['/contact/', 'Contact &amp; location'], ['/book/', 'Book online'], ['/privacy-policy/', 'Privacy policy'], ['/terms-of-service/', 'Terms of service'], ['/refund-policy/', 'Refund policy'], ['/medical-disclaimer/', 'Medical disclaimer']],
       badges: ['Prices in USD, tax included', 'Licensed physicians', 'US &amp; Canada insurance, subject to verification'],
       fine: '&copy; 2026 Cabo Walk-In Clinic. This site provides general information and does not replace professional medical advice. Video visits have limits: the doctor may ask you to come in or go to a hospital. <strong>Not for emergencies &mdash; call 911.</strong>',
@@ -72,7 +72,7 @@ const T = {
       ['/es/clinica-medica-cabo-san-lucas/', 'Consulta en cl&iacute;nica', 'Sin cita, en el centro', '$99'],
       ['/es/videoconsulta-medica/', 'Videoconsulta', 'Un m&eacute;dico por video', '$59'],
       ['/es/medico-a-domicilio-cabo-san-lucas/', 'M&eacute;dico a domicilio', 'Hotel, villa o yate', '$189'],
-      ['/es/sueros-iv-cabo/', 'Sueros IV', 'Tras valoraci&oacute;n m&eacute;dica', 'desde $159'],
+      ['/es/sueros-iv-cabo/', 'Sueroterapia a domicilio', 'Hotel, villa o cl&iacute;nica', 'desde $159'],
       ['/es/sueros-iv-para-grupos-cabo/', 'Sueros para grupos', '6+ personas: cl&iacute;nica, hotel, villa o yate', '$119 c/u'],
       ['/lab-tests/', 'Laboratorio', 'Toma de muestras (en ingl&eacute;s)', 'Cotizaci&oacute;n'],
       ['/radiology-x-ray-cabo-san-lucas/', 'Rayos X', 'Equipo de radiolog&iacute;a (en ingl&eacute;s)', 'Cotizaci&oacute;n'],
@@ -85,7 +85,7 @@ const T = {
       visit: 'Vis&iacute;tanos', addr: 'Francisco I. Madero S/N, entre Vicente Guerrero y Miguel Hidalgo, Centro, 23450, Cabo San Lucas, B.C.S., M&eacute;xico',
       hours: 'Cl&iacute;nica: 9:00 a 23:00 todos los d&iacute;as, sin cita<br>Fuera de horario (23:00 a 09:00): con cita, confirmada por un m&eacute;dico<br>Solicitudes en l&iacute;nea 24/7',
       maps: 'C&oacute;mo llegar', care: 'Atenci&oacute;n', company: 'Cl&iacute;nica',
-      careLinks: [['/es/clinica-medica-cabo-san-lucas/', 'Consulta en cl&iacute;nica'], ['/es/videoconsulta-medica/', 'Videoconsulta'], ['/es/medico-a-domicilio-cabo-san-lucas/', 'M&eacute;dico a domicilio'], ['/es/sueros-iv-cabo/', 'Sueros IV'], ['/lab-tests/', 'Laboratorio (EN)'], ['/radiology-x-ray-cabo-san-lucas/', 'Rayos X (EN)']],
+      careLinks: [['/es/clinica-medica-cabo-san-lucas/', 'Consulta en cl&iacute;nica'], ['/es/videoconsulta-medica/', 'Videoconsulta'], ['/es/medico-a-domicilio-cabo-san-lucas/', 'M&eacute;dico a domicilio'], ['/es/sueros-iv-cabo/', 'Sueroterapia a domicilio'], ['/es/sueros-iv-para-grupos-cabo/', 'Sueros para grupos'], ['/es/medico-a-domicilio-san-jose-del-cabo/', 'M&eacute;dico en San Jos&eacute; del Cabo'], ['/es/sueros-iv-san-jose-del-cabo/', 'Sueros en San Jos&eacute; del Cabo'], ['/lab-tests/', 'Laboratorio (EN)'], ['/radiology-x-ray-cabo-san-lucas/', 'Rayos X (EN)']],
       coLinks: [['/about/', 'Equipo (EN)'], ['/es/seguros-medicos-internacionales-cabo/', 'Seguros internacionales'], ['/es/contacto/', 'Contacto y ubicaci&oacute;n'], ['/es/reservar/', 'Reservar en l&iacute;nea'], ['/privacy-policy/', 'Aviso de privacidad (EN)'], ['/es/politica-de-reembolso/', 'Pol&iacute;tica de reembolso']],
       badges: ['Precios en USD con impuestos incluidos', 'M&eacute;dicos con c&eacute;dula', 'Seguros de EE. UU. y Canad&aacute;, sujeto a verificaci&oacute;n'],
       fine: '&copy; 2026 Cabo Walk-In Clinic. Este sitio ofrece informaci&oacute;n general y no sustituye una consulta m&eacute;dica. La videoconsulta tiene l&iacute;mites: el m&eacute;dico puede pedirte acudir a la cl&iacute;nica o a un hospital. <strong>No es un servicio de emergencias &mdash; llama al 911.</strong>',
@@ -121,7 +121,7 @@ ${col(f.company, f.coLinks)}
 
 // CSS bundle: base + booking + v3 + v4 + v5, content-hashed so the immutable /assets/ cache is safe.
 import { createHash } from 'node:crypto';
-const CSS_PARTS = ['assets/shared/aa9c50901312.css', 'assets/book/book.v11.css', 'assets/shared/site.v3.css', 'assets/shared/site.v4.css', 'assets/shared/site.v5.css'];
+const CSS_PARTS = ['assets/shared/aa9c50901312.css', 'assets/book/book.v11.css', 'assets/shared/site.v3.css', 'assets/shared/site.v4.css', 'assets/shared/site.v5.css', 'assets/shared/site.v6.css'];
 const CSS_SRC = CSS_PARTS.map(p => `/* ${p} */\n` + readFileSync(join(root, p), 'utf8')).join('\n');
 const BUNDLE = `cwc.${createHash('sha1').update(CSS_SRC).digest('hex').slice(0, 10)}.css`;
 writeFileSync(join(root, 'assets/shared', BUNDLE), CSS_SRC);
@@ -180,9 +180,9 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
   let n = 0;
   for (const p of pages) {
     const f = join(root, p, 'index.html');
-    const src = readFileSync(f, 'utf8');
+    const src = readFileSync(f, 'utf8').replace(/\r\n/g, '\n'); // CRLF checkouts made every run add blank lines to <head>
     if (/noindex/.test(src) && p !== '/thanks/') continue;
-    writeFileSync(f, applyChrome(src, p)); n++;
+    writeFileSync(f, applyChrome(src, p).replace(/^[\s\S]*?<\/head>/, (head) => head.replace(/\n{2,}/g, '\n'))); n++;
   }
   console.log('chrome applied to', n, 'pages');
 }

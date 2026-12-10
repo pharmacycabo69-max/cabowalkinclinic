@@ -1,0 +1,32 @@
+/* V18 (2026-12-10): phone first screen of the house-call and IV pages (who, price, where, how to confirm) and links to visits at the hotel. */
+.doc-strip{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:0 0 12px;max-width:600px}
+.doc-strip img{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:center 12%;flex:none}
+.doc-strip b{display:block;color:var(--navy);font-size:15px;line-height:1.25}
+.doc-strip small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+@media(min-width:901px){.doc-strip--m{display:none}}
+@media(max-width:900px){.hero-doc .doc-visual{display:none}}
+a.offer{text-decoration:none;color:inherit}
+a.offer:hover{border-color:var(--navy)}
+.offer+.offer{margin-top:-8px}
+.offer-more{color:var(--navy);font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.cta-note{font-size:14.5px;line-height:1.5;color:#3b4a5a;margin:-8px 0 18px;max-width:600px}
+.cta-note a{font-weight:700}
+.hrs3{grid-template-columns:repeat(3,1fr)}
+.hrs3+.hrs-addr{font-size:14.5px;color:var(--mute);margin:12px 0 0}
+.hrs-addr a{font-weight:700}
+.stay{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 20px;max-width:600px}
+.stay a{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--ink);line-height:1.3}
+.stay a:hover{border-color:var(--navy)}
+.stay b{display:block;color:var(--navy);font-size:14.5px}
+.stay small{color:var(--mute);font-size:13px}
+@media(max-width:520px){
+ .hrs3{grid-template-columns:1fr}
+ .hero-doc h1,.hero-doc .lead{margin-bottom:12px}
+ .hero-doc .offer{padding:9px 14px;margin-bottom:12px;gap:12px}
+ .hero-doc .offer+.offer{margin-top:-4px}
+ .hero-doc .offer-text{font-size:14px;line-height:1.4}
+ .stay{grid-template-columns:1fr;gap:6px}
+ .stay a{display:flex;justify-content:space-between;gap:10px;align-items:baseline;min-height:44px}
+}
+.grp-rules{font-size:15.5px;line-height:1.55;color:#3b4a5a;border-left:4px solid var(--gold);padding:2px 0 2px 14px;margin:0 0 18px;max-width:640px}
+.sec .ctas{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}

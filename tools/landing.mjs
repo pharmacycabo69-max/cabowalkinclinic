@@ -37,6 +37,9 @@ const btn = {
   dir: () => `<a class="btn btn--line" href="${MAPS}" target="_blank" rel="noopener">${IC.pin}Directions</a>`,
 };
 const clinicCard = `<div class="clinic-card"><div data-open-status><small>Clinic hours</small><b><span class="open-dot" aria-hidden="true"></span><span class="st">Open daily 9 AM &ndash; 11 PM</span></b><span>After hours by appointment, confirmed by a doctor</span></div><div><small>Address</small><b>Francisco I. Madero S/N, Centro</b><span>Downtown Cabo San Lucas &middot; <a href="tel:+526242261023">+52 624 226 1023</a></span></div></div>`;
+// V18: compact doctor strip (phones) and the three different hours (online requests, clinic, visits)
+const docStrip = `<div class="doc-strip doc-strip--m"><img src="${PEOPLE.kevin.img}" alt="" width="48" height="48"><span><b>Dr. Kevin Gonz&aacute;lez Adame</b><small>M&eacute;dico Cirujano y Partero &middot; IPN &middot; C&eacute;dula 14796516</small></span></div>`;
+const hours3 = (visit) => `<div class="clinic-card hrs3"><div><small>Online</small><b>Online requests 24/7</b><span>Our team replies to confirm</span></div><div data-open-status><small>Walk-in clinic</small><b><span class="open-dot" aria-hidden="true"></span><span class="st">Open daily 9 AM &ndash; 11 PM</span></b><span>No appointment needed</span></div><div><small>${visit}</small><b>Once confirmed</b><span>11 PM &ndash; 9 AM: by appointment, confirmed by a doctor</span></div></div><p class="hrs-addr">Clinic: Francisco I. Madero S/N, downtown Cabo San Lucas &middot; <a href="${MAPS}" target="_blank" rel="noopener">Map</a></p>`;
 const person = (k, big) => { const p = PEOPLE[k]; return `<div class="dcard${big ? ' rise' : ''}"><img src="${p.img}" alt="${p.name}" width="${p.w}" height="${p.h}" loading="lazy"><div class="b"><h3>${p.name}</h3><span class="role">${p.role}</span><span class="meta">${p.meta}</span><span class="lic">C&eacute;dula ${p.lic}</span></div></div>`; };
 
 function build(d) {
@@ -47,6 +50,7 @@ function build(d) {
       ? `<figure class="lp-img"><img src="${d.img}" alt="${d.imgAlt}" width="${d.imgW}" height="${d.imgH}" fetchpriority="high">${d.imgNote ? `<figcaption>${d.imgNote}</figcaption>` : ''}</figure>`
       : `<div class="doc-visual"><div class="ph"><img src="${PEOPLE.kevin.img}" alt="Dr. Kevin Gonz&aacute;lez Adame in Cabo Walk-In Clinic scrubs" width="600" height="800" fetchpriority="high"></div><div class="hero-cred"><span class="x" aria-hidden="true">${CROSS}</span><span><b>Dr. Kevin Gonz&aacute;lez Adame</b><small>M&eacute;dico Cirujano y Partero &middot; IPN<br>C&eacute;dula 14796516 &middot; English &amp; Spanish</small></span></div><div class="hero-rating"><b>4.8 &#9733;</b>44 Google reviews</div></div>`;
   const offer = d.offer ? `<div class="offer"><span class="offer-price">${d.offer[0]}</span><span class="offer-text">${d.offer[1]}</span></div>` : '';
+  const groupOffer = d.groupOffer ? `<a class="offer" href="/group-iv-therapy-los-cabos/"><span class="offer-price">$119</span><span class="offer-text">${d.groupOffer}</span></a>` : '';
   const chips = d.chips ? `<section class="sec" aria-labelledby="hw-t"><div class="wrap"><span class="eyebrow">${d.chipsEyebrow || 'What we help with'}</span><h2 id="hw-t">${d.chipsTitle}</h2>${d.chipsSub ? `<p class="sub">${d.chipsSub}</p>` : ''}<ul class="chips2">${d.chips.map(c => `<li><a href="${c[1] || `/book/${d.svc ? `?service=${d.svc}` : ''}`}"${c[1] ? '' : ` data-book="${d.svc || ''}"`}>${c[0]}${c[2] ? ` <span>${c[2]}</span>` : ''}</a></li>`).join('')}</ul>${d.emerg !== false ? '<p class="note">Chest pain, trouble breathing, severe bleeding or stroke signs are emergencies: <strong>call 911</strong>. We are not an emergency room.</p>' : ''}</div></section>` : '';
   const prices = d.prices ? `<section class="sec alt" aria-labelledby="pr-t"><div class="wrap split2"><div><span class="eyebrow">Price</span><h2 id="pr-t">${d.pricesTitle || 'Clear prices, before you are seen'}</h2><p class="sub">${d.pricesSub || 'US dollars, tax included. Clinic visits, house calls and IV drips booked online are paid in full by card when you book, with a 100% refund if we cannot attend you. You can also walk in and pay at the clinic. Video visits are never charged online.'}</p>${d.incl ? `<div class="incl"><div><b>Included</b><ul>${d.incl[0].map(x => `<li>${x}</li>`).join('')}</ul></div><div><b>Not included</b><ul>${d.incl[1].map(x => `<li>${x}</li>`).join('')}</ul></div></div>` : ''}</div><div class="board">${d.prices.map(r => `<div class="row"><span class="n">${r[0]}<small>${r[1]}</small></span><span class="dots"></span><span class="v${/quote|free/i.test(r[2]) ? ' q' : ''}">${r[2]}</span></div>`).join('')}</div></div></section>` : '';
   const why = d.why ? `<section class="sec" aria-labelledby="why-t"><div class="wrap"><span class="eyebrow">${d.whyEyebrow || 'Why patients choose us'}</span><h2 id="why-t">${d.whyTitle}</h2><div class="why4g">${d.why.map(w => `<div class="w rise"><span class="ic" aria-hidden="true">${IC.shield}</span><h3>${w[0]}</h3><p>${w[1]}</p></div>`).join('')}</div>${d.body ? `<div class="seo-copy">${d.body}</div>` : ''}</div></section>` : '';
@@ -58,15 +62,15 @@ function build(d) {
   const faq = `<section class="sec alt"><div class="wrap"><h2>Frequently asked questions</h2>${d.faqs.map(f => `<details class="faq"><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}</div></section>`;
   const fin = `<section class="sec"><div class="wrap"><div class="final4"><div><h2>${d.finalTitle}</h2><p>${d.finalText}</p></div><div class="ctas">${btn.book(d.svc, d.bookLabel)}${btn.wa(d.waText, d.waLabel)}${btn.call()}</div></div></div></section>`;
   return `<main id="main" class="home4 lp">
-<section class="h4" aria-labelledby="h1"><div class="wrap"><div>
+<section class="h4${d.heroDoc ? ' hero-doc' : ''}" aria-labelledby="h1"><div class="wrap"><div>
 <span class="eyebrow">${d.eyebrow}</span>
 <h1 id="h1">${d.h1}</h1>
 <p class="lead">${d.lead}</p>
-${offer}<div class="ctas">${ctas}</div>
-${d.noClinicCard ? '' : clinicCard}
+${d.docStrip ? docStrip : ''}${offer}${groupOffer}<div class="ctas">${ctas}</div>
+${d.ctaNote ? `<p class="cta-note">${d.ctaNote}</p>` : ''}${d.noClinicCard ? '' : d.hours3 ? hours3(d.hours3) : clinicCard}
 </div>${visual}</div></section>
 <section class="trust" aria-label="Why patients trust us"><div class="wrap">${(d.trust || [['Tax included', 'Published USD prices.'], ['Named doctors', 'Public, verifiable c&eacute;dulas.'], ['US &amp; Canada', 'Insurance, subject to verification.'], ['4.8 &#9733; Google', '44 reviews from patients.']]).map(t => `<div class="t"><b>${t[0]}</b><span>${t[1]}</span></div>`).join('')}</div></section>
-${chips}${prices}${why}${steps}${team}${d.extra || ''}${reviews}${d.noLoc ? '' : loc}${faq}${fin}
+${chips}${prices}${d.early || ''}${why}${steps}${team}${d.extra || ''}${reviews}${d.noLoc ? '' : loc}${faq}${fin}
 </main>`;
 }
 
