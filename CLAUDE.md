@@ -200,7 +200,7 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 ## V19 + V20 (2026-12-10) — three mobile entries and IV catalog (branch `dev/v19-mobile`, restore tag `pre-v19` = d083460)
 - **Generator order:** `landing.mjs` → `doctor.mjs` → `iv.mjs` → (`refund.mjs`) → `chrome.mjs` → `sitemap.mjs` → `test.mjs`; `catalog.mjs` after a catalog change. `doctor.mjs` owns `/home-doctor/` and its ES pair; `iv.mjs` owns `/iv-therapy/`, the ES catalog, the group pages and the 8 English IV detail pages. Both were removed from `landings.data.mjs`. Never run `es.mjs`.
 - **IV detail pages** (copy: `tools/drips.data.mjs`; one per catalog IV, EN only): hydration, athletic-recovery, glow, total-wellness and nad-plus live under `/iv-therapy/`; recovery = `/hangover-iv-drip-cabo-san-lucas/`; immune = `/immune-boost-iv-drip-los-cabos/`; post-flight = `/jet-lag-post-flight-iv-los-cabos/`. Do not hand-edit these pages. Old WordPress IV URLs 308 to the matching detail page.
-- `iv-athletic` is now named "Muscle & Athletic Recovery IV" in the catalog (same key and price), so card, wizard, email and Stripe agree.
+- (V20 named `iv-athletic` "Muscle & Athletic Recovery IV"; V21 reverted it.)
 - **Glutathione:** no formula is confirmed. Never write "Contains glutathione" until the medical team confirms it in writing; then set `glutathione: true` in `tools/iv.data.mjs` (chip and badge change by themselves). No glutathione add-on exists.
 - Catalog selector: need chips + hotel/clinic place, kept in `sessionStorage.cwc_iv`; the wizard opens with the same place. Yachts go to a WhatsApp quote, never to payment. `iv_filter` event carries no choice.
 - **Landing page of a booking:** `sessionStorage.cwc_entry` (path only) goes to our own register (`src.entry`); the daily summary shows paid/requests by landing page and product. Never sent to analytics or ads.
@@ -208,3 +208,13 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Refund copy everywhere: 100% if cancelled 24 h before, the hotel denies access, or we cannot attend. `/thanks/` says "payment received, not confirmed yet".
 - The clinic facade photos on Google are AI-made (C2PA metadata) and show the wrong hours: do not use them as real photos.
 - Simulation harness (local only): `.private/v19/server.cjs` (real API handlers, fake Stripe/Resend) + `e2e.mjs`.
+
+## V21 (2026-12-10) — IV catalog with photos and eight rebuilt detail pages (branch `dev/v19-mobile`, restore tag `pre-v21`)
+- `/iv-therapy/` first screen: H1 "Mobile IV Therapy in Cabo San Lucas", coverage, "From $159 USD", "Explore IV drips", "Groups of 6+" as a link. Filters: All IVs / After a flight / After a night out / After sports / Wellness (`NEEDS` in `tools/drips.data.mjs`). Photo and name of each card link to its detail page. Compare works on phones.
+- Detail page order (tests guard): name, photo, price, place / why / What's in this IV? / What's included in your visit? / book / 2–3 own questions / related. ES details stay inside the ES catalog.
+- **Ingredients:** no approved clinical sheet exists. Publish only "IV fluids", "electrolytes", "vitamins", "NAD+" or "the physician confirms". Never say "approved by our medical team". When two drips have the same published ingredients the compare table says so.
+- **Glutathione** is an information request (WhatsApp); it never leads to the Glow checkout. `/glutathione-beauty-iv-cabo-san-lucas/` 308 → `/iv-therapy/`. This replaces the V20 glutathione chip.
+- `iv-athletic` is "IV Athletic Recovery" again (the live name); "muscle recovery" is only in the title, H1 and copy. This replaces the V20 rename.
+- Photos: `images/iv/photo/` (8 Unsplash ambience photos, owner-approved download, no people shown as team). The old AI drip images are no longer used. Widget files `assets/iv/iv.v7.js`, `iv.v4.css`.
+- Group counter shows total / 50% deposit / balance ($714 / $357 / $357); the deposit is still charged only after the team confirms.
+- Report and internal formula register: `.private/v21/`.

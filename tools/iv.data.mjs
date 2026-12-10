@@ -1,32 +1,33 @@
 // IV catalog copy (V12). Prices, names and group rules come from api/_catalog.json; this file holds only descriptions.
 // Rules: no ingredients or infusion times until the medical team approves them; no cure, prevention or cosmetic claims;
 // glutathione: true ONLY after the medical team confirms in writing that the formula contains it (V20: none confirmed).
-// the choice is a preference, confirmed at the medical screening. Images are illustrations (not real patients or staff).
+// desc: one sentence that tells this drip apart. comp: only what the clinic already states (compare table). Photos: real, free-licence
+// (Unsplash) ambience pictures; they do not show our clinic or team. Credits: .private/v21/FOTOS.md.
 export const DRIPS = {
-  'iv-hydration': { cat: 'hydration', img: '/images/iv/hydration.webp', w: 1024, h: 1024,
-    en: { best: 'Sun, heat or a long beach day', desc: 'IV fluids with electrolytes for travelers who feel dehydrated. The nurse checks your vital signs first.' },
-    es: { best: 'Sol, calor o un día largo de playa', desc: 'Suero con electrolitos para viajeros que se sienten deshidratados. Primero revisamos tus signos vitales.' } },
-  'iv-recovery': { cat: 'hydration', img: '/images/iv/hangover.webp', w: 1600, h: 1120,
-    en: { best: 'The morning after a celebration', desc: 'A rehydration drip many guests choose after a late night or a stomach upset. It is not a cure; if you feel very unwell, see a doctor.' },
-    es: { best: 'La mañana después de una celebración', desc: 'Suero de rehidratación que muchos huéspedes eligen después de una desvelada o un malestar estomacal. No es una cura; si te sientes muy mal, consulta a un médico.' } },
-  'iv-immune': { cat: 'wellness', img: '/images/iv/immune-boost.webp', w: 1600, h: 1120,
-    en: { best: 'Feeling run-down on your trip', desc: 'A vitamin drip some travelers choose while on vacation. It does not prevent or treat infections.' },
-    es: { best: 'Si te sientes cansado durante el viaje', desc: 'Suero con vitaminas que algunos viajeros eligen en sus vacaciones. No previene ni trata infecciones.' } },
-  'iv-postflight': { cat: 'travel', img: '/images/iv/post-flight.webp', w: 1024, h: 1024,
-    en: { best: 'Arriving after a long flight', desc: 'Rehydration for visitors who arrive tired and dry after travel.' },
-    es: { best: 'Al llegar de un vuelo largo', desc: 'Rehidratación para visitantes que llegan cansados y deshidratados después del viaje.' } },
-  'iv-glow': { cat: 'wellness', glutathione: false, img: '/images/iv/custom-drip.webp', w: 1024, h: 1024,
-    en: { best: 'Spa and self-care days', desc: 'A vitamin wellness drip for relaxing days. No cosmetic results are promised.' },
-    es: { best: 'Días de spa y descanso', desc: 'Suero de bienestar con vitaminas para días de descanso. No prometemos resultados estéticos.' } },
-  'iv-athletic': { cat: 'travel', img: '/images/iv/athletic-recovery.webp', w: 1600, h: 1120,
-    en: { best: 'After golf, fishing, hiking or a workout', desc: 'Fluids and electrolytes after physical activity in the Cabo heat.' },
-    es: { best: 'Después de golf, pesca, caminata o ejercicio', desc: 'Líquidos y electrolitos después de actividad física con el calor de Cabo.' } },
-  'iv-total-wellness': { cat: 'wellness', img: '/images/iv/mega-myers.webp', w: 1600, h: 1120,
-    en: { best: 'Our most complete wellness drip', desc: 'Our broadest wellness formula. The physician confirms the formula, and whether it suits you, at the screening.' },
-    es: { best: 'Nuestro suero de bienestar más completo', desc: 'Nuestra fórmula de bienestar más amplia. El médico confirma la fórmula, y si es adecuada para ti, en la valoración.' } },
-  'iv-nad': { cat: 'advanced', img: '/images/iv/nad-plus.webp', w: 1600, h: 1120,
-    en: { best: 'After a medical screening', desc: 'NAD+ infusion, given only after a medical screening. It keeps its own price in groups.' },
-    es: { best: 'Tras valoración médica', desc: 'Infusión de NAD+, solo después de una valoración médica. Conserva su precio en grupos.' } },
+  'iv-hydration': { cat: 'hydration', photo: 'hydration', img: '/images/iv/photo/hydration-960.webp', w: 960, h: 640,
+    en: { best: 'Sun, heat or a long beach day', desc: 'IV fluids and electrolytes after sun, heat or a long beach day.', comp: 'IV fluids and electrolytes', alt: 'Beach loungers under umbrellas beside palm trees' },
+    es: { best: 'Sol, calor o un día largo de playa', desc: 'Líquidos y electrolitos después del sol, el calor o un día largo de playa.', comp: 'Líquidos y electrolitos', alt: 'Camastros con sombrillas junto a palmeras' } },
+  'iv-recovery': { cat: 'hydration', photo: 'recovery', img: '/images/iv/photo/recovery-960.webp', w: 960, h: 640,
+    en: { best: 'The morning after a celebration', desc: 'Rehydration for the morning after a celebration.', comp: 'IV fluids, for rehydration', alt: 'Hotel bed facing the sea through open curtains' },
+    es: { best: 'La mañana después de una celebración', desc: 'Rehidratación para la mañana después de una celebración.', comp: 'Líquidos, para rehidratar', alt: 'Cama de hotel con vista al mar' } },
+  'iv-immune': { cat: 'wellness', photo: 'immune', img: '/images/iv/photo/immune-960.webp', w: 960, h: 640,
+    en: { best: 'Feeling run-down on your trip', desc: 'A vitamin drip for when you feel run-down. It does not prevent or treat infections.', comp: 'Vitamins', alt: 'Villa lounge with large windows over the sea at sunset' },
+    es: { best: 'Si te sientes cansado durante el viaje', desc: 'Suero de vitaminas para cuando te sientes cansado. No previene ni trata infecciones.', comp: 'Vitaminas', alt: 'Sala de villa con ventanales al mar al atardecer' } },
+  'iv-postflight': { cat: 'travel', photo: 'post-flight', img: '/images/iv/photo/post-flight-960.webp', w: 960, h: 640,
+    en: { best: 'Arriving after a long flight', desc: 'Rehydration for the day you land after a long flight.', comp: 'IV fluids, for rehydration', alt: 'Suitcase beside a bright hotel window' },
+    es: { best: 'Al llegar de un vuelo largo', desc: 'Rehidratación para el día que llegas de un vuelo largo.', comp: 'Líquidos, para rehidratar', alt: 'Maleta junto a la ventana de un hotel' } },
+  'iv-glow': { cat: 'wellness', glutathione: false, photo: 'glow', img: '/images/iv/photo/glow-960.webp', w: 960, h: 640,
+    en: { best: 'Spa and self-care days', desc: 'A vitamin drip for a spa or rest day. No cosmetic results are promised.', comp: 'Vitamins', alt: 'Rolled towel, candle and tulips in a spa' },
+    es: { best: 'Días de spa y descanso', desc: 'Suero de vitaminas para un día de spa o descanso. No prometemos resultados estéticos.', comp: 'Vitaminas', alt: 'Toalla, vela y tulipanes en un spa' } },
+  'iv-athletic': { cat: 'travel', photo: 'athletic', img: '/images/iv/photo/athletic-960.webp', w: 960, h: 640,
+    en: { best: 'After golf, hiking or a workout', desc: 'IV fluids and electrolytes after golf, hiking or a workout.', comp: 'IV fluids and electrolytes', alt: 'Golf bag on the green at the end of the day' },
+    es: { best: 'Después de golf, caminata o ejercicio', desc: 'Líquidos y electrolitos después de golf, caminata o ejercicio.', comp: 'Líquidos y electrolitos', alt: 'Bolsa de golf en el campo al final del día' } },
+  'iv-total-wellness': { cat: 'wellness', photo: 'total-wellness', img: '/images/iv/photo/total-wellness-960.webp', w: 960, h: 640,
+    en: { best: 'A general wellness drip', desc: 'A wellness drip whose formula the physician confirms for you.', comp: 'Confirmed by the physician', alt: 'Private villa pool with palm trees' },
+    es: { best: 'Un suero de bienestar general', desc: 'Suero de bienestar con una fórmula que el médico confirma para ti.', comp: 'La confirma el médico', alt: 'Alberca de una villa con palmeras' } },
+  'iv-nad': { cat: 'advanced', photo: 'nad', img: '/images/iv/photo/nad-960.webp', w: 960, h: 640,
+    en: { best: 'After a medical screening', desc: 'An NAD+ infusion, given only after a medical screening.', comp: 'NAD+', alt: 'Quiet sitting room with arched windows over the sea' },
+    es: { best: 'Tras valoración médica', desc: 'Infusión de NAD+, solo después de una valoración médica.', comp: 'NAD+', alt: 'Sala tranquila con ventanal al mar' } },
 };
 
 export const UI = {
@@ -40,7 +41,7 @@ export const UI = {
     none: 'No drips match your search.', sumTitle: 'Your estimate', indiv: 'Individual price', total: 'Total', save: 'You save', dep: '50% deposit after we confirm', bal: 'Balance',
     needMore: 'Add {n} more with eligible drips to unlock $119 per person.', unlocked: 'Group price unlocked: $119 per person (NAD+ excluded).',
     tax: 'USD, tax included. A single drip is paid in full when you book, with a 100% refund if you cancel at least 24 hours before, if the venue denies access or if we cannot attend you. For groups, nothing is charged until we confirm.', cmpTitle: 'Compare drips', close: 'Close', cmpMax: 'You can compare up to 3 drips.',
-    rows: { price: 'Individual price', group: 'Group price (6+)', best: 'Often chosen for', where: 'Where' }, yes: '$119', no: 'Not eligible', everywhere: 'Clinic, hotel, villa or yacht',
+    rows: { price: 'Price', comp: 'What is in it', where: 'Where', screen: 'Medical screening', group: 'Groups of 6+', best: 'Often chosen for' }, yes: '$119', no: 'No group price', everywhere: 'Your hotel, villa or home, or our clinic', scrAll: 'Always, before the drip', same: 'These drips have the same published ingredients. Choose by the reason for your visit; the medical team confirms it with you.',
     grpPage: '/group-iv-therapy-los-cabos/', bookPage: '/book/',
   },
   es: {
@@ -53,7 +54,7 @@ export const UI = {
     none: 'Ningún suero coincide con tu búsqueda.', sumTitle: 'Tu estimado', indiv: 'Precio individual', total: 'Total', save: 'Ahorras', dep: 'Anticipo 50% después de confirmar', bal: 'Saldo',
     needMore: 'Agrega {n} más con sueros elegibles para obtener $119 por persona.', unlocked: 'Precio de grupo activo: $119 por persona (sin NAD+).',
     tax: 'USD, impuestos incluidos. Un suero individual se paga completo al reservar, con reembolso del 100% si cancelas con 24 horas o más, si el lugar niega el acceso o si no podemos atenderte. En grupos no se cobra nada hasta confirmar.', cmpTitle: 'Comparar sueros', close: 'Cerrar', cmpMax: 'Puedes comparar hasta 3 sueros.',
-    rows: { price: 'Precio individual', group: 'Precio de grupo (6+)', best: 'Se elige para', where: 'Dónde' }, yes: '$119', no: 'No participa', everywhere: 'Clínica, hotel, villa o yate',
+    rows: { price: 'Precio', comp: 'Qué contiene', where: 'Dónde', screen: 'Valoración médica', group: 'Grupos de 6+', best: 'Se elige para' }, yes: '$119', no: 'Sin precio de grupo', everywhere: 'Tu hotel, villa o casa, o la clínica', scrAll: 'Siempre, antes del suero', same: 'Estos sueros tienen los mismos ingredientes publicados. Elige según el motivo; el equipo médico lo confirma contigo.',
     grpPage: '/es/sueros-iv-para-grupos-cabo/', bookPage: '/es/reservar/',
   },
 };
