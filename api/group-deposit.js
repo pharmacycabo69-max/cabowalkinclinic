@@ -133,8 +133,9 @@ module.exports = async (req, res) => {
     "line_items[0][price_data][product_data][name]": `Deposit — Group IV therapy (${q.people} people)`,
     "line_items[0][price_data][product_data][description]": `50% deposit of ${GROUP.usd(q.totalC)} USD, tax included. Balance as confirmed for the booking. Folio ${ref}.`,
     "payment_intent_data[description]": `Deposit — Group IV therapy (total ${GROUP.usd(q.totalC)} USD) — ${ref}`,
-    success_url: `${SITE}/thanks/?ref=${encodeURIComponent(ref)}`,
-    cancel_url: `${SITE}/group-iv-therapy-los-cabos/`,
+    locale: rec.lang === "es" ? "es" : "en",
+    success_url: `${SITE}/thanks/?ref=${encodeURIComponent(ref)}${rec.lang === "es" ? "&lang=es" : ""}`,
+    cancel_url: `${SITE}${rec.lang === "es" ? "/es/sueros-iv-para-grupos-cabo/" : "/group-iv-therapy-los-cabos/"}`,
   });
   const meta = { option: "iv-group", folio: ref, service_name: `Group IV therapy (${q.people} people)`, service_total_usd: String(q.totalC / 100), booking_date: who.date || "", booking_time: who.time || "", location: who.location || rec.quote.setting };
   for (const [k, v] of Object.entries(meta)) { if (!v) continue; p.set(`metadata[${k}]`, v); p.set(`payment_intent_data[metadata][${k}]`, v); }

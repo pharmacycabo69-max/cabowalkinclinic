@@ -102,7 +102,7 @@
     },
     {
       "source": "/athletic-recovery-iv-los-cabos/",
-      "destination": "/iv-therapy/",
+      "destination": "/iv-therapy/athletic-recovery/",
       "permanent": true
     },
     {
@@ -117,7 +117,7 @@
     },
     {
       "source": "/beauty-glow-iv-drip-los-cabos/",
-      "destination": "/iv-therapy/",
+      "destination": "/iv-therapy/glow/",
       "permanent": true
     },
     {
@@ -267,7 +267,7 @@
     },
     {
       "source": "/glutathione-beauty-iv-cabo-san-lucas/",
-      "destination": "/iv-therapy/",
+      "destination": "/iv-therapy/glow/",
       "permanent": true
     },
     {
@@ -277,7 +277,7 @@
     },
     {
       "source": "/hydration-iv-drip-cabo-san-lucas/",
-      "destination": "/iv-therapy/",
+      "destination": "/iv-therapy/hydration/",
       "permanent": true
     },
     {
@@ -472,7 +472,7 @@
     },
     {
       "source": "/mobile-nad-iv-drip-los-cabos/",
-      "destination": "/iv-therapy/",
+      "destination": "/iv-therapy/nad-plus/",
       "permanent": true
     },
     {
@@ -487,7 +487,7 @@
     },
     {
       "source": "/nad-iv-therapy-near-me-cabo-san-lucas/",
-      "destination": "/iv-therapy/",
+      "destination": "/iv-therapy/nad-plus/",
       "permanent": true
     },
     {
@@ -1056,11 +1056,6 @@
       "permanent": true
     },
     {
-      "source": "/iv-therapy/athletic-recovery/",
-      "destination": "/iv-therapy/",
-      "permanent": true
-    },
-    {
       "source": "/iv-therapy/b-complex-energy/",
       "destination": "/iv-therapy/",
       "permanent": true
@@ -1086,13 +1081,8 @@
       "permanent": true
     },
     {
-      "source": "/iv-therapy/nad-plus/",
-      "destination": "/iv-therapy/",
-      "permanent": true
-    },
-    {
       "source": "/iv-therapy/post-flight/",
-      "destination": "/iv-therapy/",
+      "destination": "/jet-lag-post-flight-iv-los-cabos/",
       "permanent": true
     },
     {
@@ -2738,7 +2728,7 @@
     },
     {
       "source": "/nad-iv-therapy-benefits-explained/",
-      "destination": "/iv-therapy/",
+      "destination": "/iv-therapy/nad-plus/",
       "permanent": true
     },
     {

@@ -30,7 +30,7 @@ ok(live.length >= 40, 'expected >=40 live pages, got ' + live.length);
 // ---------- 1. master catalog: one source for checkout, request API and wizard ----------
 const CAT = require('./_catalog.json');
 const S = CAT.services;
-const wiz = readFileSync(join(root, 'assets/book/book.v16.js'), 'utf8');
+const wiz = readFileSync(join(root, 'assets/book/book.v17.js'), 'utf8');
 const SVm = wiz.match(/\/\*SV\*\/var SV = (\[[\s\S]*?\]);\/\*SV-END\*\//);
 const SV = SVm ? JSON.parse(SVm[1]) : [];
 ok(SV.length === Object.keys(S).length, 'wizard catalog generated from api/_catalog.json (run node tools/catalog.mjs)');
@@ -69,7 +69,7 @@ for (const { p, h } of live) {
 
 // ---------- 1a2. V13 Google rating = public Maps listing; FAQ structured data = visible FAQs ----------
 {
-  const RATING = '4.8', COUNT = 44; // public Google Maps listing, checked 2026-12-02: update both when the listing changes
+  const RATING = '4.8', COUNT = 46; // public Google Maps listing, checked 2026-12-10: update both when the listing changes
   for (const { p, h } of pages) {
     for (const m of h.matchAll(/<b>(\d\.\d)(?: &#9733;)?(?: Google)?<\/b>(?:<span>|<span><span[^>]*>[^<]*<\/span><small>)?(\d+) (?:Google reviews|reviews on Google|reviews from patients|rese(?:ñ|&ntilde;)as)/g))
       ok(m[1] === RATING && +m[2] === COUNT, `${p}: Google rating ${m[1]}/${m[2]} matches the public listing (${RATING}/${COUNT})`);
@@ -78,13 +78,13 @@ for (const { p, h } of live) {
     ok(!/aggregateRating|ratingValue/.test(h), `${p}: no self-published rating markup`);
     const faq = ld.find((j) => j && j['@type'] === 'FAQPage');
     if (faq) {
-      const vis = [...h.matchAll(/<summary>([\s\S]*?)<\/summary>/g)].length;
+      const vis = [...h.matchAll(/<details class="faq">([\s\S]*?)<\/summary>/g)].length;
       ok(faq.mainEntity.length === vis, `${p}: FAQPage has the ${vis} visible questions`);
     }
   }
   const hd = readFileSync(join(root, 'home-doctor/index.html'), 'utf8');
   ok(hd.includes('<title>Hotel Doctor in Cabo San Lucas | English-Speaking House Calls</title>') && /<h1[^>]*>Hotel Doctor &amp; House Calls <em>in Cabo San Lucas<\/em><\/h1>/.test(hd), '/home-doctor/: V16 title, V18 H1');
-  ok(/Need a doctor to come to your hotel in Cabo San Lucas\?/.test(hd) && /data-book="home-doctor">(<svg[\s\S]*?<\/svg>)?Book a Doctor Visit &middot; \$189/.test(hd) && !/arrival window|main symptoms|We handle access/.test(hd), '/home-doctor/: V16 first block (hotel, access, price, Book a Doctor Visit), no arrival window');
+  ok(/Need a doctor to come to your hotel in Cabo San Lucas\?/.test(hd) && /data-book="home-doctor">(<svg[\s\S]*?<\/svg>)?Book a doctor visit &middot; \$189/.test(hd) && !/arrival window|main symptoms|We handle access/.test(hd), '/home-doctor/: V19 first block (hotel, price, Book a doctor visit), no arrival window');
   ok(/aria-labelledby="hl-t"/.test(hd) && /Call 911 or go to a hospital instead/.test(hd) && (hd.match(/href="\/(english-speaking-doctor-cabo-san-lucas|english-speaking-doctor-san-jose-del-cabo|after-hours-weekend-doctor-cabo|doctor-near-cabo-san-lucas-cruise-port)\/"/g) || []).length >= 4, '/home-doctor/: limits (hospital) and home-doctor cluster links');
   ok(hd.includes('$189') && !/immediate arrival(?! )|guaranteed|any hour/i.test(hd.replaceAll('we do not promise immediate arrival', '')), '/home-doctor/: $189, no immediate/guaranteed promises');
 }
@@ -92,9 +92,9 @@ for (const { p, h } of live) {
 // ---------- 1a3. V13 IV pages: owner title, worked group examples, audiences, no invented durations ----------
 {
   const iv = readFileSync(join(root, 'iv-therapy/index.html'), 'utf8');
-  ok(iv.includes('<title>Mobile IV Therapy in Cabo San Lucas | Hotel &amp; Villa Visits</title>') && /<h1[^>]*>Mobile IV Therapy in Cabo San Lucas &ndash; <em>Hotel, Villa &amp; Clinic<\/em><\/h1>/.test(iv), '/iv-therapy/: V16 title and H1');
+  ok(iv.includes('<title>Mobile IV Therapy in Cabo San Lucas | Hotel &amp; Villa Visits</title>') && /<h1[^>]*>Mobile IV Therapy in Cabo San Lucas (?:&ndash;|–) <em>Hotel, Villa &amp; Clinic<\/em><\/h1>/.test(iv), '/iv-therapy/: V16 title and H1');
   { const first = iv.slice(iv.indexOf('<main'), iv.indexOf('</section>', iv.indexOf('<main')));
-    ok(/hotel, villa, condo or vacation rental/.test(first) && /data-book="iv-hydration">(<svg[\s\S]*?<\/svg>)?Book Mobile IV &middot; from \$159/.test(first) && /Same price at our clinic/.test(first), '/iv-therapy/: V16 first block answers lodging, confirmation and mobile price; the button preselects a drip (no service list)'); }
+    ok(/hotel, villa, condo or vacation rental/.test(first) && /medical screening/.test(first) && /href="#iv-menu">Choose your IV/.test(first) && /href="\/group-iv-therapy-los-cabos\/">Group of 6 or more\?/.test(first) && /Same price at our clinic/.test(first), '/iv-therapy/: V19 first block: lodging, screening, price, catalog and group buttons'); }
   ok(/Can I book mobile IV therapy for a group staying at a villa\?/.test(iv) && /NAD\+ keeps its \$279 price and does not count toward the 6/.test(iv) && /50% deposit is requested only after we confirm/.test(iv), '/iv-therapy/: group villa FAQ matches the group policy (6+, $119, NAD+ excluded, 50% deposit after confirmation)');
   ok(/aria-labelledby="ivw-t"/.test(iv) && /aria-labelledby="ivs-t"/.test(iv) && /aria-labelledby="ivg-t"/.test(iv) && ['/group-iv-therapy-los-cabos/', '/hangover-iv-drip-cabo-san-lucas/', '/iv-therapy-san-jose-del-cabo/', '/jet-lag-post-flight-iv-los-cabos/'].every((u) => iv.includes(`href="${u}"`)), '/iv-therapy/: areas, individual vs group, safety sections and IV cluster links');
   ok(!/You book online with a 50% deposit/.test(readFileSync(join(root, 'video-doctor-consultation/index.html'), 'utf8')), '/video-doctor-consultation/: never says a deposit is paid online (video visits are never charged with Stripe)');
@@ -112,7 +112,7 @@ for (const { p, h } of live) {
 
 // ---------- 1b. V12 IV widget data = master catalog ----------
 {
-  const js = readFileSync(join(root, 'assets/iv/iv.v5.js'), 'utf8');
+  const js = readFileSync(join(root, 'assets/iv/iv.v6.js'), 'utf8');
   const m = js.match(/\/\*IVDATA\*\/var IV = (\{[\s\S]*?\});\/\*IVDATA-END\*\//);
   const IVD = m ? JSON.parse(m[1]) : { drips: {}, group: {} };
   ok(Object.keys(IVD.drips).length >= 8, 'IV widget: data generated (node tools/iv.mjs)');
@@ -121,8 +121,8 @@ for (const { p, h } of live) {
   ok(!/gtag\([^)]*items|cwcTrack\([^)]*(items|drip|k\b)/.test(js), 'IV widget: drip choices never passed to analytics');
   for (const p of ['iv-therapy', 'group-iv-therapy-los-cabos', 'es/sueros-iv-cabo', 'es/sueros-iv-para-grupos-cabo']) {
     const h = readFileSync(join(root, p, 'index.html'), 'utf8');
-    ok(h.includes('/assets/iv/iv.v5.js') && h.includes('/assets/iv/iv.v2.css'), `/${p}/: IV widget assets loaded`);
-    ok(/Illustration|Ilustraci/.test(js) && !/beauty-glow/.test(h + js), `/${p}/: illustrations labelled, no cosmetic image`);
+    ok(h.includes('/assets/iv/iv.v6.js') && h.includes('/assets/iv/iv.v3.css'), `/${p}/: IV widget assets loaded`);
+    ok(/Illustration|Ilustraci/.test(h + js) && !/beauty-glow/.test(h + js), `/${p}/: illustrations labelled, no cosmetic image`);
   }
 }
 
@@ -173,14 +173,14 @@ ok(vercel.redirects.some(r => r.source === '/x-ray-imaging-cabo/' && r.destinati
   ok(/No charges, penalties or surcharges are ever added automatically/.test(en) && /Nunca se agregan cargos, penalizaciones ni recargos automáticos/.test(es), 'refund policy: no automatic penalties');
   ok(/hreflang="es" href="https:\/\/www\.cabowalkinclinic\.com\/es\/politica-de-reembolso\/"/.test(en), 'refund policy: hreflang pair');
   ok(/politica-de-reembolso/.test(readFileSync(join(root, 'sitemap.xml'), 'utf8')), 'refund policy ES in sitemap');
-  const iv2 = readFileSync(join(root, 'assets/iv/iv.v5.js'), 'utf8');
+  const iv2 = readFileSync(join(root, 'assets/iv/iv.v6.js'), 'utf8');
   ok(/Request availability/.test(iv2) && /Solicitar disponibilidad/.test(iv2), 'IV widget: request label for request-mode drips');
   ok(/on the day of the service, before their IV/.test(iv2) && !/each participant has an individual medical assessment, availability/.test(iv2), 'IV widget: consent follows the real order (deposit after confirmation, assessment on the day)');
   ok(/data-pick/.test(iv2) && /X\.howReq/.test(iv2), 'IV widget: comparator has a booking action and how-to-book row');
   ok(/sessionStorage/.test(iv2) && /data-fe=/.test(iv2) && /data-mini/.test(iv2), 'IV widget: draft kept, field errors, summary next to the action');
   ok(/payDep: 'Pay and book'/.test(wiz) && /send: 'Request availability'/.test(wiz) && /send: 'Solicitar disponibilidad'/.test(wiz), 'wizard: full price shown before paying and request label');
   const ivp = readFileSync(join(root, 'iv-therapy/index.html'), 'utf8');
-  ok(/<p class="ivx-jump"><a href="#iv-menu">/.test(ivp) && /<a class="offer" href="\/group-iv-therapy-los-cabos\/"><span class="offer-price">\$119/.test(ivp), '/iv-therapy/: catalog and group price reachable from the hero');
+  ok(/href="#iv-menu"/.test(ivp) && ivp.indexOf('id="iv-menu"') < ivp.indexOf('id="wh-t"'), '/iv-therapy/: the catalog is the first section after the hero');
 }
 
 // ---------- 5. tracking + tags ----------
@@ -193,8 +193,8 @@ ok(/var e = \{\}; if \(extra && extra\.value\)/.test(wiz) && !/bot_answer_' \+/.
 for (const { p, h } of live) {
   ok(/AW-16881895258/.test(h), `${p}: Google Ads tag present`);
   ok(/\/assets\/shared\/track.v5.js/.test(h), `${p}: conversion tracking script present`);
-  ok(!/track\.v[23]\.js|book\.v([89]|10)\.js|site\.v[23]\.js/.test(h), `${p}: no stale asset versions`);
-  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v16.js/.test(h), `${p}: booking wizard v16 loaded`);
+  ok(!/track\.v[23]\.js|book\.v([89]|1[0-6])\.js|site\.v[2-4]\.js/.test(h), `${p}: no stale asset versions`);
+  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v17.js/.test(h), `${p}: booking wizard v17 loaded`);
   ok(!/\b5 PM\b|5:00 PM|09:00-17:00|9:00 a 17:00/.test(h), `${p}: hours are 9:00-23:00 (owner 2026-11-29)`);
   const sb = (h.match(/<div class="stickybar">[\s\S]*?<\/div>/) || [''])[0];
   if (sb) ok(/tel:\+526242261023/.test(sb) && /maps\.app\.goo\.gl/.test(sb) && /wa\.me/.test(sb), `${p}: mobile bar has call, directions and WhatsApp`);
@@ -778,7 +778,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   ok(ivs && iv && JSON.stringify(ivs.offers) === JSON.stringify(iv.offers), '/iv-therapy-san-jose-del-cabo/: Service schema offers equal /iv-therapy/');
   const jl = readFileSync(join(root, 'jet-lag-post-flight-iv-los-cabos/index.html'), 'utf8');
   const jm = jl.slice(jl.indexOf('<main'), jl.indexOf('</main>'));
-  ok(!/\$159/.test(jm) && /\$169/.test(jm) && S['iv-postflight'].price === 169 && /data-book="iv-postflight"/.test(jl), '/jet-lag-post-flight-iv-los-cabos/: one price, the catalog IV Post-Flight Reset $169');
+  ok(!/price1"><b>\$159/.test(jm) && /price1"><b>\$169/.test(jm) && S['iv-postflight'].price === 169 && /data-book="iv-postflight"/.test(jl), '/jet-lag-post-flight-iv-los-cabos/: one price, the catalog IV Post-Flight Reset $169');
   const hg = readFileSync(join(root, 'hangover-iv-drip-cabo-san-lucas/index.html'), 'utf8');
   ok(!/anti-nausea|30-to-60|we&#8217;ll be there|regularly treat|feel human/i.test(hg) && /data-book="iv-recovery"/.test(hg) && /does not count toward the 6/.test(hg), '/hangover-iv-drip-cabo-san-lucas/: no ingredients, durations or promises; group rule stated');
 }
@@ -788,25 +788,62 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   const rd = (p) => readFileSync(join(root, p, 'index.html'), 'utf8');
   const block1 = (h) => { const m = h.slice(h.indexOf('<main')); return m.slice(0, m.indexOf('</section>')); };
   for (const [p, book] of [['home-doctor', '/book/?service=home-doctor'], ['es/medico-a-domicilio-cabo-san-lucas', '/es/reservar/?service=home-doctor']]) {
-    const b = block1(rd(p));
-    ok(/doc-strip[\s\S]*Dr\. Kevin[\s\S]*14796516/.test(b) && /offer-price">\$189</.test(b) && b.includes('href="' + book + '"') && /hotel/i.test(b) && /hrs3/.test(b), '/' + p + '/: first block names the doctor, $189, the hotel, how to book and the three different hours');
-    ok(b.indexOf('doc-strip') < b.indexOf('class="ctas"') && b.indexOf('offer-price') < b.indexOf('class="ctas"'), '/' + p + '/: doctor and price come before the buttons');
-    ok(/cta-note">[^<]*(refund 100%|reembolsamos el 100%)/.test(b) && !/50%|deposit|anticipo/i.test(b), '/' + p + '/: paid in full, refund, no deposit in the first block');
+    const h = rd(p), b = block1(h);
+    ok(/class="docc"[\s\S]*Dr\. Kevin[\s\S]*(availability|disponibilidad)[\s\S]*<a href="/.test(b) && /price1"><b>\$189</.test(b) && b.includes('href="' + book + '"') && /San Jos(&eacute;|é) del Cabo/.test(b) && /wa\.me/.test(b), '/' + p + '/: first block: the doctor (photo, credentials link, by availability), $189, coverage, book and WhatsApp');
+    ok(b.indexOf('class="docc"') < b.indexOf('class="ctas') && b.indexOf('price1') < b.indexOf('class="ctas'), '/' + p + '/: doctor and price come before the buttons');
+    ok(/(24 hours before|24 horas o más)/.test(b) && !/50%|deposit|anticipo\b/i.test(b), '/' + p + '/: refund rule in the first block, no deposit');
+    const order = ['id="pr-t"', 'id="st-t"', 'id="medicos"', 'class="cmp3"', 'class="faq"'].map((x) => h.indexOf(x));
+    ok(order.every((x, i) => x > 0 && (!i || x > order[i - 1])), '/' + p + '/: order: included, how it works, team, compare, questions');
+    for (const [k, pr] of [['home-doctor', 189], ['clinic-consult', 99], ['video-consult', 59]]) ok(new RegExp('class="cmp3"[\\s\\S]*service=' + k + '" data-book="' + k + '">[^<]*\\$' + pr).test(h) && S[k].price === pr, '/' + p + '/: compare card ' + k + ' $' + pr + ' opens its own flow');
   }
   for (const [p, grp] of [['iv-therapy', '/group-iv-therapy-los-cabos/'], ['es/sueros-iv-cabo', '/es/sueros-iv-para-grupos-cabo/']]) {
-    const h = rd(p), b = block1(h);
-    ok(/offer-price">(from|desde) \$159</.test(b) && /Total Wellness \$189/.test(b) && b.includes('<a class="offer" href="' + grp + '"><span class="offer-price">$' + CAT.groupIv.pricePerPerson) && /data-book="iv-hydration"/.test(b) && !/50%/.test(b), '/' + p + '/: first block shows individual and group prices and the booking button; no 50%');
+    const h = rd(p), b = block1(h), es = p.startsWith('es/');
+    ok(/price1"><b><small>(from|desde)<\/small> \$159</.test(b) && b.includes('href="#iv-menu"') && b.includes('href="' + grp + '"') && !/50%/.test(b), '/' + p + '/: first block: lowest real price, catalog and group buttons; no 50%');
+    const drips = Object.keys(S).filter((k) => /^iv-/.test(k) && k !== 'iv-group');
+    for (const k of drips) ok(new RegExp('data-drip="' + k + '"[\\s\\S]{0,900}<b>\\$' + S[k].price + '</b>[\\s\\S]{0,900}href="' + (es ? '/es/reservar/' : '/book/') + '\\?service=' + k + '" data-book="' + k + '"[^>]*>[^<]*\\$' + S[k].price + '</a>').test(h), '/' + p + '/: card ' + k + ' $' + S[k].price + ' with its own booking button, in plain HTML');
+    ok(!/class="ivc-static"|other drips|otros sueros \$/.test(h), '/' + p + '/: no "other drips" price');
     ok(/aria-labelledby="wh-t"/.test(h) && /class="choose"/.test(h) && /wa\.me/.test(h), '/' + p + '/: clinic / hotel / yacht / group table with what we confirm and how to book');
   }
+  for (const p of ['group-iv-therapy-los-cabos', 'es/sueros-iv-para-grupos-cabo']) ok(/id="group-calc"[\s\S]*data-gcn>6<[\s\S]*data-gct>\$714<[\s\S]*data-gcd>\$357</.test(block1(rd(p))), '/' + p + '/: people counter starts at 6 = $714 total, $357 deposit');
   for (const p of ['group-iv-therapy-los-cabos', 'es/sueros-iv-para-grupos-cabo']) ok(/class="grp-rules">[^<]*50%[^<]*(refund|reembolsamos)[^<]*NAD\+/.test(rd(p)), '/' + p + '/: deposit, access-denied refund and NAD+ rule at the top');
-  const w = readFileSync(join(root, 'assets/iv/iv.v5.js'), 'utf8');
+  const w = readFileSync(join(root, 'assets/iv/iv.v6.js'), 'utf8');
+  for (const [p, g] of [['', '/group-iv-therapy-los-cabos/'], ['es', '/es/sueros-iv-para-grupos-cabo/']]) ok(rd(p).includes('href="' + g + '"'), '/' + p + '/: links to the group IV page');
+  // V20: one detail page per IV, with the catalog's own price, name and booking key
+  {
+    const { FICHAS, NEEDS } = await import('./drips.data.mjs'), { DRIPS } = await import('./iv.data.mjs'), cat = rd('iv-therapy'), keys = Object.keys(DRIPS), titles = new Set();
+    ok(keys.every((k) => FICHAS[k]) && Object.keys(FICHAS).length === keys.length, 'V20: every IV has one detail page, and no detail page without an IV');
+    for (const k of keys) {
+      const f = FICHAS[k], h = rd(f.url.slice(1, -1)), m = h.slice(h.indexOf('<main'), h.indexOf('</main>')), p = S[k].price;
+      ok(block1(h).includes('price1"><b>$' + p + '<') && block1(h).includes('href="/book/?service=' + k + '" data-book="' + k + '"') && /Same price at our clinic/.test(block1(h)), f.url + ': first block has the catalog price and books ' + k);
+      const ld = (h.match(/\{"@context":"https:\/\/schema.org","@type":"Service"[^<]*/) || [''])[0];
+      ok(ld && JSON.parse(ld).offers.price === String(p) && JSON.parse(ld).name === S[k].en, f.url + ': Service schema equals the catalog');
+      ok(h.includes('<link rel="canonical" href="https://www.cabowalkinclinic.com' + f.url + '">') && !vercel.redirects.some((r) => !r.has && r.source === f.url), f.url + ': own canonical, not redirected');
+      ok(new RegExp('data-drip="' + k + '"[\\s\\S]{0,1300}class="ivk-v" href="' + f.url + '"').test(cat), '/iv-therapy/: card ' + k + ' links to ' + f.url);
+      ok(!/prevents? (a |the )?(cold|flu|infection)|boosts? your|glowing skin|detox|absorption|\bzinc\b|vitamin C\b|biotin|\d+\s*(–|-|to)\s*\d+ min/i.test(m), f.url + ': no unapproved ingredients, durations or health claims');
+      titles.add(f.title);
+    }
+    ok(titles.size === keys.length, 'V20: every detail page has its own title');
+    ok(NEEDS.every(([n]) => cat.includes('data-need="' + n + '"')) && /data-need="muscle">Muscle recovery/.test(cat) && /data-need="flight">After a long flight/.test(cat), '/iv-therapy/: need selector');
+    const glu = keys.filter((k) => DRIPS[k].glutathione === true);
+    ok(glu.length ? true : !/Contains glutathione|Contiene glutatión/.test(cat + rd('es/sueros-iv-cabo') + rd('iv-therapy/glow')), 'V20: no page says "Contains glutathione" until the medical team confirms a formula');
+  }
+  // V19: one clinic entity, one booking bar, refund and confirmation wording
+  for (const { p, h } of live) {
+    ok(!/"telephone":\s*"\+5216242261023"/.test(h) && !/"streetAddress":\s*"Francisco I\. Madero, Centro"/.test(h), p + ': structured data has the visible phone and address');
+    ok(!/og-cabo\.jpg/.test(h), p + ': share image without old prices');
+    ok(/\/assets\/shared\/site\.v5\.js/.test(h), p + ': shared script v5 (booking bar)');
+  }
+  ok(/is not confirmed yet/.test(rd('thanks')) && /todavía no está confirmada/.test(rd('thanks')) && /Payment received/.test(rd('thanks')), '/thanks/: payment received is not a confirmed visit (EN/ES)');
+  ok(/at least 24 hours before/.test(rd('refund-policy')) && /24 horas o más/.test(rd('es/politica-de-reembolso')), 'refund policy: 24-hour rule EN/ES');
+  ok(/at least 24 hours before/.test(wiz) && /not a confirmed visit yet/.test(wiz) && /data-place/.test(wiz) && /cwcb-sel/.test(wiz), 'wizard: 24-hour refund, payment is not confirmation, place for IV, selected service visible');
   ok(!/howDep: '[^']*50%/.test(w) && /howDep: 'Paid in full/.test(w) && /howDep: 'Pago completo/.test(w), 'IV widget: the compare table says individual drips are paid in full');
   ok(!/confirmed by the team first|confirms it with you before booking/.test(rd('iv-therapy')), '/iv-therapy/: Total Wellness and NAD+ payment wording matches checkout (paid when booked)');
   ok(!/[Dd]eposit (was )?received/.test(rd('thanks')), '/thanks/: title and description say payment, not deposit');
   ok(!/pay at the clinic\), house call/.test(rd('book')) && !/\(pago en la clínica\)/.test(rd('es/reservar')), '/book/ and /es/reservar/: description matches pay-when-you-book');
   for (const { p, h } of live) if (p.startsWith('/es/')) ok(!/<a [^>]*href="\/book\/[^"]*"[^>]*data-book/.test(h), p + ': Spanish booking buttons go to /es/reservar/');
-  for (const p of ['home-doctor', 'iv-therapy', 'group-iv-therapy-los-cabos']) ok(block1(rd('')).includes('href="/' + p + '/"'), '/: first block links to /' + p + '/');
-  for (const p of ['medico-a-domicilio-cabo-san-lucas', 'sueros-iv-cabo', 'sueros-iv-para-grupos-cabo']) ok(block1(rd('es')).includes('href="/es/' + p + '/"'), '/es/: first block links to /es/' + p + '/');
+  ok(/\$99/.test(block1(rd(''))) && /maps\/dir\/\?api=1&amp;destination=Cabo\+Walk-In\+Clinic&amp;destination_place_id=/.test(block1(rd(''))) && /Francisco I\. Madero/.test(block1(rd(''))), '/: first block: $99, address, directions to the listing');
+  for (const p of ['home-doctor', 'iv-therapy']) ok(block1(rd('')).includes('href="/' + p + '/"'), '/: first block links to /' + p + '/');
+  for (const p of ['medico-a-domicilio-cabo-san-lucas', 'sueros-iv-cabo']) ok(block1(rd('es')).includes('href="/es/' + p + '/"'), '/es/: first block links to /es/' + p + '/');
 }
 
 // ---------- 12. 410 page ----------

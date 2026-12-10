@@ -1,5 +1,6 @@
 // IV catalog copy (V12). Prices, names and group rules come from api/_catalog.json; this file holds only descriptions.
 // Rules: no ingredients or infusion times until the medical team approves them; no cure, prevention or cosmetic claims;
+// glutathione: true ONLY after the medical team confirms in writing that the formula contains it (V20: none confirmed).
 // the choice is a preference, confirmed at the medical screening. Images are illustrations (not real patients or staff).
 export const DRIPS = {
   'iv-hydration': { cat: 'hydration', img: '/images/iv/hydration.webp', w: 1024, h: 1024,
@@ -14,7 +15,7 @@ export const DRIPS = {
   'iv-postflight': { cat: 'travel', img: '/images/iv/post-flight.webp', w: 1024, h: 1024,
     en: { best: 'Arriving after a long flight', desc: 'Rehydration for visitors who arrive tired and dry after travel.' },
     es: { best: 'Al llegar de un vuelo largo', desc: 'Rehidratación para visitantes que llegan cansados y deshidratados después del viaje.' } },
-  'iv-glow': { cat: 'wellness', img: '/images/iv/custom-drip.webp', w: 1024, h: 1024,
+  'iv-glow': { cat: 'wellness', glutathione: false, img: '/images/iv/custom-drip.webp', w: 1024, h: 1024,
     en: { best: 'Spa and self-care days', desc: 'A vitamin wellness drip for relaxing days. No cosmetic results are promised.' },
     es: { best: 'Días de spa y descanso', desc: 'Suero de bienestar con vitaminas para días de descanso. No prometemos resultados estéticos.' } },
   'iv-athletic': { cat: 'travel', img: '/images/iv/athletic-recovery.webp', w: 1600, h: 1120,
@@ -24,8 +25,8 @@ export const DRIPS = {
     en: { best: 'Our most complete wellness drip', desc: 'Our broadest wellness formula. The physician confirms the formula, and whether it suits you, at the screening.' },
     es: { best: 'Nuestro suero de bienestar más completo', desc: 'Nuestra fórmula de bienestar más amplia. El médico confirma la fórmula, y si es adecuada para ti, en la valoración.' } },
   'iv-nad': { cat: 'advanced', img: '/images/iv/nad-plus.webp', w: 1600, h: 1120,
-    en: { best: 'After a medical screening', desc: 'NAD+ infusion, given only after a medical screening. It takes longer than other drips and keeps its own price in groups.' },
-    es: { best: 'Tras valoración médica', desc: 'Infusión de NAD+, solo después de una valoración médica. Dura más que otros sueros y conserva su precio en grupos.' } },
+    en: { best: 'After a medical screening', desc: 'NAD+ infusion, given only after a medical screening. It keeps its own price in groups.' },
+    es: { best: 'Tras valoración médica', desc: 'Infusión de NAD+, solo después de una valoración médica. Conserva su precio en grupos.' } },
 };
 
 export const UI = {
@@ -38,7 +39,7 @@ export const UI = {
     best: 'Often chosen for', screen: 'Ingredients and infusion time are confirmed by the physician at your screening. Your choice is a preference; the medical team decides what is appropriate.',
     none: 'No drips match your search.', sumTitle: 'Your estimate', indiv: 'Individual price', total: 'Total', save: 'You save', dep: '50% deposit after we confirm', bal: 'Balance',
     needMore: 'Add {n} more with eligible drips to unlock $119 per person.', unlocked: 'Group price unlocked: $119 per person (NAD+ excluded).',
-    tax: 'USD, tax included. A single drip is paid in full when you book, with a 100% refund if we cannot attend you. For groups, nothing is charged until we confirm.', cmpTitle: 'Compare drips', close: 'Close', cmpMax: 'You can compare up to 3 drips.',
+    tax: 'USD, tax included. A single drip is paid in full when you book, with a 100% refund if you cancel at least 24 hours before, if the venue denies access or if we cannot attend you. For groups, nothing is charged until we confirm.', cmpTitle: 'Compare drips', close: 'Close', cmpMax: 'You can compare up to 3 drips.',
     rows: { price: 'Individual price', group: 'Group price (6+)', best: 'Often chosen for', where: 'Where' }, yes: '$119', no: 'Not eligible', everywhere: 'Clinic, hotel, villa or yacht',
     grpPage: '/group-iv-therapy-los-cabos/', bookPage: '/book/',
   },
@@ -51,7 +52,7 @@ export const UI = {
     best: 'Se elige para', screen: 'Los ingredientes y la duración los confirma el médico en tu valoración. Tu elección es una preferencia; el equipo médico decide lo adecuado.',
     none: 'Ningún suero coincide con tu búsqueda.', sumTitle: 'Tu estimado', indiv: 'Precio individual', total: 'Total', save: 'Ahorras', dep: 'Anticipo 50% después de confirmar', bal: 'Saldo',
     needMore: 'Agrega {n} más con sueros elegibles para obtener $119 por persona.', unlocked: 'Precio de grupo activo: $119 por persona (sin NAD+).',
-    tax: 'USD, impuestos incluidos. Un suero individual se paga completo al reservar, con reembolso del 100% si no podemos atenderte. En grupos no se cobra nada hasta confirmar.', cmpTitle: 'Comparar sueros', close: 'Cerrar', cmpMax: 'Puedes comparar hasta 3 sueros.',
+    tax: 'USD, impuestos incluidos. Un suero individual se paga completo al reservar, con reembolso del 100% si cancelas con 24 horas o más, si el lugar niega el acceso o si no podemos atenderte. En grupos no se cobra nada hasta confirmar.', cmpTitle: 'Comparar sueros', close: 'Cerrar', cmpMax: 'Puedes comparar hasta 3 sueros.',
     rows: { price: 'Precio individual', group: 'Precio de grupo (6+)', best: 'Se elige para', where: 'Dónde' }, yes: '$119', no: 'No participa', everywhere: 'Clínica, hotel, villa o yate',
     grpPage: '/es/sueros-iv-para-grupos-cabo/', bookPage: '/es/reservar/',
   },

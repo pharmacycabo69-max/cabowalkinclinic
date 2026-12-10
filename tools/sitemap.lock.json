@@ -1,22 +1,22 @@
 {
  "/": {
-  "fp": "e6a268c25082f288",
+  "fp": "11ec80fd63097b8f",
   "lastmod": "2026-12-10"
  },
  "/about/": {
-  "fp": "eedd9324375d2586",
-  "lastmod": "2026-12-04"
+  "fp": "5588f2e23f0f5445",
+  "lastmod": "2026-12-10"
  },
  "/after-hours-weekend-doctor-cabo/": {
   "fp": "179c43754d04fd8f",
   "lastmod": "2026-12-08"
  },
  "/ambulance-medical-transport-cabo/": {
-  "fp": "e0971e96a5aeae47",
-  "lastmod": "2026-12-08"
+  "fp": "16ed1d57dfc74755",
+  "lastmod": "2026-12-10"
  },
  "/book/": {
-  "fp": "7d76801a2ae313e5",
+  "fp": "425f64e8e13cdea8",
   "lastmod": "2026-12-10"
  },
  "/contact/": {
@@ -32,59 +32,59 @@
   "lastmod": "2026-12-08"
  },
  "/emergency-care-cabo/": {
-  "fp": "335661eef56ca2a1",
-  "lastmod": "2026-12-04"
+  "fp": "a23c78f4644ef377",
+  "lastmod": "2026-12-10"
  },
  "/english-speaking-doctor-cabo-san-lucas/": {
-  "fp": "aaed55116174c1ec",
+  "fp": "56f65191d6185681",
   "lastmod": "2026-12-10"
  },
  "/english-speaking-doctor-san-jose-del-cabo/": {
-  "fp": "0c15f969520b4e34",
-  "lastmod": "2026-12-08"
+  "fp": "91a6e1e40d1f063a",
+  "lastmod": "2026-12-10"
  },
  "/es/": {
-  "fp": "8c36184314ed917e",
+  "fp": "34bf338b162bacbe",
   "lastmod": "2026-12-10"
  },
  "/es/clinica-medica-cabo-san-lucas/": {
-  "fp": "c261ff34b9d71b0f",
+  "fp": "346f6cfd3ce5696a",
   "lastmod": "2026-12-10"
  },
  "/es/contacto/": {
-  "fp": "f7237871616cf206",
+  "fp": "558a454aaf3e0cc5",
   "lastmod": "2026-12-10"
  },
  "/es/medico-a-domicilio-cabo-san-lucas/": {
-  "fp": "336374335dcf0abe",
+  "fp": "5ac3eda7152f39b6",
   "lastmod": "2026-12-10"
  },
  "/es/medico-a-domicilio-san-jose-del-cabo/": {
-  "fp": "e15180cd6a4bf496",
+  "fp": "a76169eafe2ded9e",
   "lastmod": "2026-12-10"
  },
  "/es/politica-de-reembolso/": {
-  "fp": "9725aeea2fc3ad39",
-  "lastmod": "2026-12-06"
+  "fp": "7b7f354445e90bb6",
+  "lastmod": "2026-12-10"
  },
  "/es/reservar/": {
-  "fp": "f2fb80a3117d3bbf",
+  "fp": "117c9427276c476b",
   "lastmod": "2026-12-10"
  },
  "/es/seguros-medicos-internacionales-cabo/": {
-  "fp": "0ecf86a7082209e4",
+  "fp": "73f98c5158808efe",
   "lastmod": "2026-12-10"
  },
  "/es/sueros-iv-cabo/": {
-  "fp": "50fd41323fb67156",
+  "fp": "e60a714ceb04257a",
   "lastmod": "2026-12-10"
  },
  "/es/sueros-iv-para-grupos-cabo/": {
-  "fp": "6851d09f171341fa",
+  "fp": "ef8e04b6615ac8ef",
   "lastmod": "2026-12-10"
  },
  "/es/sueros-iv-san-jose-del-cabo/": {
-  "fp": "f44093db6e8ca001",
+  "fp": "82744309ee7b100e",
   "lastmod": "2026-12-10"
  },
  "/es/videoconsulta-medica/": {
@@ -104,15 +104,15 @@
   "lastmod": "2026-12-02"
  },
  "/group-iv-therapy-los-cabos/": {
-  "fp": "caf712cb9d316be5",
+  "fp": "300065946fa773e9",
   "lastmod": "2026-12-10"
  },
  "/hangover-iv-drip-cabo-san-lucas/": {
-  "fp": "4eb03865db738edb",
+  "fp": "d7df8891ed0d3205",
   "lastmod": "2026-12-10"
  },
  "/home-doctor/": {
-  "fp": "ea0ac6771b99fe1d",
+  "fp": "7d7fc20214ec4f3b",
   "lastmod": "2026-12-10"
  },
  "/hotel-concierge-medical-partnerships/": {
@@ -120,32 +120,52 @@
   "lastmod": "2026-12-01"
  },
  "/immune-boost-iv-drip-los-cabos/": {
-  "fp": "4dfa608ac784f1b4",
-  "lastmod": "2026-12-08"
+  "fp": "a756fa439691e771",
+  "lastmod": "2026-12-10"
  },
  "/insurance-billing-cabo/": {
-  "fp": "d122f4c744304eea",
+  "fp": "a8c784f23c6a8cfd",
   "lastmod": "2026-12-10"
  },
  "/iv-therapy-san-jose-del-cabo/": {
-  "fp": "08b05373ca90ea3f",
-  "lastmod": "2026-12-08"
+  "fp": "b9c2aa6927a29af8",
+  "lastmod": "2026-12-10"
  },
  "/iv-therapy/": {
-  "fp": "de43bb188f17ff6c",
+  "fp": "05912e68261b7f1d",
+  "lastmod": "2026-12-10"
+ },
+ "/iv-therapy/athletic-recovery/": {
+  "fp": "a5701fd9ea76c93d",
+  "lastmod": "2026-12-10"
+ },
+ "/iv-therapy/glow/": {
+  "fp": "5ca212d3a665688b",
+  "lastmod": "2026-12-10"
+ },
+ "/iv-therapy/hydration/": {
+  "fp": "dab247264b519106",
+  "lastmod": "2026-12-10"
+ },
+ "/iv-therapy/nad-plus/": {
+  "fp": "330c301dea5ba4b8",
+  "lastmod": "2026-12-10"
+ },
+ "/iv-therapy/total-wellness/": {
+  "fp": "451bca966aeb2b1c",
   "lastmod": "2026-12-10"
  },
  "/jet-lag-post-flight-iv-los-cabos/": {
-  "fp": "f97333d7c556e890",
-  "lastmod": "2026-12-08"
+  "fp": "005830edd2393e1e",
+  "lastmod": "2026-12-10"
  },
  "/lab-tests/": {
-  "fp": "0a83a44c05990adb",
-  "lastmod": "2026-12-02"
+  "fp": "c48152aa95cafec6",
+  "lastmod": "2026-12-10"
  },
  "/medical-concierge-cabo/": {
-  "fp": "c4491c402409e7e9",
-  "lastmod": "2026-12-08"
+  "fp": "2387751800f64441",
+  "lastmod": "2026-12-10"
  },
  "/medical-disclaimer/": {
   "fp": "fe602fa1ffa82d43",
@@ -156,20 +176,20 @@
   "lastmod": "2026-11-29"
  },
  "/post-op-nursing-care-cabo/": {
-  "fp": "5c4f381f3d0a2980",
-  "lastmod": "2026-12-08"
+  "fp": "ccaf91cb10c35cf0",
+  "lastmod": "2026-12-10"
  },
  "/privacy-policy/": {
   "fp": "a8450e4e9e2531b7",
   "lastmod": "2026-11-29"
  },
  "/radiology-x-ray-cabo-san-lucas/": {
-  "fp": "7d076777096ab03c",
-  "lastmod": "2026-12-02"
+  "fp": "dc25317990a0d8d0",
+  "lastmod": "2026-12-10"
  },
  "/refund-policy/": {
-  "fp": "a02b21ad69cf4593",
-  "lastmod": "2026-12-06"
+  "fp": "a7e45229a046b69f",
+  "lastmod": "2026-12-10"
  },
  "/sinus-infection-treatment-cabo/": {
   "fp": "a44bd8622b59a86f",
@@ -184,7 +204,7 @@
   "lastmod": "2026-11-24"
  },
  "/tourist-medical-clinic-cabo-san-lucas/": {
-  "fp": "8ba7ef282ed3a0ce",
+  "fp": "b6b928427508d79c",
   "lastmod": "2026-12-10"
  },
  "/urgent-care-near-me-cabo-san-lucas/": {
@@ -196,11 +216,11 @@
   "lastmod": "2026-12-07"
  },
  "/video-doctor-consultation/": {
-  "fp": "3475c97de30bf4ba",
+  "fp": "257531c015c88e29",
   "lastmod": "2026-12-10"
  },
  "/walk-in-clinic-doctor-cabo-san-lucas/": {
-  "fp": "515efe8c27be976d",
+  "fp": "d54389b74b600e37",
   "lastmod": "2026-12-10"
  }
 }

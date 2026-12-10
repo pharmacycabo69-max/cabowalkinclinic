@@ -196,3 +196,15 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - ES pages: booking links go to `/es/reservar/`, never `/book/`. `/es/medico-a-domicilio-cabo-san-lucas/` is hand-written now (do not let `tools/es.mjs` overwrite it); `/es/sueros-iv-cabo/` is built by `tools/iv.mjs`.
 - `chrome.mjs` normalizes CRLF and collapses blank lines in `<head>`; the old "revert pages that only gain blank lines" step is no longer needed.
 - No published rule for an individual IV refused at the screening, and no confirmed San José or yacht transfer charge: owner decisions, do not invent them. Report: `.private/v18/INFORME_V18.md`.
+
+## V19 + V20 (2026-12-10) — three mobile entries and IV catalog (branch `dev/v19-mobile`, restore tag `pre-v19` = d083460)
+- **Generator order:** `landing.mjs` → `doctor.mjs` → `iv.mjs` → (`refund.mjs`) → `chrome.mjs` → `sitemap.mjs` → `test.mjs`; `catalog.mjs` after a catalog change. `doctor.mjs` owns `/home-doctor/` and its ES pair; `iv.mjs` owns `/iv-therapy/`, the ES catalog, the group pages and the 8 English IV detail pages. Both were removed from `landings.data.mjs`. Never run `es.mjs`.
+- **IV detail pages** (copy: `tools/drips.data.mjs`; one per catalog IV, EN only): hydration, athletic-recovery, glow, total-wellness and nad-plus live under `/iv-therapy/`; recovery = `/hangover-iv-drip-cabo-san-lucas/`; immune = `/immune-boost-iv-drip-los-cabos/`; post-flight = `/jet-lag-post-flight-iv-los-cabos/`. Do not hand-edit these pages. Old WordPress IV URLs 308 to the matching detail page.
+- `iv-athletic` is now named "Muscle & Athletic Recovery IV" in the catalog (same key and price), so card, wizard, email and Stripe agree.
+- **Glutathione:** no formula is confirmed. Never write "Contains glutathione" until the medical team confirms it in writing; then set `glutathione: true` in `tools/iv.data.mjs` (chip and badge change by themselves). No glutathione add-on exists.
+- Catalog selector: need chips + hotel/clinic place, kept in `sessionStorage.cwc_iv`; the wizard opens with the same place. Yachts go to a WhatsApp quote, never to payment. `iv_filter` event carries no choice.
+- **Landing page of a booking:** `sessionStorage.cwc_entry` (path only) goes to our own register (`src.entry`); the daily summary shows paid/requests by landing page and product. Never sent to analytics or ads.
+- Phone: one navy booking colour; the sticky bar appears only when no booking button is on screen (`site.v5.js`, `site.v7.css`).
+- Refund copy everywhere: 100% if cancelled 24 h before, the hotel denies access, or we cannot attend. `/thanks/` says "payment received, not confirmed yet".
+- The clinic facade photos on Google are AI-made (C2PA metadata) and show the wrong hours: do not use them as real photos.
+- Simulation harness (local only): `.private/v19/server.cjs` (real API handlers, fake Stripe/Resend) + `e2e.mjs`.

@@ -73,7 +73,7 @@ function validate(b) {
       insurer: clean(b.insurer, 80),
       people: quote ? quote.people : Math.max(0, Math.min(50, parseInt(b.people, 10) || 0)),
       items, quote, setting,
-      src: { utm_source: clean(b.utm_source, 60), utm_campaign: clean(b.utm_campaign, 120), domain: "cabowalkinclinic.com" },
+      src: { utm_source: clean(b.utm_source, 60), utm_campaign: clean(b.utm_campaign, 120), entry: /^\/[a-z0-9\/-]{0,99}$/.test(String(b.entry || "")) ? String(b.entry) : "", domain: "cabowalkinclinic.com" },
     },
   };
 }
