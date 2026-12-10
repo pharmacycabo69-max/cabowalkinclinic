@@ -38,7 +38,7 @@
   try{
     var now=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Mazatlan'}));
     var m=now.getHours()*60+now.getMinutes(), open=m>=540&&m<1380, es=root.lang==='es';
-    var txt=open?(es?'Abierto ahora · hasta las 11 PM':'Open now · until 11 PM'):(es?'Cerrado ahora · abre a las 9 AM':'Closed now · opens 9 AM');
+    var txt=open?(es?'Abierto · hasta 11 PM':'Open now · until 11 PM'):(es?'Cerrado · abre 9 AM':'Closed now · opens 9 AM');
     document.querySelectorAll('[data-open-status]').forEach(function(el){ el.classList.toggle('is-open',open); var t=el.querySelector('.st'); if(t) t.textContent=txt; });
   }catch(e){}
 
