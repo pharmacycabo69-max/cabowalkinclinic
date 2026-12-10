@@ -846,6 +846,16 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   for (const { p, h } of live) if (p.startsWith('/es/')) ok(!/<a [^>]*href="\/book\/[^"]*"[^>]*data-book/.test(h), p + ': Spanish booking buttons go to /es/reservar/');
   ok(/\$99/.test(block1(rd(''))) && /maps\/dir\/\?api=1&amp;destination=Cabo\+Walk-In\+Clinic&amp;destination_place_id=/.test(block1(rd(''))) && /Francisco I\. Madero/.test(block1(rd(''))), '/: first block: $99, address, directions to the listing');
   for (const p of ['home-doctor', 'iv-therapy']) ok(block1(rd('')).includes('href="/' + p + '/"'), '/: first block links to /' + p + '/');
+  // V22: the home opens on five ways to get care; prices come from the catalog the checkout reads
+  { const S = JSON.parse(readFileSync(join(root, 'api/_catalog.json'), 'utf8')).services;
+    const ivMin = Math.min(...Object.keys(S).filter(k => k.startsWith('iv-') && k !== 'iv-group' && S[k].payment === 'deposit').map(k => S[k].price));
+    for (const [pg, bk, ivp] of [['', '/book/', 'iv-therapy'], ['es', '/es/reservar/', 'es/sueros-iv-cabo']]) {
+      const b = block1(rd(pg)), n = '/' + pg, link = k => { const i = b.indexOf('<a class="hs-row" href="' + bk + '?service=' + k + '" data-book="' + k + '">'); return i < 0 ? '' : b.slice(i, b.indexOf('</a>', i)); };
+      for (const k of ['home-doctor', 'clinic-consult']) ok(link(k).includes('<small>$' + S[k].price + ' USD</small>') && link(k).lastIndexOf('<a ') === 0, n + ': ' + k + ' row books that service at the catalog price, with no link inside it');
+      ok(b.includes('href="/' + ivp + '/#iv-menu"') && b.includes(' $' + ivMin + ' USD</small>') && rd(ivp).includes('id="iv-menu"'), n + ': IV row opens the drip catalog, from $' + ivMin);
+      for (const k of ['xray', 'lab']) ok(b.includes('href="' + bk + '?service=' + k + '" data-book="' + k + '"') && S[k].payment === 'quote', n + ': ' + k + ' is a quote, with the study already chosen');
+      ok(b.indexOf('<img') > b.indexOf('data-book="lab"'), n + ': first photo comes after the options');
+    } }
   for (const p of ['medico-a-domicilio-cabo-san-lucas', 'sueros-iv-cabo']) ok(block1(rd('es')).includes('href="/es/' + p + '/"'), '/es/: first block links to /es/' + p + '/');
 }
 
