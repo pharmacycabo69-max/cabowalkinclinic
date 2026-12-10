@@ -220,7 +220,7 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Landing page of a booking (V19 `src.entry`) is stored only with env `LANDING_STATS=on`. Off: it ties a page such as the hangover one to a patient, so it needs the owner's OK.
 - Report and internal formula register: `.private/v21/`.
 
-## V22 (2026-12-10) — new home page (branch `dev/v22-home`, restore tag `pre-v22` = 045d190; NOT published until the owner approves)
+## V22 (2026-12-10) — new home page (branch `dev/v22-home`, restore tag `pre-v22` = 045d190; published 2026-12-10 with the owner's approval)
 - The first screen of `/` and `/es/` comes from `node tools/home.mjs` (run it before `chrome.mjs`): H1, the question, three rows (hotel/home doctor, clinic with a separate Get directions link, IV catalog) and two quote buttons. Prices are read from `api/_catalog.json`. Its styles are inline in both homes (`<style id="hs-css">`), so no shared CSS changed. The rest of both pages is hand-written.
 - Rows use the wizard's `data-book` keys (`home-doctor`, `clinic-consult`, `xray`, `lab`); the IV row goes to `#iv-menu` of `/iv-therapy/` and `/es/sueros-iv-cabo/`. Test guards compare every row with the catalog.
 - On phones the home hides the top strip, the sticky bar and the WhatsApp bubble; the language link is in the header (`.hdr-lang`, only on the two homes).
