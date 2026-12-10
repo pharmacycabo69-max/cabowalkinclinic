@@ -16,10 +16,10 @@
   function eligible(k) { return G.eligible.indexOf(k) >= 0; }
   function isReq(k) { return D[k].pay === 'request'; }
   var X = {
-    en: { req: 'Request availability', how: 'How to book', shown: '{n} option(s) shown', atClinic: 'At our downtown clinic', atStay: 'At your hotel, villa or home', taxed: 'Same price at our clinic and where you are staying.', howDep: 'Paid in full by card when you book', howReq: 'Request first; nothing is charged until we confirm', cat: 'Category',
+    en: { req: 'Request availability', how: 'How to book', shown: ['1 option', '{n} options'], gluAsk: 'No drip is confirmed to contain glutathione yet. Glow is our vitamin wellness drip: check with us before you pay.', atClinic: 'At our downtown clinic', atStay: 'At your hotel, villa or home', taxed: 'Same price at our clinic and where you are staying.', howDep: 'Paid in full by card when you book', howReq: 'Request first; nothing is charged until we confirm', cat: 'Category',
       choose: 'Choose and book', chooseReq: 'Choose and request', chooseGrp: 'Choose for the group', people: 'people', depLater: 'Deposit after we confirm', yacht: 'If your yacht is away from the dock, we quote the boat transfer first. Nothing is charged until you accept it.', restored: 'We kept the details you typed in this tab.',
       fe: { date: 'Choose a date from today on.', name: 'Write the organizer\'s name.', phone: 'Write a WhatsApp or phone number.', location: 'Write the hotel, villa or marina.', consent: 'Please confirm you have read the conditions.', email: 'Check the email address.' } },
-    es: { req: 'Solicitar disponibilidad', how: 'Cómo se reserva', shown: '{n} opción(es)', atClinic: 'En la clínica del centro', atStay: 'En tu hotel, villa o casa', taxed: 'Mismo precio en la clínica y donde te hospedas.', howDep: 'Pago completo con tarjeta al reservar', howReq: 'Primero solicitas; no se cobra nada hasta confirmar', cat: 'Categoría',
+    es: { req: 'Solicitar disponibilidad', how: 'Cómo se reserva', shown: ['1 opción', '{n} opciones'], gluAsk: 'Aún no hay un suero con glutatión confirmado. Glow es nuestro suero de vitaminas: consúltanos antes de pagar.', atClinic: 'En la clínica del centro', atStay: 'En tu hotel, villa o casa', taxed: 'Mismo precio en la clínica y donde te hospedas.', howDep: 'Pago completo con tarjeta al reservar', howReq: 'Primero solicitas; no se cobra nada hasta confirmar', cat: 'Categoría',
       choose: 'Elegir y reservar', chooseReq: 'Elegir y solicitar', chooseGrp: 'Elegir para el grupo', people: 'personas', depLater: 'Anticipo tras confirmar', yacht: 'Si tu yate está fuera del muelle, primero cotizamos el traslado en lancha. No se cobra nada hasta que lo aceptes.', restored: 'Conservamos los datos que escribiste en esta pestaña.',
       fe: { date: 'Elige una fecha a partir de hoy.', name: 'Escribe el nombre del organizador.', phone: 'Escribe un WhatsApp o teléfono.', location: 'Escribe el hotel, villa o marina.', consent: 'Confirma que leíste las condiciones.', email: 'Revisa el correo.' } },
   }[L];
@@ -62,7 +62,7 @@
       if (want) want.slice().reverse().forEach(function (d) { var c = list.querySelector('[data-drip="' + d + '"]'); if (c) list.insertBefore(c, list.firstChild); });
       else KEYS.forEach(function (d) { var c = list.querySelector('[data-drip="' + d + '"]'); if (c) list.appendChild(c); });
       bar0.querySelectorAll('[data-need]').forEach(function (x) { if (x.dataset.need === (want ? k : 'all')) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
-      bar0.querySelector('[data-needstatus]').textContent = want ? X.shown.replace('{n}', n) : '';
+      bar0.querySelector('[data-needstatus]').textContent = k === 'glutathione' && document.getElementById('glutathione') ? X.gluAsk : want ? X.shown[n === 1 ? 0 : 1].replace('{n}', n) : '';
       st.need = want ? k : ''; store(st);
       if (!quiet) track('iv_filter'); /* the choice itself is never sent: it can reveal a health need */
     }
