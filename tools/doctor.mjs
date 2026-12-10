@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { reviews } from './reviews.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const S = JSON.parse(readFileSync(join(root, 'api/_catalog.json'), 'utf8')).services;
@@ -17,19 +18,23 @@ const IC = {
   cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h3a1 1 0 011 1v15a1 1 0 01-1 1H4a1 1 0 01-1-1V5a1 1 0 011-1h3V2zm12 8H5v9h14v-9z"/></svg>',
   wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.05 0A11.9 11.9 0 001.74 17.84L.06 24l6.3-1.65A11.9 11.9 0 1012.05 0zm0 21.8a9.9 9.9 0 01-5.04-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.9 9.9 0 1118.27-5.27 9.9 9.9 0 01-9.89 9.9z"/></svg>',
 };
+IC.talk = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 012 2v9a2 2 0 01-2 2h-8l-5 4v-4H4a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg>';
+IC.ok = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+const HD_CSS = `<style id="hd-css">${readFileSync(new URL('./doctor.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n').trim()}</style>`;
 const CROSS = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="#D32F2F"><rect x="9.5" y="2" width="5" height="20" rx="1"/><rect x="2" y="9.5" width="20" height="5" rx="1"/></g></svg>';
 const KEVIN = '/images/dr-kevin-adame-portrait.jpg', MYRIAM = '/images/dra-myriam.webp';
 
 const T = {
   en: {
     file: 'home-doctor/index.html', bookPage: '/book/', cred: '/about/#team',
+    desc: `An English-speaking doctor visits your hotel, villa or home in Los Cabos for ${P.home} USD, tax included. Choose a date online; we confirm hotel access and the time.`,
     eye: 'English-speaking &middot; Los Cabos',
     h1: 'Hotel Doctor &amp; House Calls <em>in Cabo San Lucas</em>',
-    lead: 'Need a doctor to come to your hotel in Cabo San Lucas? We visit hotels, resorts, villas and homes in Cabo San Lucas, the Tourist Corridor and San Jos&eacute; del Cabo.',
-    kevin: 'Dr. Kevin Gonz&aacute;lez Adame', kevinSub: 'Speaks English and Spanish. Doctors are assigned by availability.', kevinLink: 'See credentials', kevinAlt: 'Dr. Kevin Gonz&aacute;lez Adame in Cabo Walk-In Clinic scrubs',
+    lead: 'Need a doctor to come to your hotel in Cabo San Lucas? We visit hotels, villas and homes across Los Cabos, from Cabo San Lucas to San Jos&eacute; del Cabo.',
+    kevin: 'Dr. Kevin Gonz&aacute;lez Adame', kRoleS: 'Physician &middot; License', langs: 'English and Spanish', byAv: 'Doctors are assigned by availability.', date: `Choose date &amp; time &middot; ${P.home}`, kevinLink: 'See credentials', kevinAlt: 'Dr. Kevin Gonz&aacute;lez Adame in Cabo Walk-In Clinic scrubs',
     perVisit: 'USD per visit, tax included',
     book: `Book a doctor visit &middot; ${P.home}`, ask: 'Ask about my hotel', waText: 'Hi! I would like a doctor to visit me. Does my hotel allow it? My hotel is: ',
-    note: 'After you book, we confirm hotel access and the visit time with you.', note2: 'Full refund if you cancel at least 24 hours before, or if your hotel does not let us in.',
+    note: 'Hotel access is subject to confirmation. After you book, we confirm it with you, along with the visit time.', note2: 'Full refund if you cancel at least 24 hours before, or if your hotel does not let us in.',
     credV: 'M&eacute;dico Cirujano y Partero &middot; IPN<br>C&eacute;dula 14796516 &middot; English &amp; Spanish', rate: '46 Google reviews',
     inEye: 'What you pay for', inT: `What the ${P.home} visit includes`, inSub: 'One price in US dollars, tax included. The doctor tells you the cost of anything extra before giving it to you.',
     incl: ['The doctor&rsquo;s visit where you are staying', 'Exam, diagnosis and treatment plan in English', 'A prescription when you need one', 'An itemized invoice in English'],
@@ -65,20 +70,19 @@ const T = {
       ['Is this for emergencies?', 'No. Call 911 for life-threatening emergencies.'],
     ],
     help: '<section class="sec alt" aria-labelledby="hl-t"><div class="wrap"><span class="eyebrow">Before you book</span><h2 id="hl-t">What a hotel doctor can help with, and when you need a hospital</h2><p class="sub">The doctor examines you where you are staying, explains the diagnosis in English and tells you clearly if you need tests, a clinic visit or a hospital.</p><div class="incl"><div><b>Common reasons for a visit</b><ul><li><a href="/fever-treatment-cabo-san-lucas/">Fever, cough, sore throat</a>, <a href="/sinus-infection-treatment-cabo/">ear or sinus infections</a></li><li><a href="/food-poisoning-doctor-cabo/">Stomach bug or food poisoning</a></li><li><a href="/uti-treatment-cabo-san-lucas/">Urinary infections</a></li><li>Minor injuries, sprains, cuts and scrapes</li><li><a href="/sunburn-heat-exhaustion-treatment-cabo/">Sunburn, heat exhaustion or dehydration</a></li></ul></div><div><b>Call 911 or go to a hospital instead for</b><ul><li>Chest pain or pressure, or trouble breathing</li><li>Signs of a stroke: face drooping, arm weakness, trouble speaking</li><li>Fainting, seizures or severe confusion</li><li>Severe bleeding, major trauma or a severe allergic reaction</li><li>Pregnancy with bleeding or severe pain</li></ul><p>If the doctor finds you need hospital care, we tell you and help coordinate the next step. See <a href="/emergency-care-cabo/">emergency care in Cabo</a> and <a href="/ambulance-medical-transport-cabo/">ambulance and medical transport</a>.</p></div></div></div></section>',
-    rvEye: 'Reviews', rvT: 'What patients say on Google', rvBadge: '46 Google reviews', rvNote: 'Excerpts from public Google reviews, shortened.',
-    reviews: [['Saw Dr. Kevin in our home (for a reasonable price). What a great experience!', 'Rachael R.', 'House call'], ['The medical team was very fast with our house call, professional, and friendly. I&rsquo;m already feeling better.', 'Christina V.', 'House call'], ['Very professional, knowledgeable, and pleasant to work with&hellip; insurance, medical transports and international moving parts.', 'Bryan D.', 'Insurance &amp; coordination']],
-    rel: '<section class="sec" aria-labelledby="rl-t"><div class="wrap"><span class="eyebrow">Nearby services</span><h2 id="rl-t">More ways to see an English-speaking doctor</h2><div class="incl"><div><b>Where you are</b><ul><li><a href="/english-speaking-doctor-cabo-san-lucas/">English-speaking doctor in Cabo San Lucas</a></li><li><a href="/english-speaking-doctor-san-jose-del-cabo/">English-speaking doctor in San Jos&eacute; del Cabo</a></li><li><a href="/doctor-near-cabo-san-lucas-cruise-port/">Doctor near the Cabo San Lucas cruise port</a></li></ul></div><div><b>How and when</b><ul><li><a href="/walk-in-clinic-doctor-cabo-san-lucas/">Walk-in clinic visit in downtown Cabo San Lucas</a></li><li><a href="/after-hours-weekend-doctor-cabo/">After-hours doctor, by appointment</a></li><li><a href="/iv-therapy/">Mobile IV therapy at your hotel</a></li></ul></div></div></div></section>',
+    rel: '<section class="sec" aria-labelledby="rl-t"><div class="wrap"><span class="eyebrow">Nearby services</span><h2 id="rl-t">More ways to see an English-speaking doctor</h2><div class="incl"><div><b>Where you are</b><ul><li><a href="/english-speaking-doctor-cabo-san-lucas/">English-speaking doctor in Cabo San Lucas</a></li><li><a href="/english-speaking-doctor-san-jose-del-cabo/">English-speaking doctor in San Jos&eacute; del Cabo</a></li><li><a href="/doctor-near-cabo-san-lucas-cruise-port/">Doctor near the Cabo San Lucas cruise port</a></li></ul></div><div><b>How and when</b><ul><li><a href="/">English-speaking walk-in clinic in Cabo San Lucas</a></li><li><a href="/after-hours-weekend-doctor-cabo/">After-hours doctor, by appointment</a></li><li><a href="/iv-therapy/">Mobile IV therapy at your hotel</a></li></ul></div></div></div></section>',
     finT: 'Need a doctor where you are staying?', finP: `${P.home} USD, tax included. We confirm access and the time with you.`, sticky: `Book doctor &middot; ${P.home}`,
   },
   es: {
     file: 'es/medico-a-domicilio-cabo-san-lucas/index.html', bookPage: '/es/reservar/', cred: '#medicos',
+    desc: `Un médico va a tu casa, hotel o villa en Los Cabos por ${P.home} USD, impuestos incluidos. Elige fecha en línea y te confirmamos el acceso y la hora.`,
     eye: 'Médico bilingüe · Los Cabos',
     h1: 'Médico a domicilio en Cabo San Lucas: <em>hotel, villa o casa</em>',
-    lead: '¿Necesitas que un médico vaya a tu hotel? Visitamos hoteles, resorts, villas y casas en Cabo San Lucas, el Corredor Turístico y San José del Cabo.',
-    kevin: 'Dr. Kevin González Adame', kevinSub: 'Habla español e inglés. El médico se asigna según disponibilidad.', kevinLink: 'Ver credenciales', kevinAlt: 'Dr. Kevin González Adame con el uniforme de Cabo Walk-In Clinic',
-    perVisit: 'USD por visita, impuestos incluidos',
+    lead: '¿Necesitas un médico en tu casa u hotel? Visitamos casas, hoteles y villas en Los Cabos, desde Cabo San Lucas hasta San José del Cabo.',
+    kevin: 'Dr. Kevin González Adame', kRoleS: 'Médico · Cédula', langs: 'Español e inglés', byAv: 'El médico se asigna según disponibilidad.', date: `Elegir fecha y hora · ${P.home}`, kevinLink: 'Ver credenciales', kevinAlt: 'Dr. Kevin González Adame con el uniforme de Cabo Walk-In Clinic',
+    perVisit: 'USD, impuestos incluidos',
     book: `Reservar médico · ${P.home}`, ask: 'Preguntar por mi hotel', waText: 'Hola, quiero que un médico me visite. ¿Mi hotel lo permite? Estoy en: ',
-    note: 'Después de reservar, te confirmamos el acceso al hotel y la hora de la visita.', note2: 'Reembolso completo si cancelas con 24 horas o más de anticipación, o si tu hotel no nos deja entrar.',
+    note: 'El acceso al hotel está sujeto a confirmación. Después de reservar te lo confirmamos, junto con la hora de la visita.', note2: 'Reembolso completo si cancelas con 24 horas o más de anticipación, o si tu hotel no nos deja entrar.',
     credV: 'Médico Cirujano y Partero · IPN<br>Cédula 14796516 · Español e inglés', rate: '46 reseñas en Google',
     inEye: 'Qué estás pagando', inT: `Qué incluye la visita de ${P.home}`, inSub: 'Un solo precio en dólares con impuestos incluidos. El médico te dice cuánto cuesta cualquier extra antes de aplicarlo.',
     incl: ['La visita del médico donde estás', 'Revisión, diagnóstico y plan en español o inglés', 'Receta si hace falta', 'Factura detallada'],
@@ -114,9 +118,7 @@ const T = {
       ['¿Es una emergencia?', 'Si hay riesgo para la vida, llama al 911. No somos un servicio de urgencias.'],
     ],
     help: '',
-    rvEye: 'Reseñas', rvT: 'Lo que dicen los pacientes en Google', rvBadge: '46 reseñas en Google', rvNote: 'Fragmentos de reseñas públicas de Google, escritas en inglés.',
-    reviews: [['Saw Dr. Kevin in our home (for a reasonable price). What a great experience!', 'Rachael R.', 'Visita a domicilio'], ['The medical team was very fast with our house call, professional, and friendly. I&rsquo;m already feeling better.', 'Christina V.', 'Visita a domicilio']],
-    rel: '<section class="sec" aria-labelledby="rl-t"><div class="wrap"><span class="eyebrow">Otros servicios</span><h2 id="rl-t">También en Los Cabos</h2><p class="sub"><a href="/es/medico-a-domicilio-san-jose-del-cabo/">Médico a domicilio en San José del Cabo</a> · <a href="/es/clinica-medica-cabo-san-lucas/">Consulta en la clínica del centro</a> · <a href="/es/sueros-iv-cabo/">Sueros IV a domicilio</a> · <a href="/es/sueros-iv-para-grupos-cabo/">Sueros IV para grupos</a></p></div></section>',
+    rel: '<section class="sec" aria-labelledby="rl-t"><div class="wrap"><span class="eyebrow">Otros servicios</span><h2 id="rl-t">También en Los Cabos</h2><p class="sub"><a href="/es/medico-a-domicilio-san-jose-del-cabo/">Médico a domicilio en San José del Cabo</a> · <a href="/es/">Clínica sin cita en Cabo San Lucas</a> · <a href="/es/sueros-iv-cabo/">Sueros IV a domicilio</a> · <a href="/es/sueros-iv-para-grupos-cabo/">Sueros IV para grupos</a></p></div></section>',
     finT: '¿Necesitas un médico donde estás?', finP: `${P.home} USD con impuestos. Te confirmamos el acceso y la hora.`, sticky: `Reservar médico · ${P.home}`,
   },
 };
@@ -125,18 +127,18 @@ const li = (a) => `<ul>${a.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 function main(t, lang) {
   const href = (k) => `${t.bookPage}?service=${k}`;
   const bookBtn = `<a class="btn btn--navy" href="${href('home-doctor')}" data-book="home-doctor">${IC.cal}${t.book}</a>`;
+  const dateBtn = `<a class="btn btn--navy" href="${href('home-doctor')}" data-book="home-doctor">${IC.cal}${t.date}</a>`;
   const askBtn = `<a class="btn btn--line" href="${WA(t.waText)}" target="_blank" rel="noopener">${IC.wa}${t.ask}</a>`;
   return `<main id="main" class="home4 lp"${lang === 'es' ? ' lang="es"' : ''}>
-<section class="h4 hero-doc hero-svc" aria-labelledby="h1"><div class="wrap"><div>
+<section class="h4 hero-doc hero-svc hd" aria-labelledby="h1"><div class="wrap"><div>
 <span class="eyebrow">${t.eye}</span>
 <h1 id="h1">${t.h1}</h1>
 <p class="lead">${t.lead}</p>
-<div class="docc"><img src="${KEVIN}" alt="${t.kevinAlt}" width="600" height="800" fetchpriority="high"><span><b>${t.kevin}</b><small>${t.kevinSub}</small><a href="${t.cred}">${t.kevinLink}</a></span></div>
+<div class="hd-box"><div class="docc"><img src="${KEVIN}" alt="${t.kevinAlt}" width="600" height="800" fetchpriority="high"><span><b>${t.kevin}</b><small>${t.kRoleS} 14796516</small><small class="hd-l">${IC.talk}${t.langs}</small><small class="hd-av">${t.byAv} <a href="${t.cred}">${t.kevinLink}</a></small></span></div>
 <p class="price1"><b>${P.home}</b> <span>${t.perVisit}</span></p>
-<div class="ctas ctas2">${bookBtn}${askBtn}</div>
-<p class="cta-note">${t.note}</p>
-<p class="cta-note">${t.note2}</p>
-</div><div class="doc-visual"><div class="ph"><img src="${KEVIN}" alt="${t.kevinAlt}" width="600" height="800"></div><div class="hero-cred"><span class="x" aria-hidden="true">${CROSS}</span><span><b>${t.kevin}</b><small>${t.credV}<br><a href="${t.cred}">${t.kevinLink}</a></small></span></div><div class="hero-rating"><b>4.8 &#9733;</b>${t.rate}</div></div></div></section>
+<div class="ctas ctas2">${dateBtn}${askBtn}</div></div>
+<ul class="hd-ok"><li>${IC.ok}<span>${t.note}</span></li><li>${IC.ok}<span>${t.note2}</span></li></ul>
+</div><figure class="doc-visual hd-v"><img src="${KEVIN}" alt="${t.kevinAlt}" width="600" height="800"><figcaption><b>${t.kevin}</b><span>${t.credV}</span><span>${t.byAv} <a href="${t.cred}">${t.kevinLink}</a></span></figcaption></figure></div></section>
 
 <section class="sec" aria-labelledby="pr-t"><div class="wrap"><span class="eyebrow">${t.inEye}</span><h2 id="pr-t">${t.inT}</h2><p class="sub">${t.inSub}</p><div class="incl"><div><b>${t.inclT}</b>${li(t.incl)}</div><div><b>${t.quoT}</b>${li(t.quoted)}</div></div><p class="note">${t.emerg}</p></div></section>
 
@@ -148,7 +150,7 @@ function main(t, lang) {
 
 <section class="sec" aria-labelledby="fq-t"><div class="wrap"><h2 id="fq-t">${t.faqT}</h2>${t.faqs.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>
 ${t.help}
-<section class="sec${t.help ? '' : ' alt'}" aria-labelledby="rv-t"><div class="wrap"><div class="rvh"><div><span class="eyebrow">${t.rvEye}</span><h2 id="rv-t">${t.rvT}</h2></div><a class="rv-badge" href="${MAPS}" target="_blank" rel="noopener"><b>4.8</b><span><span aria-hidden="true" style="color:#F4B400">&#9733;&#9733;&#9733;&#9733;&#9733;</span><small>${t.rvBadge}</small></span></a></div><div class="rv3">${t.reviews.map(([x, n, w]) => `<figure><blockquote${lang === 'es' ? ' lang="en"' : ''}>&ldquo;${x}&rdquo;</blockquote><figcaption><b>${n}</b> &middot; ${w}</figcaption></figure>`).join('')}</div><p style="font-size:13px;color:var(--mute);margin-top:12px">${t.rvNote}</p></div></section>
+${reviews(lang, ['rachael', 'estefany', 'valeria', 'guille'], t.help ? 'sec' : 'sec alt')}
 ${t.rel}
 <section class="sec"><div class="wrap"><div class="final4"><div><h2>${t.finT}</h2><p>${t.finP}</p></div><div class="ctas">${bookBtn}${askBtn}</div></div></div></section>
 </main>`;
@@ -162,6 +164,7 @@ for (const lang of ['en', 'es']) {
   let h = readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
   const set = (re, fn) => { if (!re.test(h)) throw new Error(`${t.file}: pattern missing ${re}`); h = h.replace(re, fn); };
   set(/<main id="main"[\s\S]*<\/main>/, () => main(t, lang));
+  h = h.replace(/<style id="hd-css">[\s\S]*?<\/style>\n?/, '').replace('</head>', () => HD_CSS + '\n</head>').replace(/(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*/g, (_, x) => x + t.desc);
   const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', ...(lang === 'es' ? { inLanguage: 'es' } : {}), mainEntity: t.faqs.map(([q, a]) => ({ '@type': 'Question', name: txt(q), acceptedAnswer: { '@type': 'Answer', text: txt(a) } })) };
   set(/<script type="application\/ld\+json">\{"@context":\s*"https:\/\/schema\.org",\s*"@type":\s*"FAQPage"[\s\S]*?<\/script>/, () => `<script type="application/ld+json">${JSON.stringify(ld)}</script>`);
   set(/<div class="stickybar"><a class="btn btn--call"[^>]*>[^<]*<\/a>/, () => `<div class="stickybar"><a class="btn btn--call" href="${t.bookPage}?service=home-doctor" data-book="home-doctor">${t.sticky}</a>`);

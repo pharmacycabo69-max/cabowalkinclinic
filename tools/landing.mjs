@@ -24,7 +24,7 @@ const PEOPLE = {
   luis: { img: '/images/luis-camacho-portrait.jpg', w: 600, h: 800, name: 'Luis Antonio Camacho Villegas', role: 'Imaging collaborator (title being verified)', meta: 'External imaging collaborator', lic: '4359616' },
 };
 const REVIEWS = [
-  ['Christina V.', 'House call', 'The medical team was very fast with our house call, professional, and friendly. I&rsquo;m already feeling better.'],
+  ['Rachael R.', 'House call', 'Saw Dr. Kevin in our home (for a reasonable price). What a great experience! Was incredibly kind, helpful and patient!'],
   ['Estefany N.', 'Clinic visit', 'I came in feeling very sick due to low blood pressure and dehydration&hellip; I was seen quickly, which was such a relief.'],
   ['Anny P.', 'Clinic visit', 'Excellent service, very efficient staff, everyone is very attentive and kind, and the prices are affordable.'],
   ['Bryan D.', 'Insurance &amp; coordination', 'Very professional, knowledgeable, and pleasant to work with&hellip; insurance, medical transports and international moving parts.'],

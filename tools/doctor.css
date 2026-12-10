@@ -1,0 +1,32 @@
+.hd .hd-ok{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:600px}
+.hd .hd-ok li{display:grid;grid-template-columns:20px 1fr;gap:10px;font-size:15px;line-height:1.45;color:#33424f}
+.hd .hd-ok svg{width:20px;height:20px;fill:none;stroke:var(--ok);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.hd .hd-l{display:inline-flex;align-items:center;gap:6px;color:var(--navy);font-weight:700}
+.hd .hd-l svg{width:15px;height:15px;fill:var(--gold2);flex:none}
+.hd .price1 b{font-size:38px}
+.hd .price1{font-size:16px}
+@media(min-width:901px){
+ .hd .wrap{grid-template-columns:1.2fr .8fr;gap:64px}
+ .hd .price1{margin:0 0 16px}
+ .hd .hd-box{margin-bottom:20px}
+ .hd .hd-v{max-width:380px;width:100%;background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 20px 50px rgba(11,42,74,.12)}
+ .hd .hd-v img{aspect-ratio:1/1;object-position:center top}
+ .hd .hd-v figcaption{display:grid;gap:4px;padding:18px 22px 20px;font-size:15px;line-height:1.5;color:#3b4a5a}
+ .hd .hd-v b{font-size:19px;line-height:1.25;color:var(--navy)}
+ .hd .hd-v a{font-weight:700;color:var(--navy);white-space:nowrap}
+}
+@media(max-width:900px){
+ .hd .hd-box{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:14px;margin:0 0 16px;max-width:600px;box-sizing:border-box}
+ .hd .docc{align-items:center;gap:14px;background:none;border:0;box-shadow:none;padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid var(--line);border-radius:0}
+ .hd .eyebrow{display:none}
+ .hd .docc img{width:96px;height:96px;border-radius:16px;object-position:center top}
+ .hd .docc b{font-size:17px}
+ .hd .docc small{margin-top:3px;font-size:14.5px}
+ .hd .docc .hd-l{display:flex}
+ .hd .docc a{display:inline-block;padding:4px 0;font-size:14.5px;color:var(--navy)}
+ .hd .price1{margin:0 0 12px;align-items:baseline}
+ .hd .ctas2{margin:0;gap:8px}
+ .hd .ctas2 .btn{min-height:54px;font-size:16.5px}
+ .hd .ctas2 .btn--line{min-height:48px;font-size:16px}
+}
+@media(max-width:350px){.hd .docc img{width:88px;height:88px}}

@@ -225,3 +225,10 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Rows use the wizard's `data-book` keys (`home-doctor`, `clinic-consult`, `xray`, `lab`); the IV row goes to `#iv-menu` of `/iv-therapy/` and `/es/sueros-iv-cabo/`. Test guards compare every row with the catalog.
 - On phones the home hides the top strip, the sticky bar and the WhatsApp bubble; the language link is in the header (`.hdr-lang`, only on the two homes).
 - `images/clinic-interior.jpg` looks AI-generated: do not present it as the clinic. The home uses Dr. Kevin's portrait until the owner sends a real clinic photo.
+
+## V23 (2026-12-10) — home IV button, hotel-doctor page, reviews, local SEO (branch `dev/v23-seo-diseno`, restore tag `pre-v23` = de5e0d2)
+- Home (`tools/home.mjs`): the IV row is solid blue `#1c5f9b` with "View IV drips & prices" / "Ver sueros IV y precios"; order and destinations unchanged. It also writes the meta descriptions and the reviews block of `/` and `/es/`.
+- Reviews: one set in `tools/reviews.mjs` (style `tools/reviews.css`, arrows `assets/shared/reviews.v1.js`), used by both homes and both hotel-doctor pages. Only reviews read on the public Maps listing (checked 2026-12-10), no dates, no autoplay; Spanish shows Google's translation and says so. Do not bring back "Christina V." or "Lorenzo V." (not found on the listing), and do not quote reviews that name doctors who are not published on the site.
+- Hotel-doctor pages: booking card with photo, language, price and "Choose date & time"; style in `tools/doctor.css`, inlined by `doctor.mjs`, which now also writes the meta description.
+- `/iv-therapy/` title: "IV Therapy in Cabo San Lucas | Drips, Prices & Hotel Visits" (supersedes V16/V21; H1 unchanged).
+- `landing.mjs` always writes, whatever flag it gets. Re-run the generator order after it.

@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { reviews } from './reviews.mjs';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const S = JSON.parse(readFileSync(join(root, 'api/_catalog.json'), 'utf8')).services;
 const usd = (k) => `$${S[k].price} USD`;
@@ -24,27 +25,30 @@ const T = {
   en: {
     book: '/book/', h1: 'English-speaking walk-in clinic in Cabo San Lucas', q: 'How can we help you today?',
     hotel: 'Book a doctor at my hotel or home', clinic: 'Book a clinic visit', dir: 'Get directions', open: 'Open daily 9 AM &ndash; 11 PM',
-    iv: 'Choose an IV drip', from: 'From', ivUrl: '/iv-therapy/#iv-menu', xray: 'Get an <span style="white-space:nowrap">X-ray</span> quote', lab: 'Get a lab test quote',
+    iv: 'View IV drips &amp; prices', from: 'From', ivUrl: '/iv-therapy/#iv-menu', xray: 'Get an <span style="white-space:nowrap">X-ray</span> quote', lab: 'Get a lab test quote',
     more: 'More ways to reach us', video: ['/video-doctor-consultation/', 'Prefer a video visit?'], wa: ['Hi! I have a question for Cabo Walk-In Clinic.', 'WhatsApp us'],
     team: ['/about/#team', 'Meet our team'], alt: 'Dr. Kevin Gonz&aacute;lez Adame, physician at Cabo Walk-In Clinic', role: 'Physician &middot; Speaks English and Spanish', lic: 'License (c&eacute;dula) 14796516',
     visit: 'Visit us downtown', addr: 'Francisco I. Madero S/N, between Vicente Guerrero &amp; Miguel Hidalgo, Centro', hours: 'No appointment needed. After hours by appointment, confirmed by a doctor.',
-    call: 'Call', rating: '46 Google reviews', learn: 'What to expect:', l1: ['/home-doctor/', 'doctor house calls'], l2: ['/walk-in-clinic-doctor-cabo-san-lucas/', 'walk-in clinic'], l3: ['/iv-therapy/', 'mobile IV therapy'],
+    call: 'Call', rating: '46 Google reviews', learn: (l) => `Our ${l('/walk-in-clinic-doctor-cabo-san-lucas/', 'walk-in clinic')} is in downtown Cabo San Lucas. We also visit hotels, villas and homes across Los Cabos: ${l('/home-doctor/', 'hotel doctor and house calls')}, ${l('/iv-therapy/', 'mobile IV therapy')}.`,
   },
   es: {
     book: '/es/reservar/', h1: 'Clínica médica en Cabo San Lucas, sin cita', q: '¿Cómo te ayudamos hoy?',
     hotel: 'Reservar médico en mi hotel o casa', clinic: 'Reservar en la clínica', dir: 'Cómo llegar', open: 'Todos los días, 9 AM &ndash; 11 PM',
-    iv: 'Elegir un suero IV', from: 'Desde', ivUrl: '/es/sueros-iv-cabo/#iv-menu', xray: 'Cotizar rayos&nbsp;X', lab: 'Cotizar laboratorio',
+    iv: 'Ver sueros IV y precios', from: 'Desde', ivUrl: '/es/sueros-iv-cabo/#iv-menu', xray: 'Cotizar rayos&nbsp;X', lab: 'Cotizar laboratorio',
     more: 'Otras formas de atención', video: ['/es/videoconsulta-medica/', '¿Prefieres videoconsulta?'], wa: ['Hola, tengo una pregunta para Cabo Walk-In Clinic.', 'WhatsApp'],
     team: ['/es/#equipo', 'Conoce al equipo'], alt: 'Dr. Kevin González Adame, médico de Cabo Walk-In Clinic', role: 'Médico &middot; Español e inglés', lic: 'Cédula 14796516',
     visit: 'Visítanos en el centro', addr: 'Francisco I. Madero S/N, entre Vicente Guerrero y Miguel Hidalgo, Centro', hours: 'Sin cita. Fuera de horario, con cita confirmada por un médico.',
-    call: 'Llamar', rating: '46 reseñas en Google', learn: 'Más información:', l1: ['/es/medico-a-domicilio-cabo-san-lucas/', 'médico a domicilio'], l2: ['/es/clinica-medica-cabo-san-lucas/', 'consulta en clínica'], l3: ['/es/sueros-iv-cabo/', 'sueros IV a domicilio'],
+    call: 'Llamar', rating: '46 reseñas en Google', learn: (l) => `Nuestra ${l('/es/clinica-medica-cabo-san-lucas/', 'clínica sin cita')} está en el centro de Cabo San Lucas. También vamos a casas, hoteles y villas en Los Cabos: ${l('/es/medico-a-domicilio-cabo-san-lucas/', 'médico a domicilio')} y ${l('/es/sueros-iv-cabo/', 'sueros IV a domicilio')}.`,
   },
 };
+// Descriptions: where the clinic is, and where its doctors go.
+const P = (k) => `$${S[k].price}`;
+const DESC = { en: `English-speaking walk-in clinic in downtown Cabo San Lucas. No appointment, 9 AM to 11 PM daily. Visits ${P('clinic-consult')}; doctor house calls in Los Cabos ${P('home-doctor')}.`, es: `Clínica médica sin cita en el centro de Cabo San Lucas, de 9 AM a 11 PM todos los días. Consulta ${P('clinic-consult')} USD; médico a domicilio en Los Cabos ${P('home-doctor')}.` };
 const RED = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#D32F2F"><rect x="9.5" y="2" width="5" height="20" rx="1"/><rect x="2" y="9.5" width="20" height="5" rx="1"/></g></svg>';
 export const hero = (lang) => { const t = T[lang], a = ([u, n], c = '') => `<a${c} href="${u}">${n}</a>`;
   const row = (cls, href, key, ic, name, price) => `<a class="hs-row${cls}" href="${href}"${key ? ` data-book="${key}"` : ''}><span class="hs-i">${IC[ic]}</span><span class="hs-n"><b>${name}</b><small>${price}</small></span><span class="hs-go">${IC.go}</span></a>`;
   const wa = `https://wa.me/5216242261023?text=${encodeURIComponent(t.wa[0])}`;
-  return `<section class="hs" aria-labelledby="h1"><div class="wrap">
+  return `<section class="hs" aria-labelledby="h1" ontouchstart=""><div class="wrap">
 <div class="hs-main"><h1 id="h1">${t.h1}</h1><p class="hs-q" id="hs-q">${t.q}</p>
 <nav class="hs-list" aria-labelledby="hs-q">
 ${row('', `${t.book}?service=home-doctor`, 'home-doctor', 'hotel', t.hotel, usd('home-doctor'))}
@@ -56,7 +60,7 @@ ${row(' hs-iv', t.ivUrl, '', 'iv', t.iv, `${t.from} ${ivFrom}`)}
 <p class="hs-more">${`<a href="${t.video[0]}">${t.video[1]} <b>$${S['video-consult'].price}</b></a>`}<a href="${wa}" target="_blank" rel="noopener">${t.wa[1]}</a></p></div>
 <div class="hs-side" id="location"><div class="hs-doc"><img src="/images/dr-kevin-adame-portrait.jpg" alt="${t.alt}" width="600" height="800" loading="lazy" decoding="async"><div><b>Dr. Kevin Gonz&aacute;lez Adame</b><span>${t.role}</span><span>${t.lic}</span>${a(t.team, ' class="hs-team"')}</div></div>
 <div class="hs-loc"><h2>${t.visit}</h2><p>${t.addr}</p><p class="hs-hrs"><b>${t.open}</b></p><p class="hs-fine">${t.hours}</p><p class="hs-acts"><a href="${MAPS}" target="_blank" rel="noopener">${t.dir}</a><a href="tel:+526242261023">${t.call} +52 624 226 1023</a><a href="https://maps.app.goo.gl/6KLir6R7JC4PyAMd6" target="_blank" rel="noopener"><b>4.8 &#9733;</b> ${t.rating}</a></p></div>
-<p class="hs-learn">${t.learn} ${a(t.l1)}, ${a(t.l2)}, ${a(t.l3)}.</p></div>
+<p class="hs-learn">${t.learn((u, n) => a([u, n]))}</p></div>
 </div></section>`; };
 // Styles live only on the two home pages, so nothing else on the site changes.
 const CSS = `<style id="hs-css">
@@ -67,7 +71,9 @@ const CSS = `<style id="hs-css">
 .hs-list{display:grid;gap:10px}
 .hs a{-webkit-tap-highlight-color:transparent}
 .hs a:focus-visible{outline:3px solid #b5813f;outline-offset:3px}
-.hs-row{display:grid;grid-template-columns:54px minmax(0,1fr) 22px;gap:14px;align-items:center;min-height:86px;box-sizing:border-box;padding:12px 14px;border-radius:18px;background:var(--navy);color:#fff;text-decoration:none;transition:background .15s}
+.hs-row{display:grid;grid-template-columns:54px minmax(0,1fr) 22px;gap:14px;align-items:center;min-height:86px;box-sizing:border-box;padding:12px 14px;border-radius:18px;background:var(--navy);color:#fff;text-decoration:none;transition:background .15s,transform .15s}
+.hs-row:active,.hs-q2:active{transform:scale(.985)}
+@media(prefers-reduced-motion:reduce){.hs-row:active,.hs-q2:active{transform:none}}
 .hs-row:hover{background:var(--navy2)}.hs-row:active{background:var(--navy3)}
 .hs-i{width:54px;height:54px;border-radius:14px;background:#fff;display:grid;place-items:center}
 .hs svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -81,9 +87,8 @@ const CSS = `<style id="hs-css">
 .hs-dir a{display:inline-flex;align-items:center;gap:8px;min-height:50px;color:#fff;font:600 16px/1.2 var(--sans);text-decoration:underline;text-underline-offset:4px}
 .hs-dir svg{width:20px;height:20px;flex:none}
 .hs-open{font:500 14px/1.3 var(--sans);color:#e6edf4;white-space:nowrap}
-.hs-iv{background:#e4eef6;color:var(--navy);box-shadow:inset 0 0 0 1.5px #9fbcd5}
-.hs-iv:hover{background:#d8e6f2}.hs-iv:active{background:#cbdcea}
-.hs-iv .hs-n small{color:#24405c}
+.hs-iv{background:#1c5f9b}.hs-iv:hover{background:#185487}.hs-iv:active{background:#134672}
+.hs-iv .hs-n small{color:#fff}.hs-iv .hs-go svg{opacity:1}
 .hs-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hs-q2{display:flex;align-items:center;gap:10px;min-height:66px;box-sizing:border-box;padding:8px 12px;border-radius:16px;background:#fff;border:1.5px solid var(--navy);color:var(--navy);text-decoration:none}
 .hs-q2:hover{background:#f2f5f9}.hs-q2:active{background:#e4eef6}
@@ -130,7 +135,9 @@ const CSS = `<style id="hs-css">
 </style>`;
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) for (const [lang, f] of [['en', 'index.html'], ['es', 'es/index.html']]) {
   let h = readFileSync(join(root, f), 'utf8').replace(/\r\n/g, '\n');
-  const re = /<section class="(?:h4 hero-doc hero-clinic|hs)" aria-labelledby="h1">[\s\S]*?<\/section>/; if (!re.test(h)) throw new Error('no first block ' + f);
+  const re = /<section class="hs" aria-labelledby="h1"[^>]*>[\s\S]*?<\/section>/; if (!re.test(h)) throw new Error('no first block ' + f);
   h = h.replace(re, () => hero(lang)).replace(/<style id="hs-css">[\s\S]*?<\/style>\n?/, '').replace('</head>', () => CSS + '\n</head>').replace(/<link rel="preload" as="image" href="\/images\/dr-kevin-adame-portrait\.jpg"[^>]*>\n?/, '');
+  const rv = /<section id="reviews"[\s\S]*?<\/section>/; if (!rv.test(h)) throw new Error('no reviews block ' + f);
+  h = h.replace(rv, () => reviews(lang, ['rachael', 'estefany', 'sandy', 'valeria', 'guille'])).replace(/(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*/g, (_, x) => x + DESC[lang]);
   writeFileSync(join(root, f), h); console.log('home:', f);
 }

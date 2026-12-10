@@ -92,7 +92,7 @@ for (const { p, h } of live) {
 // ---------- 1a3. V13 IV pages: owner title, worked group examples, audiences, no invented durations ----------
 {
   const iv = readFileSync(join(root, 'iv-therapy/index.html'), 'utf8');
-  ok(iv.includes('<title>Mobile IV Therapy in Cabo San Lucas | Hotel &amp; Villa Visits</title>') && /<h1[^>]*>Mobile IV Therapy <em>in Cabo San Lucas<\/em><\/h1>/.test(iv), '/iv-therapy/: V21 title and H1');
+  ok(iv.includes('<title>IV Therapy in Cabo San Lucas | Drips, Prices &amp; Hotel Visits</title>') && /<h1[^>]*>Mobile IV Therapy <em>in Cabo San Lucas<\/em><\/h1>/.test(iv), '/iv-therapy/: V23 title, V21 H1');
   { const first = iv.slice(iv.indexOf('<main'), iv.indexOf('</section>', iv.indexOf('<main')));
     ok(/Tourist Corridor or San José del Cabo/.test(first) && /href="#iv-menu">Explore IV drips/.test(first) && /href="\/group-iv-therapy-los-cabos\/">Groups of 6\+/.test(first) && first.length < 3400, '/iv-therapy/: V21 short first block: coverage, price, catalog button, groups as a secondary link'); }
   ok(/Can I book mobile IV therapy for a group staying at a villa\?/.test(iv) && /NAD\+ keeps its \$279 price and does not count toward the 6/.test(iv) && /50% deposit is requested only after we confirm/.test(iv), '/iv-therapy/: group villa FAQ matches the group policy (6+, $119, NAD+ excluded, 50% deposit after confirmation)');
@@ -856,6 +856,11 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
       for (const k of ['xray', 'lab']) ok(b.includes('href="' + bk + '?service=' + k + '" data-book="' + k + '"') && S[k].payment === 'quote', n + ': ' + k + ' is a quote, with the study already chosen');
       ok(b.indexOf('<img') > b.indexOf('data-book="lab"'), n + ': first photo comes after the options');
     } }
+  // V23: reviews (real, 5 stars on the public listing), blue IV row, descriptions
+  for (const [p, lang] of [['', 'en'], ['es', 'es'], ['home-doctor', 'en'], ['es/medico-a-domicilio-cabo-san-lucas', 'es']]) { const h = rd(p), i = h.indexOf('id="reviews"'), b = h.slice(i, h.indexOf('</section>', i));
+    ok(i > 0 && (b.match(/<li><figure>/g) || []).length >= 4 && b.includes(lang === 'es' ? 'Leer reseñas en Google' : 'Read reviews on Google') && /data-rv="-1"[^>]*aria-label=/.test(b) && /tabindex="0"/.test(b) && existsSync(join(root, 'assets/shared/reviews.v1.js')), '/' + p + '/: reviews: list, link to Google, accessible controls'); }
+  for (const { p, h } of live) ok(!/Christina V\.|Lorenzo V\.|Google review &middot; (January|February|March|April|May|June|July|August|September|October|November|December)/.test(h), p + ': only reviews checked on the public listing, without dates');
+  ok(/View IV drips &amp; prices/.test(block1(rd(''))) && /Ver sueros IV y precios/.test(block1(rd('es'))) && /\.hs-iv\{background:#1c5f9b\}/.test(rd('')), 'home: IV row is solid blue and says what it opens');
   for (const p of ['medico-a-domicilio-cabo-san-lucas', 'sueros-iv-cabo']) ok(block1(rd('es')).includes('href="/es/' + p + '/"'), '/es/: first block links to /es/' + p + '/');
 }
 
