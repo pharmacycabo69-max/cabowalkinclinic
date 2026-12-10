@@ -89,7 +89,7 @@ function kpiText(k) {
     `Median first response: ${dur(median(k.responseMs))} · by staff: ${list(k.byStaff).map(([s, n]) => `${s} ${n}`).join(", ") || "-"}`,
     `Source: ${list(k.bySource).map(([s, n]) => `${s} ${n}`).join(", ") || "-"}`,
     `Organic search (organic/*): ${grp(k, "organic/")} · AI assistants (ai/*): ${grp(k, "ai/")} · referrals (referral/*): ${grp(k, "referral/")}`,
-    `Landing page (paid/requests): ${list(k.byEntry).slice(0, 12).map(([s, n]) => `${s} ${k.paidByEntry[s] || 0}/${n}`).join(", ") || "-"}`,
+    `Landing page (paid/requests): ${list(k.byEntry).filter(([s]) => s !== "unknown").slice(0, 12).map(([s, n]) => `${s} ${k.paidByEntry[s] || 0}/${n}`).join(", ") || "-"}`,
     `Product (paid/requests): ${list(k.byProduct).map(([s, n]) => `${s} ${k.paidByProduct[s] || 0}/${n}`).join(", ") || "-"}`,
     `Conversion by source (requests with a Stripe-confirmed payment): ${list(k.bySource).map(([s, n]) => `${s} ${k.paidBySource[s] || 0}/${n} (${Math.round(100 * (k.paidBySource[s] || 0) / n)}%)`).join(", ") || "-"} · clinic visits are paid at the clinic, so mark them "completed" to count them`,
   ].join("\n");

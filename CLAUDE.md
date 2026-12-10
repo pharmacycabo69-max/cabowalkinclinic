@@ -217,4 +217,5 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - `iv-athletic` is "IV Athletic Recovery" again (the live name); "muscle recovery" is only in the title, H1 and copy. This replaces the V20 rename.
 - Photos: `images/iv/photo/` (8 Unsplash ambience photos, owner-approved download, no people shown as team). The old AI drip images are no longer used. Widget files `assets/iv/iv.v7.js`, `iv.v4.css`.
 - Group counter shows total / 50% deposit / balance ($714 / $357 / $357); the deposit is still charged only after the team confirms.
+- Landing page of a booking (V19 `src.entry`) is stored only with env `LANDING_STATS=on`. Off: it ties a page such as the hangover one to a patient, so it needs the owner's OK.
 - Report and internal formula register: `.private/v21/`.
