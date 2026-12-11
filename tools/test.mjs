@@ -519,7 +519,7 @@ ok(/not a clinic payment/.test(r.body) && calls.length === 0, 'webhook: refunds 
     r = await fcall('GET', { ref: gref, sig: G.sign(getStore(), gref) });
     ok(r.code === 404, 'folio page: the group-deposit signature does not open the folio page');
     r = await fcall('GET', { ref: gref, sig: fsig });
-    ok(r.code === 401 && /Team sign-in required/.test(r.body) && !r.body.includes('Group Test') && !r.body.includes('1190') && r.headers['X-Robots-Tag'] === 'noindex, nofollow', 'folio page: a valid signed link without a staff session shows only the sign-in page (no patient data)');
+    ok(r.code === 401 && /Team sign-in required/.test(r.body) && !r.body.includes('Group Test') && !r.body.replaceAll(fsig, '').replaceAll(gref, '').includes('1190') && r.headers['X-Robots-Tag'] === 'noindex, nofollow', 'folio page: a valid signed link without a staff session shows only the sign-in page (no patient data)');
     r = await fcall('POST', { ref: gref, sig: fsig, action: 'state', state: 'confirmed' });
     ok(r.code === 401 && !(await loadRecord(getStore(), gref)).attention, 'folio page: POST without a session changes nothing');
     ok(S.safeNext('https://evil.test/') === '/api/staff' && S.safeNext('//evil.test') === '/api/staff' && S.safeNext(fpath) === fpath, 'staff sign-in: only internal team pages are valid destinations (no open redirect)');
