@@ -232,3 +232,11 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Hotel-doctor pages: booking card with photo, language, price and "Choose date & time"; style in `tools/doctor.css`, inlined by `doctor.mjs`, which now also writes the meta description.
 - `/iv-therapy/` title: "IV Therapy in Cabo San Lucas | Drips, Prices & Hotel Visits" (supersedes V16/V21; H1 unchanged).
 - `landing.mjs` always writes, whatever flag it gets. Re-run the generator order after it.
+
+## V24 (2026-12-10) — SEO with real Search Console data, patient safety copy (branch `dev/v24-seo`, restore tag `pre-v24` = 45a1788)
+- Search Console, 28 days to 2026-12-08: 45 clicks, 1,870 impressions, position 11.8. The www pages started to show about 2026-12-01; before that the site was hidden (removal request). Compare from that date on. Only 6 external links (doctosan.com, zonacomercial.com.mx, clinicascerca.com).
+- `/urgent-care-near-me-cabo-san-lucas/` is now built by `tools/landing.mjs` (title "Urgent Care in Cabo San Lucas | Walk-In Clinic Visit $99"). Never compare us with an ER or a ship (faster, cheaper): unsupported.
+- `/emergency-care-cabo/`: always 911 first. Never write "call us first" next to emergency symptoms (test guard). The rest of that page and `/ambulance-medical-transport-cabo/` (air ambulance, costs) is unverified and needs the owner and a clinical reviewer.
+- `/medical-concierge-cabo/` is the "concierge doctor" page for guests (linked from the footer, hotel doctor and the hotels page); `/hotel-concierge-medical-partnerships/` is for hotels only.
+- `/es/clinica-medica-cabo-san-lucas/` targets "consultorio médico"; `/es/` keeps "clínica médica". "Renovación de recetas" was removed from it (V8 rule).
+- 2026-12-10: sitemap resubmitted (56 pages), IndexNow triggered; manual indexing requests refused (daily quota).

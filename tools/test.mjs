@@ -856,6 +856,10 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
       for (const k of ['xray', 'lab']) ok(b.includes('href="' + bk + '?service=' + k + '" data-book="' + k + '"') && S[k].payment === 'quote', n + ': ' + k + ' is a quote, with the study already chosen');
       ok(b.indexOf('<img') > b.indexOf('data-book="lab"'), n + ': first photo comes after the options');
     } }
+  // V24: urgent care without ER comparisons, 911 first on the emergency page, no prescription renewals, concierge page linked
+  for (const { p, h } of live) ok(!/(faster|cheaper)[^<.]{0,40}(than )?(the|an?|a foreign) (ER|emergency room|ship)|Call us first; we triage|calling us first is usually|Renovaci[oó]n de recetas|beats the ER/i.test(h), p + ': no ER comparisons, "call us first" or prescription renewals');
+  ok(/call 911 or go to the nearest hospital first\. Do not wait for us\./.test(rd('emergency-care-cabo')), '/emergency-care-cabo/: 911 first');
+  ok(/<title>Urgent Care in Cabo San Lucas \|/.test(rd('urgent-care-near-me-cabo-san-lucas')) && /class="foot|<footer/.test(rd('')) && rd('').includes('href="/medical-concierge-cabo/"') && rd('home-doctor').includes('Concierge doctor guide'), 'urgent care title; concierge page linked from footer and hotel doctor');
   // V23: reviews (real, 5 stars on the public listing), blue IV row, descriptions
   for (const [p, lang] of [['', 'en'], ['es', 'es'], ['home-doctor', 'en'], ['es/medico-a-domicilio-cabo-san-lucas', 'es']]) { const h = rd(p), i = h.indexOf('id="reviews"'), b = h.slice(i, h.indexOf('</section>', i));
     ok(i > 0 && (b.match(/<li><figure>/g) || []).length >= 4 && b.includes(lang === 'es' ? 'Leer reseñas en Google' : 'Read reviews on Google') && /data-rv="-1"[^>]*aria-label=/.test(b) && /tabindex="0"/.test(b) && existsSync(join(root, 'assets/shared/reviews.v1.js')), '/' + p + '/: reviews: list, link to Google, accessible controls'); }
