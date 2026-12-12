@@ -850,11 +850,16 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   { const S = JSON.parse(readFileSync(join(root, 'api/_catalog.json'), 'utf8')).services;
     const ivMin = Math.min(...Object.keys(S).filter(k => k.startsWith('iv-') && k !== 'iv-group' && S[k].payment === 'deposit').map(k => S[k].price));
     for (const [pg, bk, ivp] of [['', '/book/', 'iv-therapy'], ['es', '/es/reservar/', 'es/sueros-iv-cabo']]) {
-      const b = block1(rd(pg)), n = '/' + pg, link = k => { const i = b.indexOf('<a class="hs-row" href="' + bk + '?service=' + k + '" data-book="' + k + '">'); return i < 0 ? '' : b.slice(i, b.indexOf('</a>', i)); };
-      for (const k of ['home-doctor', 'clinic-consult']) ok(link(k).includes('<small>$' + S[k].price + ' USD</small>') && link(k).lastIndexOf('<a ') === 0, n + ': ' + k + ' row books that service at the catalog price, with no link inside it');
-      ok(b.includes('href="/' + ivp + '/#iv-menu"') && b.includes(' $' + ivMin + ' USD</small>') && rd(ivp).includes('id="iv-menu"'), n + ': IV row opens the drip catalog, from $' + ivMin);
+      const b = block1(rd(pg)), n = '/' + pg, link = k => { const i = b.indexOf('<a class="hs-card" href="' + bk + '?service=' + k + '" data-book="' + k + '">'); return i < 0 ? '' : b.slice(i, b.indexOf('</a>', i)); };
+      for (const k of ['home-doctor', 'clinic-consult']) ok(link(k).includes('<small class="hs-cp">$' + S[k].price + ' USD</small>') && link(k).lastIndexOf('<a ') === 0, n + ': ' + k + ' card books that service at the catalog price, with no link inside it');
+      ok(b.includes('<a class="hs-card hs-card--iv" href="/' + ivp + '/#iv-menu">') && b.includes(' $' + ivMin + ' USD</small>') && rd(ivp).includes('id="iv-menu"'), n + ': IV card opens the drip catalog, from $' + ivMin);
       for (const k of ['xray', 'lab']) ok(b.includes('href="' + bk + '?service=' + k + '" data-book="' + k + '"') && S[k].payment === 'quote', n + ': ' + k + ' is a quote, with the study already chosen');
-      ok(b.indexOf('<img') > b.indexOf('data-book="lab"'), n + ': first photo comes after the options');
+      ok(b.includes('href="' + (pg ? '/es/videoconsulta-medica/' : '/video-doctor-consultation/') + '"') && b.includes('$' + S['video-consult'].price + ' USD') && !/data-book="video/.test(b), n + ': video visit links to its page at the catalog price, never a payment');
+      // V27: the hero photo is the real Dr. Kevin (named, cédula); the IV card picture is labelled; no claims the owner has not confirmed
+      ok(/<figure class="hs-doc"><img [^>]*dr-kevin-cutout-600\.webp[^>]*alt="Dr\. Kevin Gonz&aacute;lez Adame[^"]*"[\s\S]*?C&eacute;dula 14796516/.test(b), n + ': hero photo is Dr. Kevin, named, with his cédula');
+      ok(/hs-card--iv"[^>]*><span class="hs-ph"><img [^>]*><i class="hs-il"[^>]*>(Illustration|Ilustraci&oacute;n)<\/i>/.test(b), n + ': IV card picture carries the Illustration label');
+      ok(!/same-day|mismo d[ií]a|fast response|60.{1,9}90|insurance accepted|aceptamos seguros|500\+|4\.9\b|immediate|inmediat/i.test(b.replace(/<[^>]+>/g, ' ')), n + ': first block makes no arrival-time, same-day, insurance-accepted or invented-rating claims');
+      ok(/(Subject to verification|Sujeto a verificaci&oacute;n)/.test(b) && new RegExp('class="hs-bar"[\\s\\S]*href="tel:\\+526242261023"[\\s\\S]*wa\\.me/5216242261023[\\s\\S]*href="' + bk + '" data-book=""').test(b), n + ': insurance subject to verification; phone bar has call, WhatsApp and booking');
     } }
   // V25: branded IV illustrations are labelled; a price in an IV page title equals the catalog price
   { const { FICHAS } = await import('./drips.data.mjs'); const cat = JSON.parse(readFileSync(join(root, 'api/_catalog.json'), 'utf8')).services;
@@ -868,7 +873,9 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   for (const [p, lang] of [['', 'en'], ['es', 'es'], ['home-doctor', 'en'], ['es/medico-a-domicilio-cabo-san-lucas', 'es']]) { const h = rd(p), i = h.indexOf('id="reviews"'), b = h.slice(i, h.indexOf('</section>', i));
     ok(i > 0 && (b.match(/<li><figure>/g) || []).length >= 4 && b.includes(lang === 'es' ? 'Leer reseñas en Google' : 'Read reviews on Google') && /data-rv="-1"[^>]*aria-label=/.test(b) && /tabindex="0"/.test(b) && existsSync(join(root, 'assets/shared/reviews.v1.js')), '/' + p + '/: reviews: list, link to Google, accessible controls'); }
   for (const { p, h } of live) ok(!/Christina V\.|Lorenzo V\.|Google review &middot; (January|February|March|April|May|June|July|August|September|October|November|December)/.test(h), p + ': only reviews checked on the public listing, without dates');
-  ok(/View IV drips &amp; prices/.test(block1(rd(''))) && /Ver sueros IV y precios/.test(block1(rd('es'))) && /\.hs-iv\{background:#1c5f9b\}/.test(rd('')), 'home: IV row is solid blue and says what it opens');
+  ok(/Explore IV Menu/.test(block1(rd(''))) && /Ver sueros IV/.test(block1(rd('es'))), 'home: IV card says what it opens');
+  ok(/<title>Cabo Walk-In Clinic \| Doctors &amp; IV Therapy in Cabo San Lucas<\/title>/.test(rd('')) && /<h1 id="h1">Medical Care <span>in Los Cabos<\/span><\/h1>/.test(rd('')) && /<h1 id="h1">Atenci&oacute;n m&eacute;dica <span>en Los Cabos<\/span><\/h1>/.test(rd('es')), 'home: V27 title and H1 (owner prompt)');
+  for (const [p, ids] of [['', ['services', 'team', 'why', 'iv-list', 'hotel-care', 'insurance', 'reviews', 'location']], ['es', ['precios', 'equipo', 'why', 'iv-list', 'hotel-care', 'seguros', 'reviews', 'location']]]) { const h = rd(p), at = ids.map(i => h.indexOf('id="' + i + '"')); ok(at.every((x, i) => x > 0 && (!i || x > at[i - 1])), '/' + p + ': V27 section order ' + ids.join(' > ')); }
   for (const p of ['medico-a-domicilio-cabo-san-lucas', 'sueros-iv-cabo']) ok(block1(rd('es')).includes('href="/es/' + p + '/"'), '/es/: first block links to /es/' + p + '/');
 }
 
