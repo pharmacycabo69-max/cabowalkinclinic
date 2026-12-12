@@ -92,7 +92,7 @@ for (const { p, h } of live) {
 // ---------- 1a3. V13 IV pages: owner title, worked group examples, audiences, no invented durations ----------
 {
   const iv = readFileSync(join(root, 'iv-therapy/index.html'), 'utf8');
-  ok(iv.includes('<title>IV Therapy in Cabo San Lucas | Drips, Prices &amp; Hotel Visits</title>') && /<h1[^>]*>Mobile IV Therapy <em>in Cabo San Lucas<\/em><\/h1>/.test(iv), '/iv-therapy/: V23 title, V21 H1');
+  ok(iv.includes('<title>IV Therapy &amp; IV Drips in Cabo San Lucas | Prices &amp; Hotel Visits</title>') && /<h1[^>]*>Mobile IV Therapy <em>in Cabo San Lucas<\/em><\/h1>/.test(iv), '/iv-therapy/: V23 title, V21 H1');
   { const first = iv.slice(iv.indexOf('<main'), iv.indexOf('</section>', iv.indexOf('<main')));
     ok(/Tourist Corridor or San José del Cabo/.test(first) && /href="#iv-menu">Explore IV drips/.test(first) && /href="\/group-iv-therapy-los-cabos\/">Groups of 6\+/.test(first) && first.length < 3400, '/iv-therapy/: V21 short first block: coverage, price, catalog button, groups as a secondary link'); }
   ok(/Can I book mobile IV therapy for a group staying at a villa\?/.test(iv) && /NAD\+ keeps its \$279 price and does not count toward the 6/.test(iv) && /50% deposit is requested only after we confirm/.test(iv), '/iv-therapy/: group villa FAQ matches the group policy (6+, $119, NAD+ excluded, 50% deposit after confirmation)');
@@ -121,7 +121,7 @@ for (const { p, h } of live) {
   ok(!/gtag\([^)]*items|cwcTrack\([^)]*(items|drip|k\b)/.test(js), 'IV widget: drip choices never passed to analytics');
   for (const p of ['iv-therapy', 'group-iv-therapy-los-cabos', 'es/sueros-iv-cabo', 'es/sueros-iv-para-grupos-cabo']) {
     const h = readFileSync(join(root, p, 'index.html'), 'utf8');
-    ok(h.includes('/assets/iv/iv.v7.js') && h.includes('/assets/iv/iv.v4.css'), `/${p}/: IV widget assets loaded`);
+    ok(h.includes('/assets/iv/iv.v8.js') && h.includes('/assets/iv/iv.v5.css'), `/${p}/: IV widget assets loaded`);
     ok(!/images\/iv\/(?!photo\/)/.test(h) && !/beauty-glow/.test(h + js), `/${p}/: no AI pictures of drips or people`);
   }
 }
@@ -856,6 +856,10 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
       for (const k of ['xray', 'lab']) ok(b.includes('href="' + bk + '?service=' + k + '" data-book="' + k + '"') && S[k].payment === 'quote', n + ': ' + k + ' is a quote, with the study already chosen');
       ok(b.indexOf('<img') > b.indexOf('data-book="lab"'), n + ': first photo comes after the options');
     } }
+  // V25: branded IV illustrations are labelled; a price in an IV page title equals the catalog price
+  { const { FICHAS } = await import('./drips.data.mjs'); const cat = JSON.parse(readFileSync(join(root, 'api/_catalog.json'), 'utf8')).services;
+    for (const [k, f] of Object.entries(FICHAS)) { const m = f.title.match(/\$(\d+)/); ok(!m || +m[1] === cat[k].price, f.url + ': title price equals the catalog (' + (m ? m[1] : '-') + ')'); }
+    for (const p of ['iv-therapy', 'es/sueros-iv-cabo', 'iv-therapy/nad-plus']) { const h = rd(p); const n = (h.match(/images\/iv\/photo\/brand\//g) || []).length; ok(n > 0 && !/<figure[^>]*>(?:(?!<\/figure>)[\s\S])*photo\/brand\/(?:(?!<\/figure>)[\s\S])*<\/figure>/.test(h.replace(/<figure[^>]*>(?:(?!<\/figure>)[\s\S])*?<figcaption>(Illustration|Ilustraci[oó]n)<\/figcaption><\/figure>/g, '')), '/' + p + '/: every branded IV picture carries the Illustration label'); } }
   // V24: urgent care without ER comparisons, 911 first on the emergency page, no prescription renewals, concierge page linked
   for (const { p, h } of live) ok(!/(faster|cheaper)[^<.]{0,40}(than )?(the|an?|a foreign) (ER|emergency room|ship)|Call us first; we triage|calling us first is usually|Renovaci[oó]n de recetas|beats the ER/i.test(h), p + ': no ER comparisons, "call us first" or prescription renewals');
   ok(/call 911 or go to the nearest hospital first\. Do not wait for us\./.test(rd('emergency-care-cabo')), '/emergency-care-cabo/: 911 first');

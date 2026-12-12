@@ -240,3 +240,10 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - `/medical-concierge-cabo/` is the "concierge doctor" page for guests (linked from the footer, hotel doctor and the hotels page); `/hotel-concierge-medical-partnerships/` is for hotels only.
 - `/es/clinica-medica-cabo-san-lucas/` targets "consultorio médico"; `/es/` keeps "clínica médica". "Renovación de recetas" was removed from it (V8 rule).
 - 2026-12-10: sitemap resubmitted (56 pages), IndexNow triggered; manual indexing requests refused (daily quota).
+
+## V25 (2026-12-11) — IV catalog photos with the brand (branch `dev/v25-iv-fotos`, restore tag `pre-v25` = a8b9480)
+- Owner sent 8 branded IV pictures (AI illustrations: IV bag with the drip name, terrace facing the Arch). Used for the 7 catalog drips that match; **Energy & B12 and Myers' Cocktail are not in the catalog: their pictures are not used.** Immune Support had none: a variant of the Hydration picture with an "Immune Support" label was made. Sources in `.private/v25/src/`; built by `.private/v25/make.mjs` into `images/iv/photo/brand/<name>-480|960.webp` (square 960×960). The V21 Unsplash photos stay for cached pages.
+- Every branded picture carries an "Illustration"/"Ilustración" label (test guard). They do not show our clinic, team or a real formula; never present them as real photos.
+- Catalog cards: 2 per row on phones (from 320 px), 3 from 700 px, 4 from 1100 px; square photos; blue booking button `#1c5f9b`. Assets `assets/iv/iv.v5.css` and `iv.v8.js` (v4/v7 kept).
+- `/iv-therapy/` title "IV Therapy & IV Drips in Cabo San Lucas | Prices & Hotel Visits"; FAQs "Is an IV drip the same as IV therapy?" and "IV hydration near me". Detail page titles show the catalog price (test: price in a title equals the catalog).
+- Switching branches in the dev worktree drops the two legacy `?` files from the index: re-add them (`update-index --add --cacheinfo`, `--skip-worktree`) before every commit and check `git diff --cached --name-status` has no `D`.

@@ -1,33 +1,34 @@
 // IV catalog copy (V12). Prices, names and group rules come from api/_catalog.json; this file holds only descriptions.
 // Rules: no ingredients or infusion times until the medical team approves them; no cure, prevention or cosmetic claims;
 // glutathione: true ONLY after the medical team confirms in writing that the formula contains it (V20: none confirmed).
-// desc: one sentence that tells this drip apart. comp: only what the clinic already states (compare table). Photos: real, free-licence
-// (Unsplash) ambience pictures; they do not show our clinic or team. Credits: .private/v21/FOTOS.md.
+// desc: one sentence that tells this drip apart. comp: only what the clinic already states (compare table).
+// Photos (V25, owner 2026-12-11): branded illustrations (AI), shown with an "Illustration" label. They show an IV bag with the
+// drip name, not our clinic, team or a real formula. The V21 Unsplash photos stay in images/iv/photo/ for cached pages.
 export const DRIPS = {
-  'iv-hydration': { cat: 'hydration', photo: 'hydration', img: '/images/iv/photo/hydration-960.webp', w: 960, h: 640,
-    en: { best: 'Sun, heat or a long beach day', desc: 'IV fluids and electrolytes after sun, heat or a long beach day.', comp: 'IV fluids and electrolytes', alt: 'Beach loungers under umbrellas beside palm trees' },
-    es: { best: 'Sol, calor o un día largo de playa', desc: 'Líquidos y electrolitos después del sol, el calor o un día largo de playa.', comp: 'Líquidos y electrolitos', alt: 'Camastros con sombrillas junto a palmeras' } },
-  'iv-recovery': { cat: 'hydration', photo: 'recovery', img: '/images/iv/photo/recovery-960.webp', w: 960, h: 640,
-    en: { best: 'The morning after a celebration', desc: 'Rehydration for the morning after a celebration.', comp: 'IV fluids, for rehydration', alt: 'Hotel bed facing the sea through open curtains' },
-    es: { best: 'La mañana después de una celebración', desc: 'Rehidratación para la mañana después de una celebración.', comp: 'Líquidos, para rehidratar', alt: 'Cama de hotel con vista al mar' } },
-  'iv-immune': { cat: 'wellness', photo: 'immune', img: '/images/iv/photo/immune-960.webp', w: 960, h: 640,
-    en: { best: 'Feeling run-down on your trip', desc: 'A vitamin drip for when you feel run-down. It does not prevent or treat infections.', comp: 'Vitamins', alt: 'Villa lounge with large windows over the sea at sunset' },
-    es: { best: 'Si te sientes cansado durante el viaje', desc: 'Suero de vitaminas para cuando te sientes cansado. No previene ni trata infecciones.', comp: 'Vitaminas', alt: 'Sala de villa con ventanales al mar al atardecer' } },
-  'iv-postflight': { cat: 'travel', photo: 'post-flight', img: '/images/iv/photo/post-flight-960.webp', w: 960, h: 640,
-    en: { best: 'Arriving after a long flight', desc: 'Rehydration for the day you land after a long flight.', comp: 'IV fluids, for rehydration', alt: 'Suitcase beside a bright hotel window' },
-    es: { best: 'Al llegar de un vuelo largo', desc: 'Rehidratación para el día que llegas de un vuelo largo.', comp: 'Líquidos, para rehidratar', alt: 'Maleta junto a la ventana de un hotel' } },
-  'iv-glow': { cat: 'wellness', glutathione: false, photo: 'glow', img: '/images/iv/photo/glow-960.webp', w: 960, h: 640,
-    en: { best: 'Spa and self-care days', desc: 'A vitamin drip for a spa or rest day. No cosmetic results are promised.', comp: 'Vitamins', alt: 'Rolled towel, candle and tulips in a spa' },
-    es: { best: 'Días de spa y descanso', desc: 'Suero de vitaminas para un día de spa o descanso. No prometemos resultados estéticos.', comp: 'Vitaminas', alt: 'Toalla, vela y tulipanes en un spa' } },
-  'iv-athletic': { cat: 'travel', photo: 'athletic', img: '/images/iv/photo/athletic-960.webp', w: 960, h: 640,
-    en: { best: 'After golf, hiking or a workout', desc: 'IV fluids and electrolytes after golf, hiking or a workout.', comp: 'IV fluids and electrolytes', alt: 'Golf bag on the green at the end of the day' },
-    es: { best: 'Después de golf, caminata o ejercicio', desc: 'Líquidos y electrolitos después de golf, caminata o ejercicio.', comp: 'Líquidos y electrolitos', alt: 'Bolsa de golf en el campo al final del día' } },
-  'iv-total-wellness': { cat: 'wellness', photo: 'total-wellness', img: '/images/iv/photo/total-wellness-960.webp', w: 960, h: 640,
-    en: { best: 'A general wellness drip', desc: 'A wellness drip whose formula the physician confirms for you.', comp: 'Confirmed by the physician', alt: 'Private villa pool with palm trees' },
-    es: { best: 'Un suero de bienestar general', desc: 'Suero de bienestar con una fórmula que el médico confirma para ti.', comp: 'La confirma el médico', alt: 'Alberca de una villa con palmeras' } },
-  'iv-nad': { cat: 'advanced', photo: 'nad', img: '/images/iv/photo/nad-960.webp', w: 960, h: 640,
-    en: { best: 'After a medical screening', desc: 'An NAD+ infusion, given only after a medical screening.', comp: 'NAD+', alt: 'Quiet sitting room with arched windows over the sea' },
-    es: { best: 'Tras valoración médica', desc: 'Infusión de NAD+, solo después de una valoración médica.', comp: 'NAD+', alt: 'Sala tranquila con ventanal al mar' } },
+  'iv-hydration': { cat: 'hydration', photo: 'brand/hydration', img: '/images/iv/photo/brand/hydration-960.webp', w: 960, h: 960,
+    en: { best: 'Sun, heat or a long beach day', desc: 'IV fluids and electrolytes after sun, heat or a long beach day.', comp: 'IV fluids and electrolytes', alt: 'Illustration: Hydration IV IV bag with the Cabo Walk-In Clinic label, on a terrace facing the Arch' },
+    es: { best: 'Sol, calor o un día largo de playa', desc: 'Líquidos y electrolitos después del sol, el calor o un día largo de playa.', comp: 'Líquidos y electrolitos', alt: 'Ilustración: bolsa de suero Hidratación con la etiqueta de Cabo Walk-In Clinic, en una terraza frente al Arco' } },
+  'iv-recovery': { cat: 'hydration', photo: 'brand/recovery', img: '/images/iv/photo/brand/recovery-960.webp', w: 960, h: 960,
+    en: { best: 'The morning after a celebration', desc: 'Rehydration for the morning after a celebration.', comp: 'IV fluids, for rehydration', alt: 'Illustration: Hangover Recovery IV bag with the Cabo Walk-In Clinic label, on a terrace facing the Arch' },
+    es: { best: 'La mañana después de una celebración', desc: 'Rehidratación para la mañana después de una celebración.', comp: 'Líquidos, para rehidratar', alt: 'Ilustración: bolsa de suero Recuperación con la etiqueta de Cabo Walk-In Clinic, en una terraza frente al Arco' } },
+  'iv-immune': { cat: 'wellness', photo: 'brand/immune', img: '/images/iv/photo/brand/immune-960.webp', w: 960, h: 960,
+    en: { best: 'Feeling run-down on your trip', desc: 'A vitamin drip for when you feel run-down. It does not prevent or treat infections.', comp: 'Vitamins', alt: 'Illustration: Immune Support IV bag with the Cabo Walk-In Clinic label, on a terrace facing the Arch' },
+    es: { best: 'Si te sientes cansado durante el viaje', desc: 'Suero de vitaminas para cuando te sientes cansado. No previene ni trata infecciones.', comp: 'Vitaminas', alt: 'Ilustración: bolsa de suero Apoyo inmune con la etiqueta de Cabo Walk-In Clinic, en una terraza frente al Arco' } },
+  'iv-postflight': { cat: 'travel', photo: 'brand/post-flight', img: '/images/iv/photo/brand/post-flight-960.webp', w: 960, h: 960,
+    en: { best: 'Arriving after a long flight', desc: 'Rehydration for the day you land after a long flight.', comp: 'IV fluids, for rehydration', alt: 'Illustration: Post-Flight Recovery IV bag with the Cabo Walk-In Clinic label, on a terrace facing the Arch' },
+    es: { best: 'Al llegar de un vuelo largo', desc: 'Rehidratación para el día que llegas de un vuelo largo.', comp: 'Líquidos, para rehidratar', alt: 'Ilustración: bolsa de suero Post-vuelo con la etiqueta de Cabo Walk-In Clinic, en una terraza frente al Arco' } },
+  'iv-glow': { cat: 'wellness', glutathione: false, photo: 'brand/glow', img: '/images/iv/photo/brand/glow-960.webp', w: 960, h: 960,
+    en: { best: 'Spa and self-care days', desc: 'A vitamin drip for a spa or rest day. No cosmetic results are promised.', comp: 'Vitamins', alt: 'Illustration: Beauty Glow IV bag with the Cabo Walk-In Clinic label, on a terrace facing the Arch' },
+    es: { best: 'Días de spa y descanso', desc: 'Suero de vitaminas para un día de spa o descanso. No prometemos resultados estéticos.', comp: 'Vitaminas', alt: 'Ilustración: bolsa de suero Glow con la etiqueta de Cabo Walk-In Clinic, en una terraza frente al Arco' } },
+  'iv-athletic': { cat: 'travel', photo: 'brand/athletic', img: '/images/iv/photo/brand/athletic-960.webp', w: 960, h: 960,
+    en: { best: 'After golf, hiking or a workout', desc: 'IV fluids and electrolytes after golf, hiking or a workout.', comp: 'IV fluids and electrolytes', alt: 'Illustration: Athletic Recovery IV bag with the Cabo Walk-In Clinic label, on a terrace facing the Arch' },
+    es: { best: 'Después de golf, caminata o ejercicio', desc: 'Líquidos y electrolitos después de golf, caminata o ejercicio.', comp: 'Líquidos y electrolitos', alt: 'Ilustración: bolsa de suero Recuperación deportiva con la etiqueta de Cabo Walk-In Clinic, en una terraza frente al Arco' } },
+  'iv-total-wellness': { cat: 'wellness', photo: 'brand/total-wellness', img: '/images/iv/photo/brand/total-wellness-960.webp', w: 960, h: 960,
+    en: { best: 'A general wellness drip', desc: 'A wellness drip whose formula the physician confirms for you.', comp: 'Confirmed by the physician', alt: 'Illustration: Total Wellness IV bag with the Cabo Walk-In Clinic label, on a terrace facing the Arch' },
+    es: { best: 'Un suero de bienestar general', desc: 'Suero de bienestar con una fórmula que el médico confirma para ti.', comp: 'La confirma el médico', alt: 'Ilustración: bolsa de suero Total Wellness con la etiqueta de Cabo Walk-In Clinic, en una terraza frente al Arco' } },
+  'iv-nad': { cat: 'advanced', photo: 'brand/nad', img: '/images/iv/photo/brand/nad-960.webp', w: 960, h: 960,
+    en: { best: 'After a medical screening', desc: 'An NAD+ infusion, given only after a medical screening.', comp: 'NAD+', alt: 'Illustration: NAD+ IV bag with the Cabo Walk-In Clinic label, on a terrace facing the Arch' },
+    es: { best: 'Tras valoración médica', desc: 'Infusión de NAD+, solo después de una valoración médica.', comp: 'NAD+', alt: 'Ilustración: bolsa de suero NAD+ con la etiqueta de Cabo Walk-In Clinic, en una terraza frente al Arco' } },
 };
 
 export const UI = {
