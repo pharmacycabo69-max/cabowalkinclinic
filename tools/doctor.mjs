@@ -29,8 +29,8 @@ const T = {
     file: 'home-doctor/index.html', bookPage: '/book/', cred: '/about/#team',
     desc: `An English-speaking doctor visits your hotel, villa or home in Los Cabos for ${P.home} USD, tax included. Choose a date online; we confirm hotel access and the time.`,
     eye: 'English-speaking &middot; Los Cabos',
-    h1: 'Hotel Doctor &amp; House Calls <em>in Cabo San Lucas</em>',
-    lead: 'Need a doctor to come to your hotel in Cabo San Lucas? We visit hotels, villas and homes across Los Cabos, from Cabo San Lucas to San Jos&eacute; del Cabo.',
+    h1: 'Home &amp; Hotel Doctor <em>in Cabo San Lucas</em>',
+    lead: 'Need a home doctor or a doctor at your hotel in Cabo San Lucas? We visit hotels, villas and homes across Los Cabos, from Cabo San Lucas to San Jos&eacute; del Cabo.',
     kevin: 'Dr. Kevin Gonz&aacute;lez Adame', kRoleS: 'Physician &middot; License', langs: 'English and Spanish', byAv: 'Doctors are assigned by availability.', date: `Choose date &amp; time &middot; ${P.home}`, kevinLink: 'See credentials', kevinAlt: 'Dr. Kevin Gonz&aacute;lez Adame in Cabo Walk-In Clinic scrubs',
     perVisit: 'USD per visit, tax included',
     book: `Book a doctor visit &middot; ${P.home}`, ask: 'Ask about my hotel', waText: 'Hi! I would like a doctor to visit me. Does my hotel allow it? My hotel is: ',
@@ -59,6 +59,7 @@ const T = {
     faqs: [
       ['Can an English-speaking doctor come to my hotel in Cabo?', 'Yes, where the hotel allows it. Our doctors speak English and visit hotels, resorts, villas, condos and private homes in Cabo San Lucas, the Tourist Corridor and San Jos&eacute; del Cabo. Some hotels need prior authorization or do not admit outside providers, so we confirm access with you before the visit.'],
       ['How much does a hotel doctor cost in Cabo San Lucas?', `${P.home} USD per visit, tax included, paid by card when you book online. Medicines, tests and supplies are quoted before they are given.`],
+      ['Is a home doctor the same as a hotel doctor or a house call?', `Yes. All three mean a licensed doctor comes to where you are staying: your hotel room, villa, condo or home in Los Cabos. It is ${P.home} USD per visit, tax included.`],
       ['When is my visit confirmed?', 'When our team tells you so by WhatsApp or phone, after checking hotel access and the doctor&rsquo;s schedule. The payment receipt alone is not a confirmed visit.'],
       ['How fast can a doctor arrive?', 'It depends on where you are staying, traffic and the doctor&rsquo;s schedule. We confirm the visit time with you; we do not promise immediate arrival.'],
       ['Do I need to ask the front desk before booking?', 'No. Book first and tell us your hotel and room number; we coordinate access with the front desk or security. Some resorts ask guests to let the front desk know a doctor is coming.'],

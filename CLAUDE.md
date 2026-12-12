@@ -247,3 +247,6 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Catalog cards: 2 per row on phones (from 320 px), 3 from 700 px, 4 from 1100 px; square photos; blue booking button `#1c5f9b`. Assets `assets/iv/iv.v5.css` and `iv.v8.js` (v4/v7 kept).
 - `/iv-therapy/` title "IV Therapy & IV Drips in Cabo San Lucas | Prices & Hotel Visits"; FAQs "Is an IV drip the same as IV therapy?" and "IV hydration near me". Detail page titles show the catalog price (test: price in a title equals the catalog).
 - Switching branches in the dev worktree drops the two legacy `?` files from the index: re-add them (`update-index --add --cacheinfo`, `--skip-worktree`) before every commit and check `git diff --cached --name-status` has no `D`.
+
+## V26 (2026-12-11) — titles for the niches (branch `dev/v26-seo`)
+- `/home-doctor/` had no "home doctor" text: title "Home & Hotel Doctor in Cabo San Lucas | House Calls in English", H1 "Home & Hotel Doctor in Cabo San Lucas", FAQ "Is a home doctor the same as a hotel doctor or a house call?". `/lab-tests/` title "Lab Tests in Cabo San Lucas | Blood Work at Hotel or Clinic". `/english-speaking-doctor-san-jose-del-cabo/` title ends "Home & Hotel Visits". `/iv-therapy/` FAQ "Can I get IV therapy at my hotel or villa?".

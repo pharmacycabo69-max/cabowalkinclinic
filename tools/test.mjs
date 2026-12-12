@@ -83,8 +83,8 @@ for (const { p, h } of live) {
     }
   }
   const hd = readFileSync(join(root, 'home-doctor/index.html'), 'utf8');
-  ok(hd.includes('<title>Hotel Doctor in Cabo San Lucas | English-Speaking House Calls</title>') && /<h1[^>]*>Hotel Doctor &amp; House Calls <em>in Cabo San Lucas<\/em><\/h1>/.test(hd), '/home-doctor/: V16 title, V18 H1');
-  ok(/Need a doctor to come to your hotel in Cabo San Lucas\?/.test(hd) && /data-book="home-doctor">(<svg[\s\S]*?<\/svg>)?Book a doctor visit &middot; \$189/.test(hd) && !/arrival window|main symptoms|We handle access/.test(hd), '/home-doctor/: V19 first block (hotel, price, Book a doctor visit), no arrival window');
+  ok(hd.includes('<title>Home &amp; Hotel Doctor in Cabo San Lucas | House Calls in English</title>') && /<h1[^>]*>Home &amp; Hotel Doctor <em>in Cabo San Lucas<\/em><\/h1>/.test(hd), '/home-doctor/: V16 title, V18 H1');
+  ok(/Need a home doctor or a doctor at your hotel in Cabo San Lucas\?/.test(hd) && /data-book="home-doctor">(<svg[\s\S]*?<\/svg>)?Book a doctor visit &middot; \$189/.test(hd) && !/arrival window|main symptoms|We handle access/.test(hd), '/home-doctor/: V19 first block (hotel, price, Book a doctor visit), no arrival window');
   ok(/aria-labelledby="hl-t"/.test(hd) && /Call 911 or go to a hospital instead/.test(hd) && (hd.match(/href="\/(english-speaking-doctor-cabo-san-lucas|english-speaking-doctor-san-jose-del-cabo|after-hours-weekend-doctor-cabo|doctor-near-cabo-san-lucas-cruise-port)\/"/g) || []).length >= 4, '/home-doctor/: limits (hospital) and home-doctor cluster links');
   ok(hd.includes('$189') && !/immediate arrival(?! )|guaranteed|any hour/i.test(hd.replaceAll('we do not promise immediate arrival', '')), '/home-doctor/: $189, no immediate/guaranteed promises');
 }

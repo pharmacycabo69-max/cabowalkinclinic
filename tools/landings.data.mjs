@@ -134,7 +134,7 @@ export const PAGES = [
   },
   {
     path: '/lab-tests/', svc: 'lab', bookLabel: 'Request a lab quote', stickyLabel: 'Get a lab quote',
-    title: 'Blood Tests in Cabo San Lucas | Hotel or Clinic, Quote First',
+    title: 'Lab Tests in Cabo San Lucas | Blood Work at Hotel or Clinic',
     eyebrow: 'Laboratory services &middot; Cabo San Lucas',
     h1: 'Blood tests in Cabo, <em>at your hotel or our clinic</em>',
     lead: 'A nurse takes your sample at your hotel, villa or our downtown clinic; samples are processed by a partner laboratory. Price, preparation and result time are confirmed before the draw.',
