@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fixMaps } from './maps.mjs'; // V28: Maps links by intent (directions / listing / review)
 import { CLARA_IC } from './clara-icon.mjs'; // V28: Clara button in the mobile bar
+import { menu } from './menu.mjs'; // V28.1: mobile panel + desktop mega menu
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const vercel = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
@@ -101,12 +102,12 @@ export function chrome(path, lang) {
   const t = T[lang];
   const other = lang === 'en' ? (PAIRS[path] || (/^\/iv-therapy\/|iv-drip|-iv-los-cabos/.test(path) ? '/es/sueros-iv-cabo/' : '/es/')) : (ES2EN[path] || '/');
   const cur = (href) => (href === path ? ' aria-current="page"' : '');
-  const svcLinks = t.svc.map(([h, n, d, p]) => `<a href="${h}"${cur(h)}><b>${n}</b><small>${d}${p ? ` &middot; <span class="pr">${p}</span>` : ''}</small></a>`).join('');
   const util = `<div class="utilbar"><div class="wrap"><span class="ub-st" data-open-status><span class="open-dot" aria-hidden="true"></span><span class="st">${t.status}</span></span><span class="ub-sep" aria-hidden="true">|</span><a class="ub-addr" href="${MAPS}" target="_blank" rel="noopener">${I.pin}${t.addr}</a><a href="tel:+526242261023">${I.phone}+52 624 226 1023</a><a class="ub-lang" href="${other}" hreflang="${t.langCode}" lang="${t.langCode}">${t.lang}</a></div></div>`;
+  const mm = menu(path, lang, other, t.lang, t.langCode);
   const header = `<header class="top"><div class="wrap">
 <a class="brand cwc-logo" href="${lang === 'es' ? '/es/' : '/'}" aria-label="${t.home}"><span>CABO</span><span class="cwc-logo-cross" aria-hidden="true">${CROSS}</span><span>WALK-IN CLINIC</span></a>
-<nav class="main" id="site-nav" aria-label="${t.navLabel}"><div class="nav-svc"><button type="button" aria-expanded="false" aria-controls="svc-panel">${t.services}</button><div class="svc-panel" id="svc-panel">${svcLinks}</div></div><a href="${t.links.doctors}">${t.doctors}</a><a href="${t.links.insurance}"${cur(t.links.insurance)}>${t.insurance}</a><a href="${t.links.location}">${t.location}</a></nav><div class="hdr-actions">${path === '/' || path === '/es/' ? `<a class="hdr-lang" href="${other}" hreflang="${t.langCode}" lang="${t.langCode}" aria-label="${t.lang}">${t.langCode.toUpperCase()}</a>` : ''}<a class="btn hdr-book" href="${t.links.book}" data-book="">${t.book}</a><button class="nav-toggle" type="button" aria-label="${t.menu}" aria-expanded="false" aria-controls="site-nav"><span class="nt-bars" aria-hidden="true"></span><span class="nt-label">${t.menu}</span></button></div>
-</div></header>`;
+${mm.nav}<div class="hdr-actions">${path === '/' || path === '/es/' ? `<a class="hdr-lang" href="${other}" hreflang="${t.langCode}" lang="${t.langCode}" aria-label="${t.lang}">${t.langCode.toUpperCase()}</a>` : ''}${mm.clara}<a class="btn hdr-book" href="${t.links.book}" data-book="">${t.book}</a><button class="nav-toggle" type="button" aria-label="${t.menu}" aria-expanded="false" aria-controls="mm"><span class="nt-bars" aria-hidden="true"></span><span class="nt-label">${t.menu}</span></button></div>
+</div>${mm.panel}</header>`;
   const f = t.foot;
   const col = (h, links) => `<div><h2 class="ft-h">${h}</h2><p>${links.map(([u, n]) => `<a href="${u}">${n}</a>`).join('<br>')}</p></div>`;
   const footer = `<footer class="site"><div class="wrap">
@@ -149,7 +150,7 @@ export function applyChrome(html, path) {
   } else h = h.replace('</head>', `<link rel="stylesheet" href="/assets/shared/${BUNDLE}">\n</head>`);
   if (!h.includes('source-serif-4-600-latin.woff2" as="font"')) h = h.replace(`<link rel="stylesheet" href="/assets/shared/${BUNDLE}">`, `${HEAD_ADD.split('\n')[0]}\n<link rel="stylesheet" href="/assets/shared/${BUNDLE}">`);
   h = h.replace(/\n\n+(<link rel="stylesheet" href="\/assets\/shared\/cwc)/, '\n$1');
-  h = h.replace(/\/assets\/shared\/site\.v[2-4]\.js/g, '/assets/shared/site.v5.js').replace(/\/assets\/book\/book\.v1[0-7]\.js/g, '/assets/book/book.v18.js');
+  h = h.replace(/\/assets\/shared\/site\.v[2-5]\.js/g, '/assets/shared/site.v6.js').replace(/\/assets\/book\/book\.v1[0-7]\.js/g, '/assets/book/book.v18.js');
   // one clinic entity (V19): the structured data says the same phone and address as the page; one share image, without prices
   h = h.replace(/("telephone":\s*")\+5216242261023"/g, (_, a) => a + '+526242261023"').replace(/href="tel:\+5216242261023"/g, 'href="tel:+526242261023"')
     .replace(/("streetAddress":\s*")Francisco I\. Madero, Centro"/g, (_, a) => a + 'Francisco I. Madero S/N, Centro"')

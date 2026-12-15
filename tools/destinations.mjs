@@ -38,16 +38,21 @@ const ZONE_ALIAS = {
   'Los Cerritos · El Pescadero': ['cerritos', 'pescadero'],
 };
 
+// owner priorities (2026-12-14): shown first when the search is empty and on ties
+const PRIORITY = [/nobu/i, /hard rock/i, /pueblo bonito/i, /\briu\b/i, /pedregal/i, /quivira/i, /grand velas/i, /garza blanca/i, /villa la valencia/i, /montage/i, /solaz/i, /puerto los cabos/i, /^Corredor/i];
+const prio = (name, area) => { const i = PRIORITY.findIndex((r) => r.test(name) || (r.source === '^Corredor' && r.test(area)) || (r.source === 'puerto los cabos' && r.test(area))); return i < 0 ? 99 : i; };
 export function build(list) {
   const prev = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : { hotels: [] };
   const active = new Map(prev.hotels.map((h) => [h.id, h.active === true]));
+  const reqOff = new Set(prev.hotels.filter((h) => h.req === false).map((h) => h.id));
   const zones = [];
   for (const x of list) if (!zones.find((z) => z.a === x.area)) zones.push({ a: x.area, q: 0, al: ZONE_ALIAS[x.area] || [] });
-  for (const z of zones) z.q = list.filter((x) => x.area === z.a).every((x) => x.commercialMode === 'quote_first') ? 1 : 0;
+  for (const z of zones) { z.q = list.filter((x) => x.area === z.a).every((x) => x.commercialMode === 'quote_first') ? 1 : 0; z.pr = prio('', z.a); }
   const hotels = list.map((x) => ({ id: x.id, n: x.displayName, a: x.area, q: x.commercialMode === 'quote_first' ? 1 : 0, al: ALIAS[x.id] || [],
     // active stays as the owner set it in api/_destinations.json (the review file always says false)
-    active: active.get(x.id) === true }));
-  return { note: 'V28 directory. hotels[].active = owner-verified access, shown in production. Candidates (active false) never appear in production.', zones, hotels };
+    // req = a real place where guests can REQUEST a visit (access confirmed by the team afterwards); active = access verified by the owner
+    req: !reqOff.has(x.id), active: active.get(x.id) === true, pr: prio(x.displayName, x.area) }));
+  return { note: 'V28.1 directory. req = guests can request a visit there (searchable in production, access confirmed after the request). active = access verified by the owner (never set automatically). q = quote first (no online charge).', zones, hotels };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

@@ -834,7 +834,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   for (const { p, h } of live) {
     ok(!/"telephone":\s*"\+5216242261023"/.test(h) && !/"streetAddress":\s*"Francisco I\. Madero, Centro"/.test(h), p + ': structured data has the visible phone and address');
     ok(!/og-cabo\.jpg/.test(h), p + ': share image without old prices');
-    ok(/\/assets\/shared\/site\.v5\.js/.test(h), p + ': shared script v5 (booking bar)');
+    ok(/\/assets\/shared\/site\.v6\.js/.test(h), p + ': shared script v6 (menu panel, booking bar)');
   }
   ok(/is not confirmed yet/.test(rd('thanks')) && /todavía no está confirmada/.test(rd('thanks')) && /Payment received/.test(rd('thanks')), '/thanks/: payment received is not a confirmed visit (EN/ES)');
   ok(/at least 24 hours before/.test(rd('refund-policy')) && /24 horas o más/.test(rd('es/politica-de-reembolso')), 'refund policy: 24-hour rule EN/ES');
@@ -852,7 +852,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
     for (const [pg, bk, ivp] of [['', '/book/', 'iv-therapy'], ['es', '/es/reservar/', 'es/sueros-iv-cabo']]) {
       const b = block1(rd(pg)), n = '/' + pg, link = k => { const i = b.indexOf('<a class="hs-card" href="' + bk + '?service=' + k + '" data-book="' + k + '">'); return i < 0 ? '' : b.slice(i, b.indexOf('</a>', i)); };
       for (const k of ['home-doctor', 'clinic-consult']) ok(link(k).includes('<small class="hs-cp">$' + S[k].price + ' USD</small>') && link(k).lastIndexOf('<a ') === 0, n + ': ' + k + ' card books that service at the catalog price, with no link inside it');
-      ok(b.includes('<a class="hs-card hs-card--iv" href="/' + ivp + '/#iv-menu">') && b.includes(' $' + ivMin + ' USD</small>') && rd(ivp).includes('id="iv-menu"'), n + ': IV card opens the drip catalog, from $' + ivMin);
+      ok(b.includes('<a class="hs-card hs-card--iv" href="/' + ivp + '/#iv-menu" data-book="@iv">') && b.includes(' $' + ivMin + ' USD</small>') && rd(ivp).includes('id="iv-menu"'), n + ': IV card opens the drip catalog in the booking modal (page link without JS), from $' + ivMin);
       for (const k of ['xray', 'lab']) ok(b.includes('href="' + bk + '?service=' + k + '" data-book="' + k + '"') && S[k].payment === 'quote', n + ': ' + k + ' is a quote, with the study already chosen');
       ok(b.includes('href="' + (pg ? '/es/videoconsulta-medica/' : '/video-doctor-consultation/') + '"') && /<a class="hs-card hs-card--video" href="\/(es\/reservar|book)\/\?service=video-consult" data-book="video-consult">/.test(b) && b.includes('$' + S['video-consult'].price + ' USD') && S['video-consult'].payment === 'request', n + ': V28 video card opens the request flow (never charged online) at the catalog price; its page stays linked');
       // V27: the hero photo is the real Dr. Kevin (named, cédula); the IV card picture is labelled; no claims the owner has not confirmed
@@ -888,7 +888,8 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   const { findDest, fold } = new Function(fb[1] + '\nreturn { findDest, fold };')();
   const DIR = JSON.parse(readFileSync(join(root, 'api/_destinations.json'), 'utf8'));
   ok(DIR.hotels.length === 100 && DIR.zones.length === 14, 'V28: directory has the 100 candidates and 14 zones of the V6 file');
-  ok(DIR.hotels.every((h) => h.active === false), 'V28: no candidate is active until the owner verifies access (none published in production)');
+  ok(DIR.hotels.every((h) => h.active === false), 'V28: no hotel is marked access-verified until the owner confirms it in writing');
+  ok(DIR.hotels.every((h) => typeof h.req === 'boolean' && typeof h.pr === 'number'), 'V28.1: every place says whether guests can request it and its search priority');
   ok(DIR.zones.filter((z) => z.q).map((z) => z.a).sort().join('|') === 'Costa Palmas · La Ribera|Los Cerritos · El Pescadero', 'V28: only Costa Palmas / La Ribera and Los Cerritos / El Pescadero zones are quote-first');
   const ZNjs = JSON.parse(wz.match(/\/\*ZN\*\/var ZN = (\[[\s\S]*?\]);\/\*\/ZN\*\//)[1]);
   ok(JSON.stringify(ZNjs) === JSON.stringify(DIR.zones), 'V28: zones embedded in the wizard equal api/_destinations.json (node tools/destinations.mjs)');
@@ -912,11 +913,25 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   process.env.VERCEL_ENV = 'production'; let rr = mkRes(); dest({ method: 'GET' }, rr); const jp = JSON.parse(rr.body);
   process.env.VERCEL_ENV = 'preview'; rr = mkRes(); dest({ method: 'GET' }, rr); const jv = JSON.parse(rr.body);
   if (env0 === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = env0;
-  ok(jp.hotels.length === 0 && jp.zones.length === 14 && jv.hotels.length === 100 && jv.hotels.every((h) => h.p === 1), 'V28: /api/destinations shows no candidate in production; Preview lists them marked pending');
+  ok(jp.hotels.length === DIR.hotels.filter((h) => h.req || h.active).length && jp.hotels.every((h) => (h.v === 1) === (DIR.hotels.find((x) => x.id === h.id).active === true) && (h.v === 1 || h.p === 1)) && jp.zones.length === 14 && jv.hotels.length === 100, 'V28.1: production lists requestable hotels marked "access confirmed after" and only owner-verified ones as verified');
   // Clara and the wizard
   ok(/function clOpen/.test(wz) && /href="tel:911"/.test(wz) && /data-clx/.test(wz) && /aria-modal="true"/.test(wz) && /if \(open\) return; \/\* the booking modal is open/.test(wz), 'V28: Clara is one modal overlay with close, call, WhatsApp and 911 always visible');
   ok(!/symptom|s[ií]ntoma/i.test((wz.match(/var CL = \{[\s\S]*?\}\[L\];/) || [''])[0].replace(/never suggests a service from symptoms/g, '')), 'V28: Clara asks no symptom questions');
-  ok(/track\('clara_open'\)/.test(wz) && !/track\('clara_[a-z]+', /.test(wz) && !/localStorage|sessionStorage/.test(wz.slice(wz.indexOf('/* ---------- Clara'))), 'V28: Clara sends only clara_open (no place or service) and stores nothing');
+  ok(/track\('clara_open'\)/.test(wz) && !/track\('clara_[a-z]+', /.test(wz) && !/localStorage|sessionStorage/.test(wz.slice(wz.indexOf('/* ---------- Clara'))), 'V28: Clara sends only clara_open (no place or service) to analytics');
+  ok(/DRAFT = \{ k: ws\.k, date: ws\.date, time: ws\.time, dest: ws\.dest, area: ws\.area, quote: ws\.quote, place: ws\.place \};/.test(wz) && (wz.match(/sessionStorage\.setItem\('cwc_draft'/g) || []).length === 1, 'V28.1: the resume draft (this tab only) holds service, date, time and place, never name, phone, room or notes');
+  // V28.1 navigation panel
+  { const oldSvc = { en: ['/walk-in-clinic-doctor-cabo-san-lucas/', '/video-doctor-consultation/', '/home-doctor/', '/iv-therapy/', '/group-iv-therapy-los-cabos/', '/lab-tests/', '/radiology-x-ray-cabo-san-lucas/', '/nurse-care/', '/insurance-billing-cabo/', '/about/#team', '/contact/#location'], es: ['/es/clinica-medica-cabo-san-lucas/', '/es/videoconsulta-medica/', '/es/medico-a-domicilio-cabo-san-lucas/', '/es/sueros-iv-cabo/', '/es/sueros-iv-para-grupos-cabo/', '/lab-tests/', '/radiology-x-ray-cabo-san-lucas/', '/es/seguros-medicos-internacionales-cabo/', '/es/contacto/', '/es/#equipo', '/es/contacto/#ubicacion'] };
+    const C = JSON.parse(readFileSync(join(root, 'api/_catalog.json'), 'utf8')).services; let miss = [];
+    for (const { p, h } of live) { const es = /^\/es\//.test(p) || /<html lang="es"/.test(h), hd = (h.match(/<header class="top">[\s\S]*?<\/header>/) || [''])[0];
+      const okp = /<div class="mm" id="mm" role="region"/.test(hd) && /<button class="nav-toggle" type="button" aria-label="[^"]+" aria-expanded="false" aria-controls="mm">/.test(hd) && /<button class="mm-btn" type="button" aria-expanded="false" aria-controls="mm">/.test(hd)
+        && ['home-doctor', 'clinic-consult', 'video-consult'].every((k) => new RegExp('<a class="mm-card" href="[^"]+" data-book="' + k + '">[\\s\\S]*?<small>\\$' + C[k].price + ' USD</small>').test(hd)) && /data-book="@iv"/.test(hd)
+        && /<a class="mm-find" href="[^"]+#find" data-clara="hotel">/.test(hd) && /<button class="mm-clara" type="button" data-clara>/.test(hd) && /<a class="mm-book" href="[^"]+" data-book="">/.test(hd) && /data-open-status/.test(hd);
+      if (!okp) miss.push(p); for (const u of oldSvc[es ? 'es' : 'en']) if (!hd.includes('href="' + u + '"')) miss.push(p + ' ' + u); }
+    ok(!miss.length, 'V28.1: every page has the menu panel (4 bookable services at catalog prices, hotel finder, Clara, Book Now, open status) and keeps every previous menu link' + (miss.length ? ': ' + miss.slice(0, 4).join(', ') : ''));
+    const linked = new Set(); for (const { h } of live) for (const m of h.matchAll(/href="(\/[^"#?]*)/g)) linked.add(m[1]);
+    const orphan = live.map(({ p }) => p).filter((p) => p !== '/thanks/' && !linked.has(p)); ok(!orphan.length, 'V28.1: every live page is linked from some page (' + orphan.join(', ') + ')');
+    const enMenu = (rd('').match(/<div class="mm" id="mm"[\s\S]*?<\/header>/) || [''])[0]; const notInMenu = live.map(({ p }) => p).filter((p) => !/^\/es\//.test(p) && !['/thanks/', '/privacy-policy/', '/terms-of-service/', '/medical-disclaimer/', '/book/', '/'].includes(p) && !enMenu.includes('href="' + p + '"') && !enMenu.includes('href="' + p + '#'));
+    ok(!notInMenu.length, 'V28.1: the English menu reaches every English service and guide page (' + notInMenu.join(', ') + ')'); }
   ok(/var qOnly = !!\(S\.quote && o\.m\), cardOk = !qOnly/.test(wz) && /if \(qOnly\) \{\n\s+b = '<button class="cwcb-bt cwcb-p" type="button" data-req'/.test(wz), 'V28: a quote-first place sends a request, never a card payment');
   ok(/QUOTE FIRST \(travel, price, time, access\)/.test(wz), 'V28: the team sees QUOTE FIRST in the location of a quote-first request');
   // pages: Clara entry points, hotel finder inside /home-doctor/ only, no per-hotel pages
@@ -927,7 +942,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   ok(!existsSync(join(root, 'hotels')) && !existsSync(join(root, 'hotel')) && !live.some(({ p }) => /\/(hotel|hotels|hoteles)\//.test(p)), 'V28: no per-hotel pages');
   const home = rd('');
   ok((home.match(/class="hs-card[ "]/g) || []).length === 4 && /hs-cards\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(home), 'V28: home shows 4 service cards in a 2×2 grid on phones');
-  ok(!/hs-card--video[\s\S]{0,300}<img/.test(home), 'V28: the video card has no photo of a person');
+  ok(/class="hs-card hs-card--video"[^>]*><span class="hs-ph"><img src="\/images\/home\/card-video-414\.webp"[^>]*><i class="hs-il"[^>]*>Illustration<\/i>/.test(home) && /<img src="\/images\/home\/card-hotel-visit-414\.webp"[^>]*><i class="hs-il"[^>]*>Illustration<\/i>/.test(home), 'V28.1: illustrative photos with people (hotel visit, video) carry the Illustration label');
   // /thanks/ verified by the server; track v6 QA switch; success_url carries the session id
   const th = rd('thanks'), tk = readFileSync(join(root, 'assets/shared/track.v6.js'), 'utf8');
   ok(/\/api\/pay-status\?ref=/.test(th) && ['checking', 'paid', 'pending', 'none'].every((s) => th.includes('data-st="' + s + '"')) && /cwc_paid_refs/.test(th), '/thanks/: shows "paid" only after /api/pay-status confirms it, once per folio');

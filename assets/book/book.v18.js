@@ -7,7 +7,8 @@
   'use strict';
   var TZ = 'America/Mazatlan';
   var WA = '5216242261023';
-  /*ZN*/var ZN = [{"a":"Médano","q":0,"al":["medano beach","playa el medano","el medano"]},{"a":"Cabo San Lucas · RIU","q":0,"al":["riu"]},{"a":"Marina · Centro","q":0,"al":["downtown","cabo san lucas","marina cabo san lucas"]},{"a":"Pedregal · Land’s End","q":0,"al":["lands end","el pedregal"]},{"a":"Pacífico · Quivira","q":0,"al":["pacific side","quivira"]},{"a":"Pacífico · Diamante","q":0,"al":["diamante"]},{"a":"Corredor · Cabo del Sol","q":0,"al":["tourist corridor","corredor turistico","cabo del sol"]},{"a":"Corredor · Santa María y Chileno","q":0,"al":["santa maria","chileno"]},{"a":"Corredor · El Tule y El Dorado","q":0,"al":["el tule","el dorado","cabo real"]},{"a":"Palmilla · Costa Azul","q":0,"al":["palmilla","costa azul"]},{"a":"San José del Cabo","q":0,"al":["sjd","san jose","zona hotelera san jose"]},{"a":"Puerto Los Cabos","q":0,"al":["la playita"]},{"a":"Costa Palmas · La Ribera","q":1,"al":["east cape","la ribera","costa palmas"]},{"a":"Los Cerritos · El Pescadero","q":1,"al":["cerritos","pescadero"]}];/*/ZN*/
+  /*IVC*/var IVC = {"iv-hydration":{"img":"/images/iv/photo/brand/hydration-480.webp","en":"Sun, heat or a long beach day","es":"Sol, calor o un día largo de playa","u":"/iv-therapy/hydration/"},"iv-recovery":{"img":"/images/iv/photo/brand/recovery-480.webp","en":"The morning after a celebration","es":"La mañana después de una celebración","u":"/hangover-iv-drip-cabo-san-lucas/"},"iv-immune":{"img":"/images/iv/photo/brand/immune-480.webp","en":"Feeling run-down on your trip","es":"Si te sientes cansado durante el viaje","u":"/immune-boost-iv-drip-los-cabos/"},"iv-postflight":{"img":"/images/iv/photo/brand/post-flight-480.webp","en":"Arriving after a long flight","es":"Al llegar de un vuelo largo","u":"/jet-lag-post-flight-iv-los-cabos/"},"iv-glow":{"img":"/images/iv/photo/brand/glow-480.webp","en":"Spa and self-care days","es":"Días de spa y descanso","u":"/iv-therapy/glow/"},"iv-athletic":{"img":"/images/iv/photo/brand/athletic-480.webp","en":"After golf, hiking or a workout","es":"Después de golf, caminata o ejercicio","u":"/iv-therapy/athletic-recovery/"},"iv-total-wellness":{"img":"/images/iv/photo/brand/total-wellness-480.webp","en":"A general wellness drip","es":"Un suero de bienestar general","u":"/iv-therapy/total-wellness/"},"iv-nad":{"img":"/images/iv/photo/brand/nad-480.webp","en":"After a medical screening","es":"Tras valoración médica","u":"/iv-therapy/nad-plus/"}};/*/IVC*/
+  /*ZN*/var ZN = [{"a":"Médano","q":0,"al":["medano beach","playa el medano","el medano"],"pr":99},{"a":"Cabo San Lucas · RIU","q":0,"al":["riu"],"pr":99},{"a":"Marina · Centro","q":0,"al":["downtown","cabo san lucas","marina cabo san lucas"],"pr":99},{"a":"Pedregal · Land’s End","q":0,"al":["lands end","el pedregal"],"pr":99},{"a":"Pacífico · Quivira","q":0,"al":["pacific side","quivira"],"pr":99},{"a":"Pacífico · Diamante","q":0,"al":["diamante"],"pr":99},{"a":"Corredor · Cabo del Sol","q":0,"al":["tourist corridor","corredor turistico","cabo del sol"],"pr":12},{"a":"Corredor · Santa María y Chileno","q":0,"al":["santa maria","chileno"],"pr":12},{"a":"Corredor · El Tule y El Dorado","q":0,"al":["el tule","el dorado","cabo real"],"pr":12},{"a":"Palmilla · Costa Azul","q":0,"al":["palmilla","costa azul"],"pr":99},{"a":"San José del Cabo","q":0,"al":["sjd","san jose","zona hotelera san jose"],"pr":99},{"a":"Puerto Los Cabos","q":0,"al":["la playita"],"pr":11},{"a":"Costa Palmas · La Ribera","q":1,"al":["east cape","la ribera","costa palmas"],"pr":99},{"a":"Los Cerritos · El Pescadero","q":1,"al":["cerritos","pescadero"],"pr":99}];/*/ZN*/
   /*SV*/var SV = [{"k":"clinic-consult","n":{"en":"Walk-in clinic visit","es":"Consulta en clínica"},"p":99,"g":"doctor","m":false,"pay":"deposit"},{"k":"home-doctor","n":{"en":"Doctor house call","es":"Médico a domicilio"},"p":189,"g":"doctor","m":true,"pay":"deposit"},{"k":"video-consult","n":{"en":"Video doctor consultation","es":"Videoconsulta médica"},"p":59,"g":"doctor","m":false,"pay":"request"},{"k":"iv-hydration","n":{"en":"IV Hydration Drip","es":"Suero de hidratación"},"p":159,"g":"iv","m":true,"pay":"deposit"},{"k":"iv-recovery","n":{"en":"IV Recovery Drip","es":"Suero de recuperación"},"p":159,"g":"iv","m":true,"pay":"deposit"},{"k":"iv-immune","n":{"en":"IV Immune Support","es":"Suero de apoyo inmune"},"p":169,"g":"iv","m":true,"pay":"deposit"},{"k":"iv-postflight","n":{"en":"IV Post-Flight Reset","es":"Suero post-vuelo"},"p":169,"g":"iv","m":true,"pay":"deposit"},{"k":"iv-glow","n":{"en":"IV Glow Drip","es":"Suero Glow"},"p":169,"g":"iv","m":true,"pay":"deposit"},{"k":"iv-athletic","n":{"en":"IV Athletic Recovery","es":"Suero de recuperación deportiva"},"p":169,"g":"iv","m":true,"pay":"deposit"},{"k":"iv-nad","n":{"en":"NAD+ IV","es":"Suero NAD+"},"p":279,"g":"iv","m":true,"pay":"deposit"},{"k":"iv-total-wellness","n":{"en":"Total Wellness IV","es":"Suero Total Wellness"},"p":189,"g":"iv","m":true,"pay":"deposit"},{"k":"iv-group","n":{"en":"Group IV (6+ people)","es":"Sueros para grupos (6+)"},"p":119,"g":"iv","m":true,"pay":"group"},{"k":"nursing","n":{"en":"Nursing care","es":"Enfermería"},"p":null,"g":"care","m":true,"pay":"quote"},{"k":"lab","n":{"en":"Laboratory tests","es":"Estudios de laboratorio"},"p":null,"g":"care","m":false,"pay":"quote"},{"k":"xray","n":{"en":"X-ray (with radiology partners)","es":"Rayos X (con radiólogos colaboradores)"},"p":null,"g":"care","m":false,"pay":"quote"},{"k":"insurance-check","n":{"en":"Insurance verification","es":"Verificación de seguro"},"p":0,"g":"care","m":false,"pay":"request"},{"k":"partner","n":{"en":"Hotel / concierge partnership","es":"Convenio con hotel o concierge"},"p":null,"g":"b2b","m":false,"pay":"quote","hidden":true},{"k":"test-pago","n":{"en":"Test payment (internal)","es":"Pago de prueba (interno)"},"p":2,"g":"test","m":false,"pay":"deposit","hidden":true}];/*SV-END*/
   var L = /^es/i.test(document.documentElement.lang || '') ? 'es' : 'en';
   var T = {
@@ -71,12 +72,15 @@
     }
   }[L];
   var T2 = {
-    en: { change: 'Change', at: 'Place:', byQuote: 'By quote · nothing charged now', sendQ: 'Send quote request · nothing charged', ivPick: 'Choose your IV therapy',
+    en: { grpT: 'Group IV therapy &middot; 6+ people', grpD: '$119 per person when 6 or more choose eligible drips (any mix). NAD+ keeps its price and does not count toward the 6. 50% deposit only after we confirm.', grpGo: 'Build your group quote', nadNote: 'Not part of group pricing', change: 'Change', at: 'Place:', byQuote: 'By quote · nothing charged now', sendQ: 'Send quote request · nothing charged', ivPick: 'Choose your IV therapy',
       quoteFine: 'Quote first: our team confirms travel, price, time and access with you before anything is charged. A request is not a confirmed visit yet.' },
-    es: { change: 'Cambiar', at: 'Lugar:', byQuote: 'Por cotizaci\u00f3n \u00b7 sin cargo ahora', sendQ: 'Enviar solicitud de cotizaci\u00f3n \u00b7 sin cargo', ivPick: 'Elige tu suero IV',
+    es: { grpT: 'Sueros para grupos &middot; 6+ personas', grpD: '$119 por persona cuando 6 o m\u00e1s eligen sueros elegibles (cualquier mezcla). NAD+ conserva su precio y no cuenta para los 6. Anticipo del 50% solo despu\u00e9s de confirmar.', grpGo: 'Armar cotizaci\u00f3n de grupo', nadNote: 'Sin precio de grupo', change: 'Cambiar', at: 'Lugar:', byQuote: 'Por cotizaci\u00f3n \u00b7 sin cargo ahora', sendQ: 'Enviar solicitud de cotizaci\u00f3n \u00b7 sin cargo', ivPick: 'Elige tu suero IV',
       quoteFine: 'Primero cotizamos: el equipo confirma contigo traslado, precio, horario y acceso antes de cualquier cargo. Una solicitud todav\u00eda no es una visita confirmada.' }
   }[L];
-  var DRAFT = null, resumeOffered = true; /* in-memory booking draft for Clara's "resume" (never stored) */
+  /* booking draft for Clara's "resume": this tab only (sessionStorage), never name, phone, room, notes or health data; offered once per draft */
+  var DRAFT = null, resumeOffered = true;
+  try { var dj = JSON.parse(sessionStorage.getItem('cwc_draft') || 'null'); if (dj && dj.d && dj.d.k) { DRAFT = dj.d; resumeOffered = !!dj.o; } } catch (e) {}
+  function saveDraft() { try { if (DRAFT) sessionStorage.setItem('cwc_draft', JSON.stringify({ d: DRAFT, o: resumeOffered ? 1 : 0 })); else sessionStorage.removeItem('cwc_draft'); } catch (e) {} }
   var HOURS = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]; /* clinic 9:00-23:00; after-hours 23:00-09:00 by request, doctor confirms */
   var MAX_DAYS = 90;
 
@@ -153,8 +157,10 @@
       SV.forEach(function (o) {
         if (o.hidden && S.k !== o.k) return;
         if (S.ivOnly && o.g !== 'iv') return;
-        if (o.g !== g) { g = o.g; h += (h ? '</div>' : '') + '<h3>' + esc(T.groups[g] || g) + '</h3><div class="cwcb-sv' + (S.ivOnly ? ' cwcb-sv2' : '') + '">'; }
-        h += '<button type="button" class="cwcb-o" data-k="' + o.k + '" aria-pressed="' + (S.k === o.k) + '"><b>' + esc(nm(o)) + '</b><span>' + esc(priceTxt(o)) + '</span></button>';
+        if (o.g !== g) { g = o.g; h += (h ? '</div>' : '') + '<h3>' + esc(T.groups[g] || g) + '</h3><div class="cwcb-sv' + (g === 'iv' ? ' cwcb-sv2 cwcb-ivc' : '') + '">'; }
+        if (o.k === 'iv-group') h += '<button type="button" class="cwcb-o cwcb-grp" data-k="iv-group"><b>' + T2.grpT + '</b><small>' + T2.grpD + '</small><span>' + T2.grpGo + ' &rarr;</span></button>';
+        else if (o.g === 'iv' && IVC[o.k]) h += '<button type="button" class="cwcb-o cwcb-iv" data-k="' + o.k + '" aria-pressed="' + (S.k === o.k) + '"><span class="cwcb-ivp"><img src="' + IVC[o.k].img + '" alt="" width="480" height="480" loading="lazy" decoding="async"><i>' + (L === 'es' ? 'Ilustraci\u00f3n' : 'Illustration') + '</i></span><b>' + esc(nm(o)) + '</b><small>' + esc(IVC[o.k][L]) + (o.k === 'iv-nad' ? ' &middot; ' + T2.nadNote : '') + '</small><span>' + esc(priceTxt(o)) + '</span></button>';
+        else h += '<button type="button" class="cwcb-o" data-k="' + o.k + '" aria-pressed="' + (S.k === o.k) + '"><b>' + esc(nm(o)) + '</b><span>' + esc(priceTxt(o)) + '</span></button>';
       });
       h += '</div><div class="cwcb-ac"><button class="cwcb-bt cwcb-n" type="button" data-next ' + (S.k ? '' : 'disabled') + '>' + (S.k ? T.cont : T.choose) + '</button></div>';
       return frame(S.ivOnly ? T2.ivPick : T.book, h);
@@ -336,7 +342,7 @@
       if (t.hasAttribute('data-x')) return opts.close && opts.close();
       if (t.hasAttribute('data-chsvc')) { var co = svc(S.k); S.ivOnly = !!(co && isIv(co)); S.step = 1; S.err = ''; return render(); }
       if (t.hasAttribute('data-chplace')) { S.dest = ''; S.area = ''; S.quote = false; S.loc = ''; return render(); }
-      if (t.dataset.k) { if (t.dataset.k === 'iv-group') { location.href = L === 'es' ? '/es/sueros-iv-para-grupos-cabo/' : '/group-iv-therapy-los-cabos/'; return; } S.k = t.dataset.k; return render(); }
+      if (t.dataset.k) { if (t.dataset.k === 'iv-group') { location.href = L === 'es' ? '/es/sueros-iv-para-grupos-cabo/' : '/group-iv-therapy-los-cabos/'; return; } S.k = t.dataset.k; var so = svc(S.k); if (so && so.pay !== 'group') { S.step = 2; S.err = ''; } return render(); }
       if (t.dataset.cm) { var m = new Date(S.cy, S.cm + (+t.dataset.cm), 1); S.cy = m.getFullYear(); S.cm = m.getMonth(); return render(); }
       if (t.dataset.d) { S.date = t.dataset.d; S.time = ''; return render(); }
       if (t.dataset.place) { S.place = t.dataset.place; S.err = ''; opts.focus = false; return render(); }
@@ -362,6 +368,7 @@
   var open = null;
   function openModal(k, x) {
     x = x || {}; var W = null;
+    if (k === '@iv') { k = ''; x.ivOnly = true; }
     if (open) return;
     var prev = document.activeElement;
     var ov = document.createElement('div'); ov.className = 'cwcb-ov';
@@ -369,7 +376,7 @@
     ov.appendChild(box); document.body.appendChild(ov);
     var overflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
     function close() {
-      try { var ws = W && W.S; if (ws && ws.done) DRAFT = null; else if (ws && !ws.busy && ws.k && ws.step > 1) { DRAFT = { k: ws.k, date: ws.date, time: ws.time, dest: ws.dest, area: ws.area, quote: ws.quote, place: ws.place }; resumeOffered = false; } } catch (e) {}
+      try { var ws = W && W.S; if (ws && ws.done) DRAFT = null; else if (ws && !ws.busy && ws.k && ws.step > 1) { DRAFT = { k: ws.k, date: ws.date, time: ws.time, dest: ws.dest, area: ws.area, quote: ws.quote, place: ws.place }; resumeOffered = false; } saveDraft(); } catch (e) {}
       document.removeEventListener('keydown', key); ov.remove(); document.body.style.overflow = overflow; open = null;
       if (prev && prev.focus) try { prev.focus(); } catch (e) {}
     }
@@ -424,16 +431,16 @@
     }
     (hotels || []).forEach(function (h) { var r = rank(h.n, h.al || [], h.a); if (r >= 0) out.push({ r: r, z: 0, d: h }); });
     (zones || []).forEach(function (z) { var r = rank(z.a, z.al || [], ''); if (r >= 0) out.push({ r: r, z: 1, d: z }); });
-    out.sort(function (a, b) { return a.r - b.r || b.z - a.z || fold(a.d.n || a.d.a).localeCompare(fold(b.d.n || b.d.a)); });
+    out.sort(function (a, b) { return a.r - b.r || b.z - a.z || (a.d.pr == null ? 99 : a.d.pr) - (b.d.pr == null ? 99 : b.d.pr) || fold(a.d.n || a.d.a).localeCompare(fold(b.d.n || b.d.a)); });
     return out.slice(0, 8);
   }
   /*/FIND*/
   var CL = {
     en: { sub: 'Booking guide &middot; not medical advice', close: 'Close', back: '&larr; Back', hi: 'Hi! Where would you like to see a doctor?',
       hotel: 'At my hotel or villa', clinic: 'Visit the clinic', iv: 'Explore IV therapy', video: 'Video visit', dir: 'Directions &amp; hours', ins: 'International insurance', team: 'Speak to the team', emg: 'Possible emergency &middot; 911',
-      resume: 'Resume your booking', findT: 'Find your hotel or villa', findL: 'Hotel, villa, condo or area', findHint: 'Type at least 2 letters. Accents are optional.', useTyped: 'Not listed? Use', area: 'Area', pending: 'Access to confirm', quoteTag: 'Quote first',
+      resume: 'Resume your booking', findT: 'Find your hotel or villa', findL: 'Hotel, villa, condo or area', findHint: 'Type at least 2 letters. Accents are optional.', useTyped: 'Not listed? Use', area: 'Area', pending: 'Request available &middot; access confirmed after', verified: 'Access verified', popular: 'Popular hotels and areas', quoteTag: 'Quote first',
       placeT: 'Doctor visits at', areaT: 'Doctor visits in', indep: 'Independent clinic. No hotel affiliation.',
-      access: 'Some properties need prior authorization or do not admit outside providers. We confirm access with you before the visit; if access is denied, you get a full refund.',
+      verifiedNote: 'Access to this property is verified by our team. We still confirm the visit time with you.', access: 'Some properties need prior authorization or do not admit outside providers. We confirm access with you before the visit; if access is denied, you get a full refund.',
       quote: 'Quote first: we confirm travel, price, time and access with you before anything is charged.',
       reqDoc: 'Request a doctor', chooseIv: 'Choose IV therapy', groupIv: 'Group IV (6+ people)', quoteDoc: 'Request a doctor visit quote', quoteIv: 'Request an IV quote', nothing: 'Nothing is charged now',
       hours: 'The clinic is open daily, 9 AM &ndash; 11 PM (Cabo time); walk-ins welcome. After-hours visits (11 PM &ndash; 9 AM) are by appointment, confirmed by a doctor. We receive online requests 24/7.',
@@ -443,9 +450,9 @@
       call: 'Call', wa: 'WhatsApp', waMsg: 'Hi! I have a question for Cabo Walk-In Clinic.', group: '/group-iv-therapy-los-cabos/', more: 'IV therapy menu', ivPage: '/iv-therapy/' },
     es: { sub: 'Gu&iacute;a de reservas &middot; no es consejo m&eacute;dico', close: 'Cerrar', back: '&larr; Atr&aacute;s', hi: '&iexcl;Hola! &iquest;D&oacute;nde quieres ver a un m&eacute;dico?',
       hotel: 'En mi hotel o villa', clinic: 'En la cl&iacute;nica', iv: 'Ver sueros IV', video: 'Videoconsulta', dir: 'C&oacute;mo llegar y horario', ins: 'Seguro internacional', team: 'Hablar con el equipo', emg: 'Posible emergencia &middot; 911',
-      resume: 'Continuar tu reserva', findT: 'Busca tu hotel o villa', findL: 'Hotel, villa, condominio o zona', findHint: 'Escribe al menos 2 letras. Los acentos son opcionales.', useTyped: '&iquest;No aparece? Usar', area: 'Zona', pending: 'Acceso por confirmar', quoteTag: 'Primero cotizaci&oacute;n',
+      resume: 'Continuar tu reserva', findT: 'Busca tu hotel o villa', findL: 'Hotel, villa, condominio o zona', findHint: 'Escribe al menos 2 letras. Los acentos son opcionales.', useTyped: '&iquest;No aparece? Usar', area: 'Zona', pending: 'Puedes solicitar &middot; acceso se confirma despu&eacute;s', verified: 'Acceso verificado', popular: 'Hoteles y zonas frecuentes', quoteTag: 'Primero cotizaci&oacute;n',
       placeT: 'M&eacute;dico en', areaT: 'M&eacute;dico en', indep: 'Cl&iacute;nica independiente. Sin afiliaci&oacute;n con el hotel.',
-      access: 'Algunos lugares piden autorizaci&oacute;n previa o no admiten proveedores externos. Confirmamos el acceso contigo antes de la visita; si te niegan el acceso, te reembolsamos el 100%.',
+      verifiedNote: 'Nuestro equipo verific&oacute; el acceso a este lugar. Aun as&iacute; confirmamos contigo el horario de la visita.', access: 'Algunos lugares piden autorizaci&oacute;n previa o no admiten proveedores externos. Confirmamos el acceso contigo antes de la visita; si te niegan el acceso, te reembolsamos el 100%.',
       quote: 'Primero cotizamos: confirmamos contigo traslado, precio, horario y acceso antes de cualquier cargo.',
       reqDoc: 'Solicitar m&eacute;dico', chooseIv: 'Elegir suero IV', groupIv: 'Sueros para grupos (6+)', quoteDoc: 'Cotizar visita m&eacute;dica', quoteIv: 'Cotizar suero IV', nothing: 'Sin cargo ahora',
       hours: 'La cl&iacute;nica abre todos los d&iacute;as de 9:00 a 23:00 (hora de Cabo); puedes venir sin cita. Fuera de horario (23:00 a 9:00): con cita, confirmada por un m&eacute;dico. Recibimos solicitudes en l&iacute;nea 24/7.',
@@ -454,6 +461,28 @@
       teamT: 'Habla con una persona del equipo:', emgT: 'Si puede ser una emergencia que pone en riesgo la vida, llama al 911 ahora o ve a urgencias. No esperes respuesta por chat.', call911: 'Llamar al 911',
       call: 'Llamar', wa: 'WhatsApp', waMsg: 'Hola, tengo una pregunta para Cabo Walk-In Clinic.', group: '/es/sueros-iv-para-grupos-cabo/', more: 'Men&uacute; de sueros IV', ivPage: '/es/sueros-iv-cabo/' }
   }[L];
+  CL.here = L === 'es' ? 'Para esta p\u00e1gina' : 'For this page'; CL.all = L === 'es' ? 'Todos los servicios' : 'All services'; CL.allS = L === 'es' ? 'Laboratorio, rayos X, enfermer\u00eda, grupos' : 'Lab, X-ray, nursing, groups';
+  CL.allT = L === 'es' ? 'Elige un servicio y empieza tu reserva:' : 'Choose a service to start booking:'; CL.noCharge = L === 'es' ? 'sin cargo en l\u00ednea' : 'no online charge';
+  CL.bookThis = L === 'es' ? 'Reservar ' : 'Book '; CL.grpQ = L === 'es' ? 'Cotizar sueros para grupo' : 'Get a group IV quote';
+  function ci(p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; }
+  var CI = { hotel: ci('<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M12 11v6M9 14h6"/>'), clinic: ci('<rect x="4" y="7" width="16" height="13" rx="1.5"/><path d="M9 7V4h6v3M12 10.5v5M9.5 13h5"/>'),
+    iv: ci('<path d="M9 3h6v9a3 3 0 0 1-6 0z"/><path d="M12 15v6M10 6h4"/>'), video: ci('<rect x="3" y="6" width="12.5" height="12" rx="2.2"/><path d="m15.5 10.5 5.5-3.2v9.4l-5.5-3.2"/>'),
+    dir: ci('<path d="M12 21s7-6.6 7-12a7 7 0 0 0-14 0c0 5.4 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>'), ins: ci('<path d="M12 3 5 6v5.5c0 4.4 3 7.9 7 9.5 4-1.6 7-5.1 7-9.5V6z"/><path d="m9 12 2 2 4-4"/>'),
+    team: ci('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/>'), emg: ci('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>'),
+    all: ci('<rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/>'),
+    group: ci('<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M13.5 20c0-2.5 1.4-4.3 3-4.3s3.5 1.8 3.5 4.3"/>'), resume: ci('<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>') };
+  /* one suggestion from the page the visitor is on (never from symptoms) */
+  function pageCtx() {
+    var p = location.pathname, k = '';
+    for (var dk in IVC) { var u = IVC[dk].u; if (u && p.indexOf(u) === 0) k = dk; }
+    if (k && svc(k)) return ['book:' + k, CL.bookThis + esc(nm(svc(k))), esc(priceTxt(svc(k))), 'iv'];
+    if (/sueros-iv-para-grupos|group-iv/.test(p)) return ['grp', CL.grpQ, '$119 ' + (L === 'es' ? 'por persona (6+)' : 'per person (6+)'), 'group'];
+    if (/^\/(iv-therapy|es\/sueros-iv|hangover-iv|jet-lag|immune-boost)/.test(p)) return ['iv', CL.iv, (L === 'es' ? 'Desde ' : 'From ') + ivFrom(), 'iv'];
+    if (/home-doctor|medico-a-domicilio|hotel-concierge|medical-concierge|english-speaking-doctor-san-jose/.test(p)) return ['find', CL.hotel, P('home-doctor'), 'hotel'];
+    if (/video/.test(p)) return ['book:video-consult', CL.video, P('video-consult'), 'video'];
+    if (/walk-in-clinic|clinica-medica|urgent-care|tourist-medical/.test(p)) return ['book:clinic-consult', CL.clinic, P('clinic-consult'), 'clinic'];
+    return null;
+  }
   var MAPS_DIR = 'https://www.google.com/maps/dir/?api=1&destination=Cabo+Walk-In+Clinic&destination_place_id=ChIJJxfywoZLr4YR04qw_ptwW-A';
   var MAPS_LIST = 'https://www.google.com/maps/search/?api=1&query=Cabo+Walk-In+Clinic&query_place_id=ChIJJxfywoZLr4YR04qw_ptwW-A';
   var dir = null, dirP = null;
@@ -464,12 +493,13 @@
       .then(function (j) { dir = j && j.zones && j.hotels ? j : fb; return dir; }, function () { dir = fb; return dir; });
     return dirP;
   }
+  function popular(d) { return d.hotels.concat(d.zones).filter(function (x) { return x.pr != null && x.pr < 99; }).sort(function (a, b) { return a.pr - b.pr || fold(a.n || a.a).localeCompare(fold(b.n || b.a)); }).filter(function (x, i, arr) { return !x.n || !arr.slice(0, i).some(function (y) { return y.n && y.pr === x.pr; }); }).slice(0, 14).map(function (x) { return { r: 9, z: x.n ? 0 : 1, d: x }; }); }
   function resultsHtml(q) {
-    var d = dir || { zones: ZN, hotels: [] }, r = findDest(q, d.zones, d.hotels), h = '';
+    var d = dir || { zones: ZN, hotels: [] }, empty = fold(q).length < 2, r = empty ? popular(d) : findDest(q, d.zones, d.hotels), h = empty && r.length ? '<li class="cl-pop">' + CL.popular + '</li>' : '';
     r.forEach(function (x, i) {
       var o = x.d, z = !!x.z;
       h += '<li><button type="button" class="cl-r" data-pick="' + (z ? 'z' : 'h') + i + '"><b>' + esc(z ? o.a : o.n) + '</b><small>' + (z ? CL.area : esc(o.a)) +
-        (o.q ? ' &middot; ' + CL.quoteTag : !z && o.p ? ' &middot; ' + CL.pending : '') + '</small></button></li>';
+        (o.q ? ' &middot; ' + CL.quoteTag : !z && o.v ? ' &middot; ' + CL.verified : !z && o.p ? ' &middot; ' + CL.pending : '') + '</small></button></li>';
     });
     if (fold(q).length >= 2) h += '<li><button type="button" class="cl-r cl-typed" data-pick="t"><small>' + CL.useTyped + '</small><b>&ldquo;' + esc(q.trim().slice(0, 80)) + '&rdquo;</b></button></li>';
     return { html: h, list: r };
@@ -477,20 +507,25 @@
   function pickFrom(list, q, v) {
     if (v === 't') return { n: q.trim().slice(0, 80), a: '', q: 0, typed: 1 };
     var x = list[+v.slice(1)]; if (!x) return null;
-    return x.z ? { n: '', a: x.d.a, q: x.d.q } : { n: x.d.n, a: x.d.a, q: x.d.q, p: x.d.p };
+    return x.z ? { n: '', a: x.d.a, q: x.d.q } : { n: x.d.n, a: x.d.a, q: x.d.q, p: x.d.p, v: x.d.v };
   }
   function P(k) { var o = svc(k); return o ? priceTxt(o) : ''; }
 
   var ov = null, cv = 'home', cq = '', cdest = null, clPrev = null, clList = [];
   function clView() {
     var b = '', wa = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(CL.waMsg);
-    function opt(a, label, extra, cls) { return '<button type="button" class="cl-o' + (cls ? ' ' + cls : '') + '" data-cgo="' + a + '"><span>' + label + '</span>' + (extra ? '<small>' + extra + '</small>' : '') + '</button>'; }
+    function opt(a, label, extra, cls, ic) { return '<button type="button" class="cl-o' + (cls ? ' ' + cls : '') + '" data-cgo="' + a + '">' + (ic ? '<i class="cl-i" aria-hidden="true">' + CI[ic] + '</i>' : '') + '<span class="cl-tx"><span>' + label + '</span>' + (extra ? '<small>' + extra + '</small>' : '') + '</span></button>'; }
     function back() { return '<button type="button" class="cl-bk" data-cgo="home">' + CL.back + '</button>'; }
     if (cv === 'home') {
       b = '<p class="cl-say">' + CL.hi + '</p>';
-      if (DRAFT && !resumeOffered && svc(DRAFT.k)) { resumeOffered = true; b += opt('resume', CL.resume, esc(nm(svc(DRAFT.k))) + (DRAFT.date ? ' &middot; ' + esc(dlabel(DRAFT.date)) : ''), 'cl-res'); }
-      b += '<div class="cl-os">' + opt('find', CL.hotel, P('home-doctor')) + opt('book:clinic-consult', CL.clinic, P('clinic-consult')) + opt('iv', CL.iv, (L === 'es' ? 'Desde ' : 'From ') + ivFrom()) +
-        opt('book:video-consult', CL.video, P('video-consult')) + opt('dir', CL.dir) + opt('ins', CL.ins) + opt('team', CL.team) + '</div>' + opt('emg', CL.emg, '', 'cl-emg');
+      if (DRAFT && !resumeOffered && svc(DRAFT.k)) { resumeOffered = true; saveDraft(); b += opt('resume', CL.resume, esc(nm(svc(DRAFT.k))) + (DRAFT.dest ? ' &middot; ' + esc(DRAFT.dest) : '') + (DRAFT.date ? ' &middot; ' + esc(dlabel(DRAFT.date)) : ''), 'cl-res', 'resume'); }
+      var cx = pageCtx(); if (cx) b += '<p class="cl-lbl">' + CL.here + '</p>' + opt(cx[0], cx[1], cx[2], 'cl-pri', cx[3]);
+      b += '<div class="cl-os">' + opt('find', CL.hotel, P('home-doctor'), '', 'hotel') + opt('book:clinic-consult', CL.clinic, P('clinic-consult'), '', 'clinic') + opt('iv', CL.iv, (L === 'es' ? 'Desde ' : 'From ') + ivFrom(), '', 'iv') +
+        opt('book:video-consult', CL.video, P('video-consult'), '', 'video') + opt('all', CL.all, CL.allS, '', 'all') + opt('dir', CL.dir, '', '', 'dir') + opt('ins', CL.ins, '', '', 'ins') + opt('team', CL.team, '', '', 'team') + '</div>' + opt('emg', CL.emg, '', 'cl-emg', 'emg');
+    } else if (cv === 'all') {
+      b = back() + '<p class="cl-say">' + CL.allT + '</p><div class="cl-os cl-os1">';
+      SV.forEach(function (o) { if (o.hidden || o.g === 'test' || o.g === 'b2b') return; b += o.pay === 'group' ? '<a class="cl-o" href="' + CL.group + '"><i class="cl-i" aria-hidden="true">' + CI.group + '</i><span class="cl-tx"><span>' + esc(nm(o)) + '</span><small>' + esc(priceTxt(o)) + '</small></span></a>' : opt('book:' + o.k, esc(nm(o)), esc(priceTxt(o)) + (o.pay === 'request' || o.pay === 'quote' ? ' &middot; ' + CL.noCharge : ''), '', o.g === 'iv' ? 'iv' : o.k === 'video-consult' ? 'video' : o.m ? 'hotel' : o.k === 'clinic-consult' ? 'clinic' : 'all'); });
+      b += '</div>';
     } else if (cv === 'find') {
       var r = resultsHtml(cq); clList = r.list;
       b = back() + '<label class="cl-say" for="cl-q">' + CL.findT + '</label><input id="cl-q" class="cl-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" placeholder="' + CL.findL + '" value="' + esc(cq) + '">' +
@@ -500,7 +535,7 @@
       b = '<button type="button" class="cl-bk" data-cgo="find">' + CL.back + '</button><p class="cl-pt">' + title + '</p>' + (d.n && d.a ? '<p class="cl-pa">' + esc(d.a) + '</p>' : '') +
         (d.q ? '<p class="cl-note">' + CL.quote + '</p><div class="cl-os cl-os1">' + opt('book:home-doctor', CL.quoteDoc, CL.nothing, 'cl-pri') + opt('iv', CL.quoteIv, CL.nothing) + opt('book:video-consult', CL.video, P('video-consult')) + '</div>'
           : '<div class="cl-os cl-os1">' + opt('book:home-doctor', CL.reqDoc, P('home-doctor'), 'cl-pri') + opt('iv', CL.chooseIv, (L === 'es' ? 'Desde ' : 'From ') + ivFrom()) + opt('book:video-consult', CL.video, P('video-consult')) +
-            '<a class="cl-o" href="' + CL.group + '"><span>' + CL.groupIv + '</span></a></div><p class="cl-note">' + CL.access + '</p>') +
+            '<a class="cl-o" href="' + CL.group + '"><i class="cl-i" aria-hidden="true">' + CI.group + '</i><span class="cl-tx"><span>' + CL.groupIv + '</span></span></a></div><p class="cl-note">' + (d.v ? CL.verifiedNote : CL.access) + '</p>') +
         '<p class="cl-fine">' + CL.indep + '</p>';
     } else if (cv === 'dir') {
       b = back() + '<p class="cl-say">' + CL.hours + '</p><p class="cl-fine">' + CL.addr + '</p><div class="cl-os cl-os1"><a class="cl-o cl-pri" href="' + MAPS_DIR + '" target="_blank" rel="noopener"><span>' + CL.dirB + '</span></a><a class="cl-o" href="' + MAPS_LIST + '" target="_blank" rel="noopener"><span>' + CL.mapB + '</span></a></div>';
@@ -514,6 +549,7 @@
     return b;
   }
   function ivFrom() { var m = null; SV.forEach(function (o) { if (o.g === 'iv' && o.pay === 'deposit' && typeof o.p === 'number' && (m === null || o.p < m)) m = o.p; }); return m === null ? '' : money(m) + ' USD'; }
+  function refreshFind() { if (ov && !ov.hidden && cv === 'find') { var r = resultsHtml(cq); clList = r.list; var ul = ov.querySelector('.cl-rs'); if (ul) ul.innerHTML = r.html; } }
   function clRender(focus) {
     var body = ov.querySelector('.cl-b'); body.innerHTML = clView(); body.scrollTop = 0;
     if (cv === 'find') { var q = body.querySelector('.cl-q'); if (q && focus !== false) { q.focus(); try { q.setSelectionRange(q.value.length, q.value.length); } catch (e) {} } }
@@ -544,7 +580,7 @@
       document.addEventListener('keydown', clKey);
     }
     clPrev = document.activeElement; cv = view || 'home'; if (q !== undefined) cq = q;
-    if (cv === 'find') loadDir().then(function () { if (!ov.hidden && cv === 'find') { var r = resultsHtml(cq); clList = r.list; var ul = ov.querySelector('.cl-rs'); if (ul) ul.innerHTML = r.html; } });
+    if (cv === 'find') loadDir().then(refreshFind);
     ov.hidden = false; clOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; document.documentElement.classList.add('cl-on');
     clRender(true);
     if (cv !== 'find') { var x = ov.querySelector('[data-clx]'); if (x) x.focus(); }
@@ -562,9 +598,10 @@
     if (p) { var d = pickFrom(clList, cq, p); if (d) { cdest = d; cv = 'place'; clRender(true); } return; }
     var a = t.getAttribute('data-cgo'); if (!a) return;
     if (a === 'resume' && DRAFT) { var dr = DRAFT; clClose(true); return openModal(dr.k, { draft: dr }); }
+    if (a === 'grp') { clClose(true); location.href = CL.group; return; }
     if (a === 'iv') { var dv = cv === 'place' ? cdest : null; clClose(true); return openModal('', { ivOnly: true, dest: dv }); }
     if (a.indexOf('book:') === 0) { var k = a.slice(5), dd = cv === 'place' && svc(k) && svc(k).m ? cdest : null; clClose(true); return openModal(k, { dest: dd }); }
-    if (a === 'find') loadDir();
+    if (a === 'find') loadDir().then(refreshFind);
     cv = a; clRender(true);
   }
   /* bottom-bar button, "Find my hotel or villa" links and the floating chat button open Clara */

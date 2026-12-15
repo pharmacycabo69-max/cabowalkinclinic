@@ -1,5 +1,5 @@
 {
- "note": "V28 directory. hotels[].active = owner-verified access, shown in production. Candidates (active false) never appear in production.",
+ "note": "V28.1 directory. req = guests can request a visit there (searchable in production, access confirmed after the request). active = access verified by the owner (never set automatically). q = quote first (no online charge).",
  "zones": [
   {
    "a": "Médano",
@@ -8,14 +8,16 @@
     "medano beach",
     "playa el medano",
     "el medano"
-   ]
+   ],
+   "pr": 99
   },
   {
    "a": "Cabo San Lucas · RIU",
    "q": 0,
    "al": [
     "riu"
-   ]
+   ],
+   "pr": 99
   },
   {
    "a": "Marina · Centro",
@@ -24,7 +26,8 @@
     "downtown",
     "cabo san lucas",
     "marina cabo san lucas"
-   ]
+   ],
+   "pr": 99
   },
   {
    "a": "Pedregal · Land’s End",
@@ -32,7 +35,8 @@
    "al": [
     "lands end",
     "el pedregal"
-   ]
+   ],
+   "pr": 99
   },
   {
    "a": "Pacífico · Quivira",
@@ -40,14 +44,16 @@
    "al": [
     "pacific side",
     "quivira"
-   ]
+   ],
+   "pr": 99
   },
   {
    "a": "Pacífico · Diamante",
    "q": 0,
    "al": [
     "diamante"
-   ]
+   ],
+   "pr": 99
   },
   {
    "a": "Corredor · Cabo del Sol",
@@ -56,7 +62,8 @@
     "tourist corridor",
     "corredor turistico",
     "cabo del sol"
-   ]
+   ],
+   "pr": 12
   },
   {
    "a": "Corredor · Santa María y Chileno",
@@ -64,7 +71,8 @@
    "al": [
     "santa maria",
     "chileno"
-   ]
+   ],
+   "pr": 12
   },
   {
    "a": "Corredor · El Tule y El Dorado",
@@ -73,7 +81,8 @@
     "el tule",
     "el dorado",
     "cabo real"
-   ]
+   ],
+   "pr": 12
   },
   {
    "a": "Palmilla · Costa Azul",
@@ -81,7 +90,8 @@
    "al": [
     "palmilla",
     "costa azul"
-   ]
+   ],
+   "pr": 99
   },
   {
    "a": "San José del Cabo",
@@ -90,14 +100,16 @@
     "sjd",
     "san jose",
     "zona hotelera san jose"
-   ]
+   ],
+   "pr": 99
   },
   {
    "a": "Puerto Los Cabos",
    "q": 0,
    "al": [
     "la playita"
-   ]
+   ],
+   "pr": 11
   },
   {
    "a": "Costa Palmas · La Ribera",
@@ -106,7 +118,8 @@
     "east cape",
     "la ribera",
     "costa palmas"
-   ]
+   ],
+   "pr": 99
   },
   {
    "a": "Los Cerritos · El Pescadero",
@@ -114,7 +127,8 @@
    "al": [
     "cerritos",
     "pescadero"
-   ]
+   ],
+   "pr": 99
   }
  ],
  "hotels": [
@@ -124,7 +138,9 @@
    "a": "Médano",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 2
   },
   {
    "id": "cwc-002",
@@ -132,7 +148,9 @@
    "a": "Médano",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 2
   },
   {
    "id": "cwc-003",
@@ -142,7 +160,9 @@
    "al": [
     "me by melia"
    ],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-004",
@@ -150,7 +170,9 @@
    "a": "Médano",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-005",
@@ -158,7 +180,9 @@
    "a": "Médano",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-006",
@@ -166,7 +190,9 @@
    "a": "Médano",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-007",
@@ -174,7 +200,9 @@
    "a": "Médano",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-008",
@@ -182,7 +210,9 @@
    "a": "Médano",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-009",
@@ -190,7 +220,9 @@
    "a": "Médano",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-010",
@@ -198,7 +230,9 @@
    "a": "Médano",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-011",
@@ -208,7 +242,9 @@
    "al": [
     "riu"
    ],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 3
   },
   {
    "id": "cwc-012",
@@ -218,7 +254,9 @@
    "al": [
     "riu"
    ],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 3
   },
   {
    "id": "cwc-013",
@@ -228,7 +266,9 @@
    "al": [
     "riu"
    ],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 3
   },
   {
    "id": "cwc-014",
@@ -236,7 +276,9 @@
    "a": "Marina · Centro",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-015",
@@ -244,7 +286,9 @@
    "a": "Marina · Centro",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-016",
@@ -252,7 +296,9 @@
    "a": "Marina · Centro",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-017",
@@ -260,7 +306,9 @@
    "a": "Marina · Centro",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-018",
@@ -268,7 +316,9 @@
    "a": "Marina · Centro",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-019",
@@ -276,7 +326,9 @@
    "a": "Marina · Centro",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-020",
@@ -284,7 +336,9 @@
    "a": "Marina · Centro",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-021",
@@ -292,7 +346,9 @@
    "a": "Marina · Centro",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-022",
@@ -300,7 +356,9 @@
    "a": "Marina · Centro",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-023",
@@ -308,7 +366,9 @@
    "a": "Marina · Centro",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-024",
@@ -316,7 +376,9 @@
    "a": "Marina · Centro",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-025",
@@ -324,7 +386,9 @@
    "a": "Marina · Centro",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-026",
@@ -332,7 +396,9 @@
    "a": "Pedregal · Land’s End",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 4
   },
   {
    "id": "cwc-027",
@@ -342,7 +408,9 @@
    "al": [
     "waldorf"
    ],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 4
   },
   {
    "id": "cwc-028",
@@ -352,7 +420,9 @@
    "al": [
     "solmar"
    ],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-029",
@@ -360,7 +430,9 @@
    "a": "Pedregal · Land’s End",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-030",
@@ -368,7 +440,9 @@
    "a": "Pedregal · Land’s End",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-031",
@@ -376,7 +450,9 @@
    "a": "Pedregal · Land’s End",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-032",
@@ -384,7 +460,9 @@
    "a": "Pedregal · Land’s End",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-033",
@@ -392,7 +470,9 @@
    "a": "Pacífico · Quivira",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 2
   },
   {
    "id": "cwc-034",
@@ -400,7 +480,9 @@
    "a": "Pacífico · Quivira",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 2
   },
   {
    "id": "cwc-035",
@@ -408,7 +490,9 @@
    "a": "Pacífico · Quivira",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-036",
@@ -416,7 +500,9 @@
    "a": "Pacífico · Quivira",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 5
   },
   {
    "id": "cwc-037",
@@ -424,7 +510,9 @@
    "a": "Pacífico · Quivira",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 5
   },
   {
    "id": "cwc-038",
@@ -432,7 +520,9 @@
    "a": "Pacífico · Quivira",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 5
   },
   {
    "id": "cwc-039",
@@ -442,7 +532,9 @@
    "al": [
     "nobu"
    ],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 0
   },
   {
    "id": "cwc-040",
@@ -452,7 +544,9 @@
    "al": [
     "hard rock"
    ],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 1
   },
   {
    "id": "cwc-041",
@@ -460,7 +554,9 @@
    "a": "Pacífico · Diamante",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-042",
@@ -470,7 +566,9 @@
    "al": [
     "four seasons cabo del sol"
    ],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-043",
@@ -478,7 +576,9 @@
    "a": "Corredor · Cabo del Sol",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-044",
@@ -486,7 +586,9 @@
    "a": "Corredor · Cabo del Sol",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-045",
@@ -496,7 +598,9 @@
    "al": [
     "thompson"
    ],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-046",
@@ -504,7 +608,9 @@
    "a": "Corredor · Cabo del Sol",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-047",
@@ -512,7 +618,9 @@
    "a": "Corredor · Cabo del Sol",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-048",
@@ -520,7 +628,9 @@
    "a": "Corredor · Cabo del Sol",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-049",
@@ -528,7 +638,9 @@
    "a": "Corredor · Cabo del Sol",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-050",
@@ -536,7 +648,9 @@
    "a": "Corredor · Cabo del Sol",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-051",
@@ -544,7 +658,9 @@
    "a": "Corredor · Cabo del Sol",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-052",
@@ -552,7 +668,9 @@
    "a": "Corredor · Santa María y Chileno",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 9
   },
   {
    "id": "cwc-053",
@@ -560,7 +678,9 @@
    "a": "Corredor · Santa María y Chileno",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-054",
@@ -568,7 +688,9 @@
    "a": "Corredor · Santa María y Chileno",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-055",
@@ -576,7 +698,9 @@
    "a": "Corredor · Santa María y Chileno",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-056",
@@ -584,7 +708,9 @@
    "a": "Corredor · El Tule y El Dorado",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 6
   },
   {
    "id": "cwc-057",
@@ -592,7 +718,9 @@
    "a": "Corredor · El Tule y El Dorado",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 6
   },
   {
    "id": "cwc-058",
@@ -600,7 +728,9 @@
    "a": "Corredor · El Tule y El Dorado",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 7
   },
   {
    "id": "cwc-059",
@@ -608,7 +738,9 @@
    "a": "Corredor · El Tule y El Dorado",
    "q": 1,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-060",
@@ -616,7 +748,9 @@
    "a": "Corredor · El Tule y El Dorado",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 8
   },
   {
    "id": "cwc-061",
@@ -624,7 +758,9 @@
    "a": "Corredor · El Tule y El Dorado",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 10
   },
   {
    "id": "cwc-062",
@@ -632,7 +768,9 @@
    "a": "Corredor · El Tule y El Dorado",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-063",
@@ -640,7 +778,9 @@
    "a": "Corredor · El Tule y El Dorado",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-064",
@@ -648,7 +788,9 @@
    "a": "Corredor · El Tule y El Dorado",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-065",
@@ -656,7 +798,9 @@
    "a": "Corredor · El Tule y El Dorado",
    "q": 1,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-066",
@@ -664,7 +808,9 @@
    "a": "Corredor · El Tule y El Dorado",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-067",
@@ -672,7 +818,9 @@
    "a": "Corredor · El Tule y El Dorado",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-068",
@@ -680,7 +828,9 @@
    "a": "Corredor · El Tule y El Dorado",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-069",
@@ -688,7 +838,9 @@
    "a": "Corredor · El Tule y El Dorado",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-070",
@@ -696,7 +848,9 @@
    "a": "Corredor · El Tule y El Dorado",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 12
   },
   {
    "id": "cwc-071",
@@ -707,7 +861,9 @@
     "one and only",
     "oneandonly"
    ],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-072",
@@ -715,7 +871,9 @@
    "a": "Palmilla · Costa Azul",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-073",
@@ -723,7 +881,9 @@
    "a": "Palmilla · Costa Azul",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-074",
@@ -731,7 +891,9 @@
    "a": "San José del Cabo",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-075",
@@ -739,7 +901,9 @@
    "a": "San José del Cabo",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-076",
@@ -747,7 +911,9 @@
    "a": "San José del Cabo",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-077",
@@ -755,7 +921,9 @@
    "a": "San José del Cabo",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-078",
@@ -763,7 +931,9 @@
    "a": "San José del Cabo",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-079",
@@ -771,7 +941,9 @@
    "a": "San José del Cabo",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-080",
@@ -779,7 +951,9 @@
    "a": "San José del Cabo",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-081",
@@ -787,7 +961,9 @@
    "a": "San José del Cabo",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-082",
@@ -795,7 +971,9 @@
    "a": "San José del Cabo",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-083",
@@ -803,7 +981,9 @@
    "a": "San José del Cabo",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-084",
@@ -811,7 +991,9 @@
    "a": "San José del Cabo",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-085",
@@ -819,7 +1001,9 @@
    "a": "Puerto Los Cabos",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 11
   },
   {
    "id": "cwc-086",
@@ -829,7 +1013,9 @@
    "al": [
     "jw marriott"
    ],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 11
   },
   {
    "id": "cwc-087",
@@ -840,7 +1026,9 @@
     "zadun",
     "ritz carlton"
    ],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 11
   },
   {
    "id": "cwc-088",
@@ -848,7 +1036,9 @@
    "a": "Puerto Los Cabos",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 11
   },
   {
    "id": "cwc-089",
@@ -856,7 +1046,9 @@
    "a": "Puerto Los Cabos",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 11
   },
   {
    "id": "cwc-090",
@@ -864,7 +1056,9 @@
    "a": "Puerto Los Cabos",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 11
   },
   {
    "id": "cwc-091",
@@ -872,7 +1066,9 @@
    "a": "Puerto Los Cabos",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 11
   },
   {
    "id": "cwc-092",
@@ -880,7 +1076,9 @@
    "a": "Puerto Los Cabos",
    "q": 0,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 11
   },
   {
    "id": "cwc-093",
@@ -891,7 +1089,9 @@
     "four seasons costa palmas",
     "four seasons east cape"
    ],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-094",
@@ -899,7 +1099,9 @@
    "a": "Costa Palmas · La Ribera",
    "q": 1,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-095",
@@ -907,7 +1109,9 @@
    "a": "Costa Palmas · La Ribera",
    "q": 1,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-096",
@@ -915,7 +1119,9 @@
    "a": "Costa Palmas · La Ribera",
    "q": 1,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-097",
@@ -923,7 +1129,9 @@
    "a": "Los Cerritos · El Pescadero",
    "q": 1,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-098",
@@ -931,7 +1139,9 @@
    "a": "Los Cerritos · El Pescadero",
    "q": 1,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-099",
@@ -939,7 +1149,9 @@
    "a": "Los Cerritos · El Pescadero",
    "q": 1,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   },
   {
    "id": "cwc-100",
@@ -947,7 +1159,9 @@
    "a": "Los Cerritos · El Pescadero",
    "q": 1,
    "al": [],
-   "active": false
+   "req": true,
+   "active": false,
+   "pr": 99
   }
  ]
 }
