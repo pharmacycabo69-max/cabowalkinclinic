@@ -30,7 +30,7 @@ ok(live.length >= 40, 'expected >=40 live pages, got ' + live.length);
 // ---------- 1. master catalog: one source for checkout, request API and wizard ----------
 const CAT = require('./_catalog.json');
 const S = CAT.services;
-const wiz = readFileSync(join(root, 'assets/book/book.v17.js'), 'utf8');
+const wiz = readFileSync(join(root, 'assets/book/book.v18.js'), 'utf8');
 const SVm = wiz.match(/\/\*SV\*\/var SV = (\[[\s\S]*?\]);\/\*SV-END\*\//);
 const SV = SVm ? JSON.parse(SVm[1]) : [];
 ok(SV.length === Object.keys(S).length, 'wizard catalog generated from api/_catalog.json (run node tools/catalog.mjs)');
@@ -184,7 +184,7 @@ ok(vercel.redirects.some(r => r.source === '/x-ray-imaging-cabo/' && r.destinati
 }
 
 // ---------- 5. tracking + tags ----------
-const track = readFileSync(join(root, 'assets/shared/track.v5.js'), 'utf8');
+const track = readFileSync(join(root, 'assets/shared/track.v6.js'), 'utf8');
 ok(/link_url:h\.split\('\?'\)\[0\]/.test(track), 'track.v4 strips WhatsApp ?text= from analytics');
 ok(/delete extra\.service/.test(track) && /ev\('booking_start',\{\}\)/.test(track), 'track.v4 never sends the service (study/treatment) to analytics or ads');
 ok(/'organic\/google'/.test(track) && /'ai\/'\+rh/.test(track) && /new URL\(document\.referrer\)\.hostname/.test(track) && /!Object\.keys\(got\)\.length&&!old\.t/.test(track) && !/document\.referrer\.slice|ref:document\.referrer/.test(track), 'track.v5 keeps only the referrer class (organic / ai / referral host), never the full referrer URL, and never overrides UTMs');
@@ -192,12 +192,12 @@ ok(existsSync(join(root, 'assets/shared/track.v4.js')), 'track.v4 kept for cache
 ok(/var e = \{\}; if \(extra && extra\.value\)/.test(wiz) && !/bot_answer_' \+/.test(wiz), 'wizard and bot send no service or topic to analytics');
 for (const { p, h } of live) {
   ok(/AW-16881895258/.test(h), `${p}: Google Ads tag present`);
-  ok(/\/assets\/shared\/track.v5.js/.test(h), `${p}: conversion tracking script present`);
+  ok(/\/assets\/shared\/track.v6.js/.test(h), `${p}: conversion tracking script present`);
   ok(!/track\.v[23]\.js|book\.v([89]|1[0-6])\.js|site\.v[2-4]\.js/.test(h), `${p}: no stale asset versions`);
-  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v17.js/.test(h), `${p}: booking wizard v17 loaded`);
+  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v18.js/.test(h), `${p}: booking wizard v18 loaded`);
   ok(!/\b5 PM\b|5:00 PM|09:00-17:00|9:00 a 17:00/.test(h), `${p}: hours are 9:00-23:00 (owner 2026-11-29)`);
   const sb = (h.match(/<div class="stickybar">[\s\S]*?<\/div>/) || [''])[0];
-  if (sb) ok(/tel:\+526242261023/.test(sb) && /maps\.app\.goo\.gl/.test(sb) && /wa\.me/.test(sb), `${p}: mobile bar has call, directions and WhatsApp`);
+  if (sb) ok(/tel:\+526242261023/.test(sb) && /<button class="sb-ic sb-clara" type="button" data-clara aria-label="Clara, [^"]+">/.test(sb) && /wa\.me/.test(sb) && !/maps\.app\.goo\.gl/.test(sb) && /\/assets\/book\/book\.v18\.js/.test(h), `${p}: V28 mobile bar has call, Clara (booking script loaded) and WhatsApp`);
 }
 ok(!/gclid|gbraid|wbraid/.test(readFileSync(join(root, 'api/checkout.js'), 'utf8').replace(/\/\/.*$/gm, '')), 'no ad click identifiers sent to Stripe');
 
@@ -854,7 +854,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
       for (const k of ['home-doctor', 'clinic-consult']) ok(link(k).includes('<small class="hs-cp">$' + S[k].price + ' USD</small>') && link(k).lastIndexOf('<a ') === 0, n + ': ' + k + ' card books that service at the catalog price, with no link inside it');
       ok(b.includes('<a class="hs-card hs-card--iv" href="/' + ivp + '/#iv-menu">') && b.includes(' $' + ivMin + ' USD</small>') && rd(ivp).includes('id="iv-menu"'), n + ': IV card opens the drip catalog, from $' + ivMin);
       for (const k of ['xray', 'lab']) ok(b.includes('href="' + bk + '?service=' + k + '" data-book="' + k + '"') && S[k].payment === 'quote', n + ': ' + k + ' is a quote, with the study already chosen');
-      ok(b.includes('href="' + (pg ? '/es/videoconsulta-medica/' : '/video-doctor-consultation/') + '"') && b.includes('$' + S['video-consult'].price + ' USD') && !/data-book="video/.test(b), n + ': video visit links to its page at the catalog price, never a payment');
+      ok(b.includes('href="' + (pg ? '/es/videoconsulta-medica/' : '/video-doctor-consultation/') + '"') && /<a class="hs-card hs-card--video" href="\/(es\/reservar|book)\/\?service=video-consult" data-book="video-consult">/.test(b) && b.includes('$' + S['video-consult'].price + ' USD') && S['video-consult'].payment === 'request', n + ': V28 video card opens the request flow (never charged online) at the catalog price; its page stays linked');
       // V27: the hero photo is the real Dr. Kevin (named, cédula); the IV card picture is labelled; no claims the owner has not confirmed
       ok(/<figure class="hs-doc"><img [^>]*dr-kevin-cutout-600\.webp[^>]*alt="Dr\. Kevin Gonz&aacute;lez Adame[^"]*"[\s\S]*?C&eacute;dula 14796516/.test(b), n + ': hero photo is Dr. Kevin, named, with his cédula');
       ok(/hs-card--iv"[^>]*><span class="hs-ph"><img [^>]*><i class="hs-il"[^>]*>(Illustration|Ilustraci&oacute;n)<\/i>/.test(b), n + ': IV card picture carries the Illustration label');
@@ -877,6 +877,75 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   ok(/<title>Cabo Walk-In Clinic \| Doctors &amp; IV Therapy in Cabo San Lucas<\/title>/.test(rd('')) && /<h1 id="h1">Medical Care <span>in Los Cabos<\/span><\/h1>/.test(rd('')) && /<h1 id="h1">Atenci&oacute;n m&eacute;dica <span>en Los Cabos<\/span><\/h1>/.test(rd('es')), 'home: V27 title and H1 (owner prompt)');
   for (const [p, ids] of [['', ['services', 'team', 'why', 'iv-list', 'hotel-care', 'insurance', 'reviews', 'location']], ['es', ['precios', 'equipo', 'why', 'iv-list', 'hotel-care', 'seguros', 'reviews', 'location']]]) { const h = rd(p), at = ids.map(i => h.indexOf('id="' + i + '"')); ok(at.every((x, i) => x > 0 && (!i || x > at[i - 1])), '/' + p + ': V27 section order ' + ids.join(' > ')); }
   for (const p of ['medico-a-domicilio-cabo-san-lucas', 'sueros-iv-cabo']) ok(block1(rd('es')).includes('href="/es/' + p + '/"'), '/es/: first block links to /es/' + p + '/');
+}
+
+// ---------- V28 (owner V6): measurement, Maps by intent, Clara, directory, quote-first zones, group math ----------
+{
+  const rd = (p) => readFileSync(join(root, p, 'index.html'), 'utf8');
+  const wz = readFileSync(join(root, 'assets/book/book.v18.js'), 'utf8');
+  const fb = wz.match(/\/\*FIND\*\/([\s\S]*?)\/\*\/FIND\*\//);
+  ok(!!fb, 'V28: wizard carries the FIND block');
+  const { findDest, fold } = new Function(fb[1] + '\nreturn { findDest, fold };')();
+  const DIR = JSON.parse(readFileSync(join(root, 'api/_destinations.json'), 'utf8'));
+  ok(DIR.hotels.length === 100 && DIR.zones.length === 14, 'V28: directory has the 100 candidates and 14 zones of the V6 file');
+  ok(DIR.hotels.every((h) => h.active === false), 'V28: no candidate is active until the owner verifies access (none published in production)');
+  ok(DIR.zones.filter((z) => z.q).map((z) => z.a).sort().join('|') === 'Costa Palmas · La Ribera|Los Cerritos · El Pescadero', 'V28: only Costa Palmas / La Ribera and Los Cerritos / El Pescadero zones are quote-first');
+  const ZNjs = JSON.parse(wz.match(/\/\*ZN\*\/var ZN = (\[[\s\S]*?\]);\/\*\/ZN\*\//)[1]);
+  ok(JSON.stringify(ZNjs) === JSON.stringify(DIR.zones), 'V28: zones embedded in the wizard equal api/_destinations.json (node tools/destinations.mjs)');
+  ok(!/"n":/.test(wz.match(/\/\*ZN\*\/[\s\S]*?\/\*\/ZN\*\//)[0]), 'V28: the public script embeds zones only, never hotel candidates');
+  // every candidate and zone is found first by its own name, in English and Spanish spelling (accents optional)
+  let bad = [];
+  for (const h of DIR.hotels) for (const q of [h.n, fold(h.n), h.n.toUpperCase()]) { const r = findDest(q, DIR.zones, DIR.hotels); if (!r[0] || r[0].d !== h) bad.push(q); }
+  for (const z of DIR.zones) for (const q of [z.a, fold(z.a)]) { const r = findDest(q, DIR.zones, DIR.hotels); if (!r[0] || r[0].d !== z) bad.push(q); }
+  ok(!bad.length, 'V28: all 100 candidates and 14 zones are found first by their own name (EN/ES, accents optional)' + (bad.length ? ': ' + bad.slice(0, 5).join(', ') : ''));
+  const first = (q) => (findDest(q, DIR.zones, DIR.hotels)[0] || { d: {} }).d;
+  const all = (q) => findDest(q, DIR.zones, DIR.hotels).map((x) => x.d.n || x.d.a);
+  ok(first('nobu').n === 'Nobu Hotel Los Cabos' && !all('nobu').some((n) => /Ros/.test(n)), 'V28: "nobu" picks Nobu Hotel Los Cabos, never Pueblo Bonito Rosé');
+  ok(first('rose').n === 'Pueblo Bonito Rosé' && first('Rosé').n === 'Pueblo Bonito Rosé', 'V28: "rose" and "Rosé" find Pueblo Bonito Rosé');
+  ok(first('hard rock').n === 'Hard Rock Hotel Los Cabos' && first('medano').a === 'Médano' && first('cerritos').q === 1 && first('la ribera').q === 1 && first('san jose').a === 'San José del Cabo', 'V28: aliases and zones (Hard Rock, Médano, Cerritos, La Ribera, San José)');
+  const fs4 = findDest('four seasons', DIR.zones, DIR.hotels).map((x) => x.d.a);
+  ok(fs4.includes('Corredor · Cabo del Sol') && fs4.includes('Costa Palmas · La Ribera'), 'V28: "four seasons" lists Cabo del Sol and Costa Palmas separately, each with its area');
+  ok(findDest('a', DIR.zones, DIR.hotels).length === 0 && findDest('zzzz', DIR.zones, DIR.hotels).length === 0, 'V28: 1 letter or no match gives no suggestions (manual entry stays available)');
+  // the API: zones always; candidates never in production
+  const dest = require('./destinations.js');
+  const env0 = process.env.VERCEL_ENV;
+  process.env.VERCEL_ENV = 'production'; let rr = mkRes(); dest({ method: 'GET' }, rr); const jp = JSON.parse(rr.body);
+  process.env.VERCEL_ENV = 'preview'; rr = mkRes(); dest({ method: 'GET' }, rr); const jv = JSON.parse(rr.body);
+  if (env0 === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = env0;
+  ok(jp.hotels.length === 0 && jp.zones.length === 14 && jv.hotels.length === 100 && jv.hotels.every((h) => h.p === 1), 'V28: /api/destinations shows no candidate in production; Preview lists them marked pending');
+  // Clara and the wizard
+  ok(/function clOpen/.test(wz) && /href="tel:911"/.test(wz) && /data-clx/.test(wz) && /aria-modal="true"/.test(wz) && /if \(open\) return; \/\* the booking modal is open/.test(wz), 'V28: Clara is one modal overlay with close, call, WhatsApp and 911 always visible');
+  ok(!/symptom|s[ií]ntoma/i.test((wz.match(/var CL = \{[\s\S]*?\}\[L\];/) || [''])[0].replace(/never suggests a service from symptoms/g, '')), 'V28: Clara asks no symptom questions');
+  ok(/track\('clara_open'\)/.test(wz) && !/track\('clara_[a-z]+', /.test(wz) && !/localStorage|sessionStorage/.test(wz.slice(wz.indexOf('/* ---------- Clara'))), 'V28: Clara sends only clara_open (no place or service) and stores nothing');
+  ok(/var qOnly = !!\(S\.quote && o\.m\), cardOk = !qOnly/.test(wz) && /if \(qOnly\) \{\n\s+b = '<button class="cwcb-bt cwcb-p" type="button" data-req'/.test(wz), 'V28: a quote-first place sends a request, never a card payment');
+  ok(/QUOTE FIRST \(travel, price, time, access\)/.test(wz), 'V28: the team sees QUOTE FIRST in the location of a quote-first request');
+  // pages: Clara entry points, hotel finder inside /home-doctor/ only, no per-hotel pages
+  for (const [p, href] of [['', '/home-doctor/#find'], ['es', '/es/medico-a-domicilio-cabo-san-lucas/#find']]) { const h = rd(p);
+    ok(h.includes(`<a class="hs-find" href="${href}" data-clara="hotel">`) && /<button class="hs-bar-c" type="button" data-clara aria-label="Clara, [^"]+">/.test(h), (p ? '/es/' : '/') + ': "Find my hotel or villa" and Clara in the home bar'); }
+  for (const p of ['home-doctor', 'es/medico-a-domicilio-cabo-san-lucas']) { const h = rd(p);
+    ok(/<section class="sec cl-sec" id="find"[\s\S]*?<form class="cl-find" role="search" data-clara-find>[\s\S]*?<input id="hd-q"(?![^>]*\sname=)[^>]*>/.test(h), '/' + p + '/: hotel finder inside the page (input without a name: nothing reaches the URL)'); }
+  ok(!existsSync(join(root, 'hotels')) && !existsSync(join(root, 'hotel')) && !live.some(({ p }) => /\/(hotel|hotels|hoteles)\//.test(p)), 'V28: no per-hotel pages');
+  const home = rd('');
+  ok((home.match(/class="hs-card[ "]/g) || []).length === 4 && /hs-cards\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(home), 'V28: home shows 4 service cards in a 2×2 grid on phones');
+  ok(!/hs-card--video[\s\S]{0,300}<img/.test(home), 'V28: the video card has no photo of a person');
+  // /thanks/ verified by the server; track v6 QA switch; success_url carries the session id
+  const th = rd('thanks'), tk = readFileSync(join(root, 'assets/shared/track.v6.js'), 'utf8');
+  ok(/\/api\/pay-status\?ref=/.test(th) && ['checking', 'paid', 'pending', 'none'].every((s) => th.includes('data-st="' + s + '"')) && /cwc_paid_refs/.test(th), '/thanks/: shows "paid" only after /api/pay-status confirms it, once per folio');
+  ok(/cwc_qa=1/.test(tk) && /location\.hostname!=='www\.cabowalkinclinic\.com'/.test(tk) && !/thanks/.test(tk.replace(/\/\*[\s\S]*?\*\//g, '')), 'track.v6: QA mode off production, no route-based booking_paid');
+  for (const f of ['api/checkout.js', 'api/group-deposit.js']) ok(/&sid=\{CHECKOUT_SESSION_ID\}/.test(readFileSync(join(root, f), 'utf8')), f + ': success_url carries the Stripe session id for /thanks/');
+  // Maps links by intent; one phone in JSON-LD
+  for (const { p, h } of live) {
+    ok(!/<a [^>]*href="https:\/\/maps\.app\.goo\.gl/.test(h), p + ': no Maps short link (directions / listing / review by intent)');
+    ok(!/"telephone":\s*"\+5216242261023"/.test(h), p + ': JSON-LD phone is +526242261023');
+  }
+  // V5 group math (server quote)
+  const GQ = require('./_lib/group.js');
+  const q1 = GQ.quote({ 'iv-hydration': 5, 'iv-nad': 1 }), q2 = GQ.quote({ 'iv-hydration': 6 }), q3 = GQ.quote({ 'iv-hydration': 6, 'iv-nad': 1 }), q4 = GQ.quote({ 'iv-hydration': 40 });
+  ok(!q1.group && q1.totalC === 107400, 'V5 math: 5 Hydration + 1 NAD+ = $1,074 (no group price)');
+  ok(q2.group && q2.totalC === 71400 && q2.depositC === 35700, 'V5 math: 6 eligible = $714, deposit $357');
+  ok(q3.group && q3.totalC === 99300 && q3.depositC === 49650, 'V5 math: 6 eligible + NAD+ = $993, deposit $496.50');
+  ok(q4.valid && q4.totalC === 476000 && q4.depositC === 238000, 'V5 math: 40 people = $4,760, deposit $2,380');
+  ok(GQ.parseItems({ 'iv-hydration': 41 }).error && !GQ.quote({ 'iv-hydration': 30, 'iv-glow': 11 }).valid && GQ.parseItems({ 'iv-hydration': -1 }).error, 'V5 math: 41 people and negative quantities are rejected');
 }
 
 // ---------- 12. 410 page ----------

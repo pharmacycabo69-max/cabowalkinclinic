@@ -1,0 +1,57 @@
+/* V28 (owner V6): Clara guide, one-tap booking details, Clara in the mobile bar. Part of the cwc.*.css bundle (tools/chrome.mjs). */
+.cl-ov{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,24,42,.48)}
+.cl-ov[hidden]{display:none}
+.cl{display:flex;flex-direction:column;width:100%;max-width:460px;max-height:min(88vh,700px);background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(8,24,42,.3);overflow:hidden;animation:clup .22s ease-out}
+@keyframes clup{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+@media(min-width:861px){.cl-ov{justify-content:flex-end;padding:0 22px 96px;background:rgba(8,24,42,.28)}.cl{border-radius:18px;max-height:min(80vh,680px)}}
+.cl-h{display:flex;align-items:center;gap:10px;padding:12px 8px 12px 16px;background:var(--navy);color:#fff}
+.cl-av{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;color:var(--navy);font:700 18px/1 var(--sans)}
+.cl-h b{display:block;font:700 16px/1.2 var(--sans)}.cl-h small{display:block;font-size:12.5px;line-height:1.3;color:#e3ecf5}
+.cl-x{margin-left:auto;flex:none;width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:#fff;font:400 30px/1 var(--sans);cursor:pointer}
+.cl-x:focus-visible,.cl-o:focus-visible,.cl-r:focus-visible,.cl-bk:focus-visible,.cl-f a:focus-visible{outline:3px solid #f5b544;outline-offset:2px}
+.cl-b{flex:1;overflow:auto;overscroll-behavior:contain;padding:14px 16px 16px}
+.cl-say{display:block;margin:0 0 12px;font:500 16px/1.45 var(--sans);color:#1b2a38}
+.cl-warn{color:#8a1c12;font-weight:650}
+.cl-os{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cl-os1{grid-template-columns:1fr}
+.cl-o{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;box-sizing:border-box;width:100%;min-height:54px;padding:9px 12px;border:1.5px solid #c9d5e1;border-radius:14px;background:#fff;color:var(--navy);font:700 15px/1.25 var(--sans);text-align:left;text-decoration:none;cursor:pointer}
+.cl-o small{font:500 13.5px/1.2 var(--sans);color:#3d4d5c}
+.cl-o:hover{border-color:var(--navy);background:#f5f8fb}
+.cl-pri{background:var(--navy);border-color:var(--navy);color:#fff}.cl-pri small{color:#dce7f1}.cl-pri:hover{background:#163a60;color:#fff}
+.cl-res{margin-bottom:10px;border-color:var(--mb);background:#eef5fd}
+.cl-emg{margin-top:10px;border-color:#b42318;color:#9b1c13}
+.cl-911b{background:#b42318;border-color:#b42318;color:#fff}.cl-911b:hover{background:#951b11;color:#fff}
+.cl-bk{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 2px -4px;padding:0 4px;border:0;background:none;color:#0a58b8;font:600 15px/1 var(--sans);cursor:pointer}
+.cl-q{box-sizing:border-box;width:100%;min-height:50px;padding:0 14px;border:1.5px solid #8ea4ba;border-radius:12px;font:500 16px/1.2 var(--sans);color:#14212d;background:#fff}
+.cl-q:focus{outline:3px solid #9cc3ef;border-color:#0a58b8}
+.cl-hint{margin:6px 0 10px;font-size:13px;color:#4a5866}
+.cl-rs{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.cl-r{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;box-sizing:border-box;width:100%;min-height:52px;padding:8px 12px;border:1.5px solid #d5dfe9;border-radius:12px;background:#fff;color:var(--navy);font:inherit;text-align:left;cursor:pointer}
+.cl-r:hover{border-color:var(--navy);background:#f5f8fb}
+.cl-r b{font:700 15px/1.25 var(--sans)}.cl-r small{font:500 13px/1.25 var(--sans);color:#4a5866}
+.cl-typed{border-style:dashed}
+.cl-pt{margin:0 0 2px;font:700 19px/1.25 var(--sans);color:var(--navy)}.cl-pa{margin:0 0 10px;font-size:14px;color:#4a5866}
+.cl-note{margin:10px 0;padding:10px 12px;border-radius:12px;background:#f3f6f9;font-size:14px;line-height:1.45;color:#2c3a47}
+.cl-fine{margin:8px 0 0;font-size:13px;line-height:1.4;color:#4a5866}
+.cl-f{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #e3e9ef;background:#fff}
+.cl-f a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1.5px solid #c9d5e1;border-radius:12px;color:var(--navy);font:700 15px/1 var(--sans);text-decoration:none}
+.cl-f .cl-911{border-color:#b42318;color:#9b1c13}
+@media(prefers-reduced-motion:reduce){.cl{animation:none}}
+/* booking wizard: IV list in two columns, Change buttons, the place chosen in Clara */
+.cwcb-sv2{grid-template-columns:1fr 1fr}
+.cwcb-sv2 .cwcb-o{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-height:66px}
+.cwcb-sv2 .cwcb-o span{white-space:normal}
+.cwcb-ch{flex:none;min-height:44px;margin:-12px 0 -12px 4px;padding:0 6px;border:0;background:none;color:#fff;font:600 14px/1 var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cwcb-in .cwcb-ch{color:inherit}
+.cwcb-h .cwcb-sel{align-items:center}
+.cwcb-place{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 34px 0 0;font-size:14.5px;line-height:1.35;color:#fff}
+.cwcb-place small{display:block;color:#e3ecf5;font-size:13px}
+.cwcb-in .cwcb-place{margin-right:0}
+/* mobile bar: Clara between call and WhatsApp; the floating chat button is not needed when a bar is shown */
+.stickybar .sb-clara{position:relative;padding:0;cursor:pointer;font:inherit}
+.stickybar .sb-clara i{position:absolute;top:8px;right:10px;width:9px;height:9px;border-radius:50%;background:#1f9d55;box-shadow:0 0 0 2px #fff}
+@media(max-width:860px){html.sb-on body:has(.stickybar) .cwc-wa,body:has(.hs-bar) .cwc-wa{display:none}}
+/* hotel finder inside /home-doctor/ and its Spanish pair */
+.cl-find{max-width:560px;margin-top:14px}
+.cl-find .cl-rs{margin-top:10px}
+.cl-sec .cl-fine{max-width:640px}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

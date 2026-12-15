@@ -119,7 +119,7 @@ module.exports = async (req, res) => {
     "payment_intent_data[metadata][option]": key,
     "payment_intent_data[metadata][total_usd]": String(option.price),
     "metadata[option]": key,
-    success_url: `${SITE}/thanks/?ref=${encodeURIComponent(ref)}${b.lang === "es" ? "&lang=es" : ""}`,
+    success_url: `${SITE}/thanks/?ref=${encodeURIComponent(ref)}&sid={CHECKOUT_SESSION_ID}${b.lang === "es" ? "&lang=es" : ""}`,
     // back to the booking, restored at the review step (book.v16.js), instead of an empty service page
     cancel_url: `${SITE}${b.lang === "es" ? "/es/reservar/" : "/book/"}?service=${encodeURIComponent(key)}&cancelled=1`,
   });

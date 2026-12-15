@@ -1,3 +1,4 @@
+import { CLARA_IC } from './clara-icon.mjs';
 // V27: home (EN and ES) in the owner-approved design: hero with Dr. Kevin (real photo, background removed) over the Arch,
 // three service cards, quotes, trust strip, rating, phone bar; then generated sections (why us, IV list, hotel care, contact)
 // and a fixed order for the hand-written ones. Prices come from api/_catalog.json. Styles: tools/home.css (inlined).
@@ -43,12 +44,12 @@ const T = {
     where: 'Our clinic is in downtown Cabo San Lucas. Doctors and IV nurses visit hotels, villas and homes in both cities and along the Corridor.',
     doc: ['Dr. Kevin Gonz&aacute;lez Adame, physician at Cabo Walk-In Clinic', 'Physician &middot; C&eacute;dula 14796516'],
     choose: 'Choose Your Service', il: 'Illustration', from: 'From',
-    cards: [['home-doctor', 'hotel', 'Doctor at My Hotel or Home', 'Book a Doctor', '/images/home/card-hotel-640.webp'], ['clinic-consult', 'clinic', 'Visit Our Clinic', 'Book a Clinic Visit', '/images/home/card-clinic-640.webp', 'Downtown Cabo San Lucas'], ['iv', 'iv', 'IV Therapy', 'Explore IV Menu', '/images/iv/photo/brand/hydration-480.webp']],
+    cards: [['home-doctor', 'hotel', 'Doctor at My Hotel or Home', 'Book a Doctor', '/images/home/card-hotel-640.webp'], ['clinic-consult', 'clinic', 'Visit Our Clinic', 'Book a Clinic Visit', '/images/home/card-clinic-640.webp', 'Downtown Cabo San Lucas'], ['iv', 'iv', 'IV Therapy', 'Explore IV Menu', '/images/iv/photo/brand/hydration-480.webp'], ['video-consult', 'video', 'Video Doctor', 'Request a Video Visit', '']],
     ivUrl: '/iv-therapy/#iv-menu', xray: 'Get an X&#8209;ray Quote', lab: 'Get a Lab Test Quote', video: ['/video-doctor-consultation/', 'Video Doctor Consultation'],
     trust: [['shield', 'Licensed doctors', 'C&eacute;dula you can verify', '/about/#team'], ['tag', 'Clear USD prices', 'Tax included', '#services'], ['card', 'US &amp; Canada insurance', 'Subject to verification', '#insurance']],
     reviews: 'Google reviews', open: 'Open daily 9 AM &ndash; 11 PM', addr: 'Francisco I. Madero S/N, Centro, Cabo San Lucas', dir: 'Get directions',
-    learn: [['/home-doctor/', 'Hotel doctor &amp; house calls'], ['/walk-in-clinic-doctor-cabo-san-lucas/', 'Walk-in clinic'], ['/iv-therapy/', 'Mobile IV therapy'], ['/english-speaking-doctor-san-jose-del-cabo/', 'Doctor in San Jos&eacute; del Cabo']], learnT: 'More about',
-    bar: ['Quick contact', 'Call', 'WhatsApp', 'Book Now'], wa: 'Hi! I have a question for Cabo Walk-In Clinic.',
+    learn: [['/home-doctor/', 'Hotel doctor &amp; house calls'], ['/walk-in-clinic-doctor-cabo-san-lucas/', 'Walk-in clinic'], ['/iv-therapy/', 'Mobile IV therapy'], ['/english-speaking-doctor-san-jose-del-cabo/', 'Doctor in San Jos&eacute; del Cabo'], ['/video-doctor-consultation/', 'Video doctor']], learnT: 'More about',
+    bar: ['Quick contact', 'Call', 'WhatsApp', 'Book Now', 'Clara', 'Clara, booking help'], find: ['Find my hotel or villa', 'Doctor visits at your hotel, villa or home'], wa: 'Hi! I have a question for Cabo Walk-In Clinic.',
     why: ['Why choose Cabo Walk-In Clinic?', [
       ['shield', 'Doctors you can verify', 'Each doctor is named, with a c&eacute;dula profesional you can check in Mexico&rsquo;s public registry.'],
       ['globe', 'English and Spanish', 'Our doctors speak English and Spanish, so you can explain what is wrong in your own words.'],
@@ -66,12 +67,12 @@ const T = {
     where: 'La cl&iacute;nica est&aacute; en el centro de Cabo San Lucas. M&eacute;dicos y enfermeras de sueros van a hoteles, villas y casas en ambas ciudades y en el Corredor.',
     doc: ['Dr. Kevin Gonz&aacute;lez Adame, m&eacute;dico de Cabo Walk-In Clinic', 'M&eacute;dico &middot; C&eacute;dula 14796516'],
     choose: 'Elige tu servicio', il: 'Ilustraci&oacute;n', from: 'Desde',
-    cards: [['home-doctor', 'hotel', 'M&eacute;dico en mi hotel o casa', 'Reservar m&eacute;dico', '/images/home/card-hotel-640.webp'], ['clinic-consult', 'clinic', 'Consulta en la cl&iacute;nica', 'Reservar consulta', '/images/home/card-clinic-640.webp', 'Centro de Cabo San Lucas'], ['iv', 'iv', 'Sueros IV', 'Ver sueros IV', '/images/iv/photo/brand/hydration-480.webp']],
+    cards: [['home-doctor', 'hotel', 'M&eacute;dico en mi hotel o casa', 'Reservar m&eacute;dico', '/images/home/card-hotel-640.webp'], ['clinic-consult', 'clinic', 'Consulta en la cl&iacute;nica', 'Reservar consulta', '/images/home/card-clinic-640.webp', 'Centro de Cabo San Lucas'], ['iv', 'iv', 'Sueros IV', 'Ver sueros IV', '/images/iv/photo/brand/hydration-480.webp'], ['video-consult', 'video', 'Videoconsulta', 'Solicitar videoconsulta', '']],
     ivUrl: '/es/sueros-iv-cabo/#iv-menu', xray: 'Cotizar rayos&nbsp;X', lab: 'Cotizar laboratorio', video: ['/es/videoconsulta-medica/', 'Videoconsulta m&eacute;dica'],
     trust: [['shield', 'M&eacute;dicos con c&eacute;dula', 'Verificable en el registro', '#equipo'], ['tag', 'Precios en USD', 'Impuestos incluidos', '#precios'], ['card', 'Seguros de EE.&nbsp;UU. y Canad&aacute;', 'Sujeto a verificaci&oacute;n', '#seguros']],
     reviews: 'rese&ntilde;as en Google', open: 'Todos los d&iacute;as, 9 AM &ndash; 11 PM', addr: 'Francisco I. Madero S/N, Centro, Cabo San Lucas', dir: 'C&oacute;mo llegar',
-    learn: [['/es/medico-a-domicilio-cabo-san-lucas/', 'M&eacute;dico a domicilio'], ['/es/clinica-medica-cabo-san-lucas/', 'Consultorio m&eacute;dico'], ['/es/sueros-iv-cabo/', 'Sueros IV a domicilio'], ['/es/medico-a-domicilio-san-jose-del-cabo/', 'M&eacute;dico en San Jos&eacute; del Cabo']], learnT: 'M&aacute;s sobre',
-    bar: ['Contacto r&aacute;pido', 'Llamar', 'WhatsApp', 'Reservar'], wa: 'Hola, tengo una pregunta para Cabo Walk-In Clinic.',
+    learn: [['/es/medico-a-domicilio-cabo-san-lucas/', 'M&eacute;dico a domicilio'], ['/es/clinica-medica-cabo-san-lucas/', 'Consultorio m&eacute;dico'], ['/es/sueros-iv-cabo/', 'Sueros IV a domicilio'], ['/es/medico-a-domicilio-san-jose-del-cabo/', 'M&eacute;dico en San Jos&eacute; del Cabo'], ['/es/videoconsulta-medica/', 'Videoconsulta']], learnT: 'M&aacute;s sobre',
+    bar: ['Contacto r&aacute;pido', 'Llamar', 'WhatsApp', 'Reservar', 'Clara', 'Clara, ayuda para reservar'], find: ['Encuentra mi hotel o villa', 'M&eacute;dico en tu hotel, villa o casa'], wa: 'Hola, tengo una pregunta para Cabo Walk-In Clinic.',
     why: ['&iquest;Por qu&eacute; Cabo Walk-In Clinic?', [
       ['shield', 'M&eacute;dicos que puedes verificar', 'Cada m&eacute;dico aparece con nombre y c&eacute;dula profesional, que puedes consultar en el registro p&uacute;blico de M&eacute;xico.'],
       ['globe', 'Ingl&eacute;s y espa&ntilde;ol', 'Nuestros m&eacute;dicos hablan ingl&eacute;s y espa&ntilde;ol, para que expliques lo que sientes con tus palabras.'],
@@ -90,7 +91,7 @@ const TEL = 'tel:+526242261023';
 
 export const hero = (lang) => { const t = T[lang];
   const card = ([k, ic, name, cta, img, tag]) => { const iv = k === 'iv', href = iv ? t.ivUrl : `${t.book}?service=${k}`;
-    return `<a class="hs-card${iv ? ' hs-card--iv' : ''}" href="${href}"${iv ? '' : ` data-book="${k}"`}><span class="hs-ph"><img src="${img}" alt="" width="${iv ? 480 : 640}" height="480" loading="lazy" decoding="async">${iv ? `<i class="hs-il" aria-hidden="true">${t.il}</i>` : tag ? `<i class="hs-tag">${tag}</i>` : ''}</span><span class="hs-ic">${IC[ic]}</span><b class="hs-cn">${name}</b><small class="hs-cp">${iv ? ivFromTxt(t) : usd(k)}</small><span class="hs-cta"><span class="hs-ct">${cta}</span>${IC.go}</span></a>`; };
+    return `<a class="hs-card${iv ? ' hs-card--iv' : img ? '' : ' hs-card--video'}" href="${href}"${iv ? '' : ` data-book="${k}"`}><span class="hs-ph">${img ? `<img src="${img}" alt="" width="${iv ? 480 : 640}" height="480" loading="lazy" decoding="async">` : `<span class="hs-vp" aria-hidden="true">${IC.video}</span>`}${iv ? `<i class="hs-il" aria-hidden="true">${t.il}</i>` : tag ? `<i class="hs-tag">${tag}</i>` : ''}</span><span class="hs-ic">${IC[ic]}</span><b class="hs-cn">${name}</b><small class="hs-cp">${iv ? ivFromTxt(t) : usd(k)}</small><span class="hs-cta"><span class="hs-ct">${cta}</span>${IC.go}</span></a>`; };
   return `<section class="hs" aria-labelledby="h1">
 <div class="hs-hero"><picture class="hs-bg"><source media="(min-width:701px)" srcset="/images/home/arch-1600.webp" width="1600" height="1067"><img src="/images/home/arch-900.webp" alt="" width="900" height="600" fetchpriority="high" decoding="async"></picture>
 <div class="wrap hs-hw"><div class="hs-top"><div class="hs-txt"><h1 id="h1">${t.h1[0]} <span>${t.h1[1]}</span></h1><p class="hs-lead">${t.lead}</p></div>
@@ -100,12 +101,13 @@ export const hero = (lang) => { const t = T[lang];
 <p class="hs-where">${t.where}</p></div></div></div>
 <div class="wrap hs-svc"><h2 class="hs-h2" id="svc-c">${t.choose}</h2>
 <nav class="hs-cards" aria-labelledby="svc-c">${t.cards.map(card).join('')}</nav>
-<div class="hs-two"><a class="hs-q2" href="${t.book}?service=xray" data-book="xray">${IC.xray}<b>${t.xray}</b>${IC.go}</a><a class="hs-q2" href="${t.book}?service=lab" data-book="lab">${IC.lab}<b>${t.lab}</b>${IC.go}</a><a class="hs-video" href="${t.video[0]}">${IC.video}<b>${t.video[1]}</b><span>${usd('video-consult')}</span>${IC.go}</a></div>
+<a class="hs-find" href="${lang === 'es' ? '/es/medico-a-domicilio-cabo-san-lucas/#find' : '/home-doctor/#find'}" data-clara="hotel">${IC.pin}<span><b>${t.find[0]}</b><small>${t.find[1]}</small></span>${IC.go}</a>
+<div class="hs-two"><a class="hs-q2" href="${t.book}?service=xray" data-book="xray">${IC.xray}<b>${t.xray}</b>${IC.go}</a><a class="hs-q2" href="${t.book}?service=lab" data-book="lab">${IC.lab}<b>${t.lab}</b>${IC.go}</a></div>
 <ul class="hs-trust">${t.trust.map(([ic, b, s, u]) => `<li><a href="${u}">${IC[ic]}<span><b>${b}</b><small>${s}</small></span></a></li>`).join('')}</ul>
 <div class="hs-meta"><a class="hs-rate" href="${REVIEWS_URL}" target="_blank" rel="noopener">${IC.g}<b>${RATING}</b><span class="hs-stars" aria-hidden="true"><i style="width:${Math.round(+RATING / 5 * 100)}%"></i></span><span>${COUNT} ${t.reviews}</span>${IC.go}</a>
 <p class="hs-loc">${IC.pin}<span>${t.addr} &middot; <span data-open-status><span class="open-dot" aria-hidden="true"></span><span class="st">${t.open}</span></span></span><a href="${MAPS}" target="_blank" rel="noopener">${t.dir}</a></p></div>
 <p class="hs-learn">${t.learnT}: ${t.learn.map(([u, n]) => `<a href="${u}">${n}</a>`).join(' &middot; ')}</p></div>
-<nav class="hs-bar" aria-label="${t.bar[0]}"><a href="${TEL}">${IC.phone}<span>${t.bar[1]}</span></a><a href="${wa(t)}" target="_blank" rel="noopener">${IC.wa}<span>${t.bar[2]}</span></a><a class="hs-bar-b" href="${t.book}" data-book="">${IC.cal}<span>${t.bar[3]}</span></a></nav>
+<nav class="hs-bar" aria-label="${t.bar[0]}"><a href="${TEL}">${IC.phone}<span>${t.bar[1]}</span></a><a href="${wa(t)}" target="_blank" rel="noopener">${IC.wa}<span>${t.bar[2]}</span></a><button class="hs-bar-c" type="button" data-clara aria-label="${t.bar[5]}">${CLARA_IC}<span>${t.bar[4]}</span></button><a class="hs-bar-b" href="${t.book}" data-book="">${IC.cal}<span>${t.bar[3]}</span></a></nav>
 </section>`; };
 
 // Sections under the first screen (generated): why us, IV treatments, care at your hotel, contact & location.

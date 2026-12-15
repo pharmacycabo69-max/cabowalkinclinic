@@ -1,0 +1,953 @@
+{
+ "note": "V28 directory. hotels[].active = owner-verified access, shown in production. Candidates (active false) never appear in production.",
+ "zones": [
+  {
+   "a": "Médano",
+   "q": 0,
+   "al": [
+    "medano beach",
+    "playa el medano",
+    "el medano"
+   ]
+  },
+  {
+   "a": "Cabo San Lucas · RIU",
+   "q": 0,
+   "al": [
+    "riu"
+   ]
+  },
+  {
+   "a": "Marina · Centro",
+   "q": 0,
+   "al": [
+    "downtown",
+    "cabo san lucas",
+    "marina cabo san lucas"
+   ]
+  },
+  {
+   "a": "Pedregal · Land’s End",
+   "q": 0,
+   "al": [
+    "lands end",
+    "el pedregal"
+   ]
+  },
+  {
+   "a": "Pacífico · Quivira",
+   "q": 0,
+   "al": [
+    "pacific side",
+    "quivira"
+   ]
+  },
+  {
+   "a": "Pacífico · Diamante",
+   "q": 0,
+   "al": [
+    "diamante"
+   ]
+  },
+  {
+   "a": "Corredor · Cabo del Sol",
+   "q": 0,
+   "al": [
+    "tourist corridor",
+    "corredor turistico",
+    "cabo del sol"
+   ]
+  },
+  {
+   "a": "Corredor · Santa María y Chileno",
+   "q": 0,
+   "al": [
+    "santa maria",
+    "chileno"
+   ]
+  },
+  {
+   "a": "Corredor · El Tule y El Dorado",
+   "q": 0,
+   "al": [
+    "el tule",
+    "el dorado",
+    "cabo real"
+   ]
+  },
+  {
+   "a": "Palmilla · Costa Azul",
+   "q": 0,
+   "al": [
+    "palmilla",
+    "costa azul"
+   ]
+  },
+  {
+   "a": "San José del Cabo",
+   "q": 0,
+   "al": [
+    "sjd",
+    "san jose",
+    "zona hotelera san jose"
+   ]
+  },
+  {
+   "a": "Puerto Los Cabos",
+   "q": 0,
+   "al": [
+    "la playita"
+   ]
+  },
+  {
+   "a": "Costa Palmas · La Ribera",
+   "q": 1,
+   "al": [
+    "east cape",
+    "la ribera",
+    "costa palmas"
+   ]
+  },
+  {
+   "a": "Los Cerritos · El Pescadero",
+   "q": 1,
+   "al": [
+    "cerritos",
+    "pescadero"
+   ]
+  }
+ ],
+ "hotels": [
+  {
+   "id": "cwc-001",
+   "n": "Pueblo Bonito Rosé",
+   "a": "Médano",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-002",
+   "n": "Pueblo Bonito Los Cabos Blanco",
+   "a": "Médano",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-003",
+   "n": "ME Cabo",
+   "a": "Médano",
+   "q": 0,
+   "al": [
+    "me by melia"
+   ],
+   "active": false
+  },
+  {
+   "id": "cwc-004",
+   "n": "Casa Dorada Los Cabos",
+   "a": "Médano",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-005",
+   "n": "Hacienda Beach Club & Residences",
+   "a": "Médano",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-006",
+   "n": "Villa del Palmar Beach Resort",
+   "a": "Médano",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-007",
+   "n": "Villa del Arco Beach Resort",
+   "a": "Médano",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-008",
+   "n": "Villa La Estancia",
+   "a": "Médano",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-009",
+   "n": "Bahia Hotel & Beach House",
+   "a": "Médano",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-010",
+   "n": "Corazón Cabo",
+   "a": "Médano",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-011",
+   "n": "Riu Palace Cabo San Lucas",
+   "a": "Cabo San Lucas · RIU",
+   "q": 0,
+   "al": [
+    "riu"
+   ],
+   "active": false
+  },
+  {
+   "id": "cwc-012",
+   "n": "Riu Palace Baja California",
+   "a": "Cabo San Lucas · RIU",
+   "q": 0,
+   "al": [
+    "riu"
+   ],
+   "active": false
+  },
+  {
+   "id": "cwc-013",
+   "n": "Riu Santa Fe",
+   "a": "Cabo San Lucas · RIU",
+   "q": 0,
+   "al": [
+    "riu"
+   ],
+   "active": false
+  },
+  {
+   "id": "cwc-014",
+   "n": "Breathless Cabo San Lucas",
+   "a": "Marina · Centro",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-015",
+   "n": "Marina Fiesta Resort",
+   "a": "Marina · Centro",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-016",
+   "n": "Marina Cabo Plaza",
+   "a": "Marina · Centro",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-017",
+   "n": "Tesoro Los Cabos",
+   "a": "Marina · Centro",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-018",
+   "n": "Marina Sol Resort",
+   "a": "Marina · Centro",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-019",
+   "n": "Fairfield by Marriott Los Cabos",
+   "a": "Marina · Centro",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-020",
+   "n": "The Bungalows Hotel",
+   "a": "Marina · Centro",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-021",
+   "n": "Siesta Suites",
+   "a": "Marina · Centro",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-022",
+   "n": "Cabo Vista Hotel",
+   "a": "Marina · Centro",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-023",
+   "n": "Seven Crown Express & Suites",
+   "a": "Marina · Centro",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-024",
+   "n": "Hotel Los Milagros",
+   "a": "Marina · Centro",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-025",
+   "n": "Casa Bella Hotel",
+   "a": "Marina · Centro",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-026",
+   "n": "Villas de Pedregal",
+   "a": "Pedregal · Land’s End",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-027",
+   "n": "Waldorf Astoria Los Cabos Pedregal",
+   "a": "Pedregal · Land’s End",
+   "q": 0,
+   "al": [
+    "waldorf"
+   ],
+   "active": false
+  },
+  {
+   "id": "cwc-028",
+   "n": "Grand Solmar Land’s End",
+   "a": "Pedregal · Land’s End",
+   "q": 0,
+   "al": [
+    "solmar"
+   ],
+   "active": false
+  },
+  {
+   "id": "cwc-029",
+   "n": "Solmar Resort",
+   "a": "Pedregal · Land’s End",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-030",
+   "n": "Playa Grande Resort",
+   "a": "Pedregal · Land’s End",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-031",
+   "n": "Sandos Finisterra",
+   "a": "Pedregal · Land’s End",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-032",
+   "n": "The Ridge at Playa Grande",
+   "a": "Pedregal · Land’s End",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-033",
+   "n": "Pueblo Bonito Sunset Beach",
+   "a": "Pacífico · Quivira",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-034",
+   "n": "Pueblo Bonito Pacifica",
+   "a": "Pacífico · Quivira",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-035",
+   "n": "Montecristo Estates",
+   "a": "Pacífico · Quivira",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-036",
+   "n": "Copala at Quivira",
+   "a": "Pacífico · Quivira",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-037",
+   "n": "Mavila at Quivira",
+   "a": "Pacífico · Quivira",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-038",
+   "n": "Quivira Villas",
+   "a": "Pacífico · Quivira",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-039",
+   "n": "Nobu Hotel Los Cabos",
+   "a": "Pacífico · Diamante",
+   "q": 0,
+   "al": [
+    "nobu"
+   ],
+   "active": false
+  },
+  {
+   "id": "cwc-040",
+   "n": "Hard Rock Hotel Los Cabos",
+   "a": "Pacífico · Diamante",
+   "q": 0,
+   "al": [
+    "hard rock"
+   ],
+   "active": false
+  },
+  {
+   "id": "cwc-041",
+   "n": "Diamante Residences",
+   "a": "Pacífico · Diamante",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-042",
+   "n": "Four Seasons Resort Cabo San Lucas at Cabo Del Sol",
+   "a": "Corredor · Cabo del Sol",
+   "q": 0,
+   "al": [
+    "four seasons cabo del sol"
+   ],
+   "active": false
+  },
+  {
+   "id": "cwc-043",
+   "n": "Hacienda del Mar Los Cabos",
+   "a": "Corredor · Cabo del Sol",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-044",
+   "n": "Grand Fiesta Americana Los Cabos",
+   "a": "Corredor · Cabo del Sol",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-045",
+   "n": "The Cape, a Thompson Hotel",
+   "a": "Corredor · Cabo del Sol",
+   "q": 0,
+   "al": [
+    "thompson"
+   ],
+   "active": false
+  },
+  {
+   "id": "cwc-046",
+   "n": "Esperanza, Auberge Collection",
+   "a": "Corredor · Cabo del Sol",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-047",
+   "n": "Hacienda Encantada",
+   "a": "Corredor · Cabo del Sol",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-048",
+   "n": "Vista Encantada",
+   "a": "Corredor · Cabo del Sol",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-049",
+   "n": "El Encanto de la Hacienda",
+   "a": "Corredor · Cabo del Sol",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-050",
+   "n": "Punta Ballena Villas",
+   "a": "Corredor · Cabo del Sol",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-051",
+   "n": "Cabo Bello Villas",
+   "a": "Corredor · Cabo del Sol",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-052",
+   "n": "Montage Los Cabos",
+   "a": "Corredor · Santa María y Chileno",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-053",
+   "n": "Chileno Bay Resort",
+   "a": "Corredor · Santa María y Chileno",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-054",
+   "n": "Chileno Bay Residences",
+   "a": "Corredor · Santa María y Chileno",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-055",
+   "n": "Maravilla Los Cabos",
+   "a": "Corredor · Santa María y Chileno",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-056",
+   "n": "Grand Velas Los Cabos",
+   "a": "Corredor · El Tule y El Dorado",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-057",
+   "n": "Grand Velas Boutique Los Cabos",
+   "a": "Corredor · El Tule y El Dorado",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-058",
+   "n": "Garza Blanca Resort & Spa Los Cabos",
+   "a": "Corredor · El Tule y El Dorado",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-059",
+   "n": "Le Blanc Spa Resort Los Cabos",
+   "a": "Corredor · El Tule y El Dorado",
+   "q": 1,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-060",
+   "n": "Villa La Valencia",
+   "a": "Corredor · El Tule y El Dorado",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-061",
+   "n": "Solaz, a Luxury Collection Resort",
+   "a": "Corredor · El Tule y El Dorado",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-062",
+   "n": "Hilton Los Cabos",
+   "a": "Corredor · El Tule y El Dorado",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-063",
+   "n": "Las Ventanas al Paraíso",
+   "a": "Corredor · El Tule y El Dorado",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-064",
+   "n": "Marquis Los Cabos",
+   "a": "Corredor · El Tule y El Dorado",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-065",
+   "n": "Dreams Los Cabos Suites Golf Resort & Spa",
+   "a": "Corredor · El Tule y El Dorado",
+   "q": 1,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-066",
+   "n": "Zoëtry Casa del Mar",
+   "a": "Corredor · El Tule y El Dorado",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-067",
+   "n": "Paradisus Los Cabos",
+   "a": "Corredor · El Tule y El Dorado",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-068",
+   "n": "The Westin Los Cabos Resort Villas",
+   "a": "Corredor · El Tule y El Dorado",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-069",
+   "n": "Casa del Mar Condos",
+   "a": "Corredor · El Tule y El Dorado",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-070",
+   "n": "El Dorado Golf & Beach Club",
+   "a": "Corredor · El Tule y El Dorado",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-071",
+   "n": "One&Only Palmilla",
+   "a": "Palmilla · Costa Azul",
+   "q": 0,
+   "al": [
+    "one and only",
+    "oneandonly"
+   ],
+   "active": false
+  },
+  {
+   "id": "cwc-072",
+   "n": "Palmilla Villas",
+   "a": "Palmilla · Costa Azul",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-073",
+   "n": "Cabo Surf Hotel",
+   "a": "Palmilla · Costa Azul",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-074",
+   "n": "Cabo Azul Resort",
+   "a": "San José del Cabo",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-075",
+   "n": "Hyatt Ziva Los Cabos",
+   "a": "San José del Cabo",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-076",
+   "n": "Viceroy Los Cabos",
+   "a": "San José del Cabo",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-077",
+   "n": "Royal Solaris Los Cabos",
+   "a": "San José del Cabo",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-078",
+   "n": "GR Solaris Lighthouse",
+   "a": "San José del Cabo",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-079",
+   "n": "Krystal Grand Los Cabos",
+   "a": "San José del Cabo",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-080",
+   "n": "Hyatt Place Los Cabos",
+   "a": "San José del Cabo",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-081",
+   "n": "Hotel Posada Real Los Cabos",
+   "a": "San José del Cabo",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-082",
+   "n": "Tropicana Los Cabos",
+   "a": "San José del Cabo",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-083",
+   "n": "Casa Natalia",
+   "a": "San José del Cabo",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-084",
+   "n": "Drift San José del Cabo",
+   "a": "San José del Cabo",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-085",
+   "n": "Secrets Puerto Los Cabos",
+   "a": "Puerto Los Cabos",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-086",
+   "n": "JW Marriott Los Cabos Beach Resort & Spa",
+   "a": "Puerto Los Cabos",
+   "q": 0,
+   "al": [
+    "jw marriott"
+   ],
+   "active": false
+  },
+  {
+   "id": "cwc-087",
+   "n": "Zadún, a Ritz-Carlton Reserve",
+   "a": "Puerto Los Cabos",
+   "q": 0,
+   "al": [
+    "zadun",
+    "ritz carlton"
+   ],
+   "active": false
+  },
+  {
+   "id": "cwc-088",
+   "n": "Hotel El Ganzo",
+   "a": "Puerto Los Cabos",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-089",
+   "n": "Marina Puerto Los Cabos",
+   "a": "Puerto Los Cabos",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-090",
+   "n": "Fundadores Villas",
+   "a": "Puerto Los Cabos",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-091",
+   "n": "Puerto Los Cabos Villas",
+   "a": "Puerto Los Cabos",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-092",
+   "n": "La Playita",
+   "a": "Puerto Los Cabos",
+   "q": 0,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-093",
+   "n": "Four Seasons Resort Los Cabos at Costa Palmas",
+   "a": "Costa Palmas · La Ribera",
+   "q": 1,
+   "al": [
+    "four seasons costa palmas",
+    "four seasons east cape"
+   ],
+   "active": false
+  },
+  {
+   "id": "cwc-094",
+   "n": "Costa Palmas Residences",
+   "a": "Costa Palmas · La Ribera",
+   "q": 1,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-095",
+   "n": "Costa Palmas Marina",
+   "a": "Costa Palmas · La Ribera",
+   "q": 1,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-096",
+   "n": "La Ribera",
+   "a": "Costa Palmas · La Ribera",
+   "q": 1,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-097",
+   "n": "Cerritos Beach",
+   "a": "Los Cerritos · El Pescadero",
+   "q": 1,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-098",
+   "n": "Cerritos Surf Town",
+   "a": "Los Cerritos · El Pescadero",
+   "q": 1,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-099",
+   "n": "Cerritos Beach Villas",
+   "a": "Los Cerritos · El Pescadero",
+   "q": 1,
+   "al": [],
+   "active": false
+  },
+  {
+   "id": "cwc-100",
+   "n": "El Pescadero",
+   "a": "Los Cerritos · El Pescadero",
+   "q": 1,
+   "al": [],
+   "active": false
+  }
+ ]
+}

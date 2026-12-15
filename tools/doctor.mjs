@@ -36,6 +36,7 @@ const T = {
     book: `Book a doctor visit &middot; ${P.home}`, ask: 'Ask about my hotel', waText: 'Hi! I would like a doctor to visit me. Does my hotel allow it? My hotel is: ',
     note: 'Hotel access is subject to confirmation. After you book, we confirm it with you, along with the visit time.', note2: 'Full refund if you cancel at least 24 hours before, or if your hotel does not let us in.',
     credV: 'M&eacute;dico Cirujano y Partero &middot; IPN<br>C&eacute;dula 14796516 &middot; English &amp; Spanish', rate: '46 Google reviews',
+    find: ['Where you are staying', 'Find your hotel or villa', 'Search by hotel, villa, condo or area in Cabo San Lucas, the Corridor and San Jos&eacute; del Cabo. Accents are optional. If your place is not listed, use what you typed. Your room number goes only in the booking form.', 'Hotel, villa, condo or area', 'Independent clinic, with no hotel affiliation. Some properties need prior authorization: we confirm access with you before the visit. Costa Palmas / La Ribera and Los Cerritos / El Pescadero are quote first: nothing is charged until travel, price, time and access are confirmed.'],
     inEye: 'What you pay for', inT: `What the ${P.home} visit includes`, inSub: 'One price in US dollars, tax included. The doctor tells you the cost of anything extra before giving it to you.',
     incl: ['The doctor&rsquo;s visit where you are staying', 'Exam, diagnosis and treatment plan in English', 'A prescription when you need one', 'An itemized invoice in English'],
     inclT: 'Included', quoT: 'Quoted separately', quoted: ['Medicines and supplies', '<a href="/lab-tests/">Lab tests</a> and <a href="/radiology-x-ray-cabo-san-lucas/">X-rays</a>', '<a href="/iv-therapy/">IV drips</a>, from $159 after a medical screening'],
@@ -85,6 +86,7 @@ const T = {
     book: `Reservar médico · ${P.home}`, ask: 'Preguntar por mi hotel', waText: 'Hola, quiero que un médico me visite. ¿Mi hotel lo permite? Estoy en: ',
     note: 'El acceso al hotel está sujeto a confirmación. Después de reservar te lo confirmamos, junto con la hora de la visita.', note2: 'Reembolso completo si cancelas con 24 horas o más de anticipación, o si tu hotel no nos deja entrar.',
     credV: 'Médico Cirujano y Partero · IPN<br>Cédula 14796516 · Español e inglés', rate: '46 reseñas en Google',
+    find: ['D&oacute;nde te hospedas', 'Busca tu hotel o villa', 'Busca por hotel, villa, condominio o zona en Cabo San Lucas, el Corredor y San Jos&eacute; del Cabo. Los acentos son opcionales. Si tu lugar no aparece, usa lo que escribiste. El n&uacute;mero de habitaci&oacute;n va solo en el formulario de reserva.', 'Hotel, villa, condominio o zona', 'Cl&iacute;nica independiente, sin afiliaci&oacute;n con ning&uacute;n hotel. Algunos lugares piden autorizaci&oacute;n previa: confirmamos el acceso contigo antes de la visita. Costa Palmas / La Ribera y Los Cerritos / El Pescadero son primero por cotizaci&oacute;n: no se cobra nada hasta confirmar traslado, precio, horario y acceso.'],
     inEye: 'Qué estás pagando', inT: `Qué incluye la visita de ${P.home}`, inSub: 'Un solo precio en dólares con impuestos incluidos. El médico te dice cuánto cuesta cualquier extra antes de aplicarlo.',
     incl: ['La visita del médico donde estás', 'Revisión, diagnóstico y plan en español o inglés', 'Receta si hace falta', 'Factura detallada'],
     inclT: 'Incluye', quoT: 'Se cotiza aparte', quoted: ['Medicamentos y materiales', '<a href="/lab-tests/">Laboratorio</a> y <a href="/radiology-x-ray-cabo-san-lucas/">rayos X</a>', '<a href="/es/sueros-iv-cabo/">Sueros IV</a>, desde $159 tras una valoración'],
@@ -140,6 +142,8 @@ function main(t, lang) {
 <div class="ctas ctas2">${dateBtn}${askBtn}</div></div>
 <ul class="hd-ok"><li>${IC.ok}<span>${t.note}</span></li><li>${IC.ok}<span>${t.note2}</span></li></ul>
 </div><figure class="doc-visual hd-v"><img src="${KEVIN}" alt="${t.kevinAlt}" width="600" height="800"><figcaption><b>${t.kevin}</b><span>${t.credV}</span><span>${t.byAv} <a href="${t.cred}">${t.kevinLink}</a></span></figcaption></figure></div></section>
+
+<section class="sec cl-sec" id="find" aria-labelledby="fd-t"><div class="wrap"><span class="eyebrow">${t.find[0]}</span><h2 id="fd-t">${t.find[1]}</h2><p class="sub">${t.find[2]}</p><form class="cl-find" role="search" data-clara-find><label class="vh" for="hd-q">${t.find[3]}</label><input id="hd-q" class="cl-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" placeholder="${t.find[3]}"><ul class="cl-rs" role="list" aria-live="polite"></ul></form><p class="cl-fine">${t.find[4]}</p></div></section>
 
 <section class="sec" aria-labelledby="pr-t"><div class="wrap"><span class="eyebrow">${t.inEye}</span><h2 id="pr-t">${t.inT}</h2><p class="sub">${t.inSub}</p><div class="incl"><div><b>${t.inclT}</b>${li(t.incl)}</div><div><b>${t.quoT}</b>${li(t.quoted)}</div></div><p class="note">${t.emerg}</p></div></section>
 

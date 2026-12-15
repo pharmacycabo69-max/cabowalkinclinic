@@ -3,6 +3,8 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fixMaps } from './maps.mjs'; // V28: Maps links by intent (directions / listing / review)
+import { CLARA_IC } from './clara-icon.mjs'; // V28: Clara button in the mobile bar
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const vercel = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
@@ -121,7 +123,7 @@ ${col(f.company, f.coLinks)}
 
 // CSS bundle: base + booking + v3 + v4 + v5, content-hashed so the immutable /assets/ cache is safe.
 import { createHash } from 'node:crypto';
-const CSS_PARTS = ['assets/shared/aa9c50901312.css', 'assets/book/book.v11.css', 'assets/shared/site.v3.css', 'assets/shared/site.v4.css', 'assets/shared/site.v5.css', 'assets/shared/site.v6.css', 'assets/shared/site.v7.css'];
+const CSS_PARTS = ['assets/shared/aa9c50901312.css', 'assets/book/book.v11.css', 'assets/shared/site.v3.css', 'assets/shared/site.v4.css', 'assets/shared/site.v5.css', 'assets/shared/site.v6.css', 'assets/shared/site.v7.css', 'assets/shared/site.v8.css'];
 const CSS_SRC = CSS_PARTS.map(p => `/* ${p} */\n` + readFileSync(join(root, p), 'utf8')).join('\n');
 const BUNDLE = `cwc.${createHash('sha1').update(CSS_SRC).digest('hex').slice(0, 10)}.css`;
 writeFileSync(join(root, 'assets/shared', BUNDLE), CSS_SRC);
@@ -147,7 +149,7 @@ export function applyChrome(html, path) {
   } else h = h.replace('</head>', `<link rel="stylesheet" href="/assets/shared/${BUNDLE}">\n</head>`);
   if (!h.includes('source-serif-4-600-latin.woff2" as="font"')) h = h.replace(`<link rel="stylesheet" href="/assets/shared/${BUNDLE}">`, `${HEAD_ADD.split('\n')[0]}\n<link rel="stylesheet" href="/assets/shared/${BUNDLE}">`);
   h = h.replace(/\n\n+(<link rel="stylesheet" href="\/assets\/shared\/cwc)/, '\n$1');
-  h = h.replace(/\/assets\/shared\/site\.v[2-4]\.js/g, '/assets/shared/site.v5.js').replace(/\/assets\/book\/book\.v1[0-6]\.js/g, '/assets/book/book.v17.js');
+  h = h.replace(/\/assets\/shared\/site\.v[2-4]\.js/g, '/assets/shared/site.v5.js').replace(/\/assets\/book\/book\.v1[0-7]\.js/g, '/assets/book/book.v18.js');
   // one clinic entity (V19): the structured data says the same phone and address as the page; one share image, without prices
   h = h.replace(/("telephone":\s*")\+5216242261023"/g, (_, a) => a + '+526242261023"').replace(/href="tel:\+5216242261023"/g, 'href="tel:+526242261023"')
     .replace(/("streetAddress":\s*")Francisco I\. Madero, Centro"/g, (_, a) => a + 'Francisco I. Madero S/N, Centro"')
@@ -161,12 +163,12 @@ export function applyChrome(html, path) {
     h = h.replace(/(<link rel="canonical"[^>]*>)\n?/, (_, l) => `${l}\n${alt}`);
   }
   if (lang === 'es') h = h.replace(/<html lang="[^"]*"/, '<html lang="es"');
-  // mobile action bar (V6): Book + Call + Directions + WhatsApp (idempotent)
+  // mobile action bar (V28, owner V6): Book + Call + Clara + WhatsApp (idempotent); directions and hours live in Clara
   h = h.replace(/<div class="stickybar">([\s\S]*?)<\/div>(?=\s*<script)/, (m, inner) => {
-    inner = inner.replace(/<a class="sb-ic[\s\S]*?<\/a>/g, '');
+    inner = inner.replace(/<a class="sb-ic[\s\S]*?<\/a>|<button class="sb-ic[\s\S]*?<\/button>/g, '');
     const call = `<a class="sb-ic" href="tel:+526242261023" aria-label="${lang === 'es' ? 'Llamar a la clínica' : 'Call the clinic'}">${I.phone}</a>`;
     const wa = /wa\.me/.test(inner) ? '' : `<a class="sb-ic sb-wa" href="${WA}?text=${encodeURIComponent(lang === 'es' ? 'Hola, tengo una pregunta para Cabo Walk-In Clinic.' : 'Hi! I have a question for Cabo Walk-In Clinic.')}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.05 0A11.9 11.9 0 001.74 17.84L.06 24l6.3-1.65A11.9 11.9 0 1012.05 0zm0 21.8a9.9 9.9 0 01-5.04-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.9 9.9 0 1118.27-5.27 9.9 9.9 0 01-9.89 9.9z"/></svg></a>`;
-    const dir = `<a class="sb-ic" href="${MAPS}" target="_blank" rel="noopener" aria-label="${lang === 'es' ? 'Cómo llegar' : 'Directions'}">${I.pin}</a>`;
+    const dir = `<button class="sb-ic sb-clara" type="button" data-clara aria-label="${lang === 'es' ? 'Clara, ayuda para reservar' : 'Clara, booking help'}">${CLARA_IC}<i aria-hidden="true"></i></button>`;
     return `<div class="stickybar">${inner}${call}${dir}${wa}</div>`;
   });
   return h;
@@ -186,7 +188,7 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     const f = join(root, p, 'index.html');
     const src = readFileSync(f, 'utf8').replace(/\r\n/g, '\n'); // CRLF checkouts made every run add blank lines to <head>
     if (/noindex/.test(src) && p !== '/thanks/') continue;
-    writeFileSync(f, applyChrome(src, p).replace(/^[\s\S]*?<\/head>/, (head) => head.replace(/\n{2,}/g, '\n'))); n++;
+    writeFileSync(f, fixMaps(applyChrome(src, p)).replace(/^[\s\S]*?<\/head>/, (head) => head.replace(/\n{2,}/g, '\n'))); n++;
   }
   console.log('chrome applied to', n, 'pages');
 }

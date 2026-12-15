@@ -42,6 +42,7 @@ export const fingerprint = h => {
   const main = (h.match(/<main[\s\S]*<\/main>/i) || [''])[0]
     .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/\s(?:src|srcset|href)="\/assets\/[^"]*"/g, '') // versioned asset names are not content
+    .replace(/href="https:\/\/www\.google\.com\/maps\/(?:dir|search)\/\?api=1&amp;[^"]*ChIJJxfywoZLr4YR04qw_ptwW-A"/g, 'href="https://maps.app.goo.gl/6KLir6R7JC4PyAMd6"') // V28: same place, link chosen by intent (not content)
     .replace(/\s+/g, ' ').trim();
   return crypto.createHash('sha256').update(title + '\n' + desc + '\n' + main).digest('hex').slice(0, 16);
 };
