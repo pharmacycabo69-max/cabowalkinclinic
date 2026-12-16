@@ -105,4 +105,27 @@ function compareText(records, now, days) {
     [row("Group quotes", (x) => x.groupQuotes), row("Completed services (marked)", (x) => x.attention.completed || 0), row("Not attended", (x) => x.unattended)].join(" · ")].join("\n");
 }
 
-module.exports = { kpis, kpiText, compareText, isTest };
+// V2 funnel by channel and week (first-party register only). Each folio is counted once, at the furthest state it
+// reached, and in the week it was created; money is USD service money (tips excluded), never summed with MXN. States the
+// server cannot see (visits, booking start, summary, contact clicks, walk-ins without a folio) are N/D, never estimated.
+const QUOTE = new Set(Object.entries(CATALOG.services).filter(([, v]) => v.payment === "quote" || v.payment === "group").map(([k]) => k)); // from the catalog
+function weekOf(ms) { const d = new Date(ms); const day = (d.getUTCDay() + 6) % 7; d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - day); return d.toISOString().slice(0, 10); }
+function funnel(records, now, weeks = 4) {
+  const since = Date.parse(weekOf(now)) - (weeks - 1) * 7 * DAY, rows = {};
+  for (const { rec, name } of records) {
+    const t = Date.parse(rec.createdAt || ""); if (!(t >= since && t <= now) || isTest(rec, name)) continue;
+    const wk = weekOf(t), ch = (rec.src && rec.src.utm_source) || "direct", key = wk + "|" + ch;
+    const r = rows[key] || (rows[key] = { week: wk, channel: ch, quote: 0, insurance: 0, request: 0, attempt: 0, paid: 0, paidC: 0, confirmed: 0, done: 0 });
+    const a = (rec.attention && rec.attention.state) || "", paid = !!(rec.pay && rec.pay.cents);
+    if (rec.service === "insurance-check") r.insurance++;
+    else if (QUOTE.has(rec.service) || rec.quote || rec.quoteFirst) r.quote++;
+    else if (rec.status === "received") r.request++;
+    else r.attempt++;
+    if (paid) { r.paid++; r.paidC += rec.pay.cents; }
+    if (a === "confirmed" || a === "completed" || (rec.agenda && rec.agenda.state === "done")) r.confirmed++;
+    if (a === "completed") r.done++;
+  }
+  return Object.values(rows).sort((x, y) => (y.week + x.channel).localeCompare(x.week + y.channel));
+}
+const ratio = (a, b) => (b ? Math.round((100 * a) / b) + " %" : "N/D");
+module.exports = { kpis, kpiText, compareText, isTest, funnel, weekOf, ratio };

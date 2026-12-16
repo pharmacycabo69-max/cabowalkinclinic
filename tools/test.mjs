@@ -1420,6 +1420,27 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   resetEnv();
 }
 
+// ---------- V2 funnel by channel and week (synthetic records) ----------
+{
+  const K = require('./_lib/kpi.js'), now = Date.parse('2026-12-15T18:00:00Z'), at = (d) => new Date(now - d * 86400e3).toISOString();
+  const R = (o) => ({ rec: { createdAt: at(1), status: 'payment_pending', src: { utm_source: 'organic/google' }, ...o }, name: o.nm || 'Synthetic' });
+  const recs = [
+    R({ service: 'home-doctor', status: 'paid', pay: { cents: 18900, tipC: 2835, netCurrency: 'mxn', feeC: 900 }, attention: { state: 'completed' } }),
+    R({ service: 'iv-hydration', status: 'paid', pay: { cents: 15900 }, attention: { state: 'confirmed' } }),
+    R({ service: 'iv-hydration' }),
+    R({ service: 'lab', status: 'received' }), R({ service: 'insurance-check', status: 'received' }), R({ service: 'iv-group', status: 'received', quote: { totalC: 71400 } }),
+    R({ service: 'video-consult', status: 'received', src: { utm_source: 'gbp_book' } }),
+    R({ service: 'home-doctor', status: 'paid', pay: { cents: 18900 }, nm: 'PRUEBA no atender' }),
+    R({ service: 'home-doctor', createdAt: at(40) }),
+  ];
+  const F = K.funnel(recs, now, 4), g = F.find((r) => r.channel === 'organic/google'), b = F.find((r) => r.channel === 'gbp_book');
+  ok(F.length === 2 && g.attempt === 3 && g.paid === 2 && g.paidC === 34800 && g.confirmed === 2 && g.done === 1, 'V2 funnel: attempts, Stripe-paid (USD service money, tip and MXN net excluded), confirmed and done counted once per folio');
+  ok(g.quote === 2 && g.insurance === 1 && g.request === 0 && b.request === 1 && b.attempt === 0, 'V2 funnel: quotes (lab, group) and insurance checks apart; video request is not a payment attempt');
+  ok(K.ratio(g.paid, g.attempt) === '67 %' && K.ratio(1, 0) === 'N/D' && K.weekOf(now) === '2026-12-14', 'V2 funnel: ratios show N/D without a base; weeks start on Monday');
+  const cs = readFileSync(join(root, 'api/care.js'), 'utf8');
+  ok(/"N\/D", "N\/D", "N\/D", r\.attempt/.test(cs) && /never estimated/.test(cs) && !/gtag|fbq|googletagmanager|track\.v\d/.test(cs), 'V2 funnel: visits/start/summary/contact clicks shown as N/D (not stored server-side); no pixel or tag in the console or portal');
+}
+
 // ---------- V2 staff MFA (authenticator code; test only, flag STAFF_MFA off by default and in production) ----------
 {
   const TO = require('./_lib/totp.js');

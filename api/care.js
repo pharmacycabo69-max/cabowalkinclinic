@@ -11,7 +11,7 @@ const crypto = require("crypto");
 const CATALOG = require("./_catalog.json");
 const DIR = require("./_destinations.json");
 const { getStore, loadRecord, unseal } = require("./_lib/store");
-const { kpis, isTest } = require("./_lib/kpi");
+const { kpis, isTest, funnel, ratio } = require("./_lib/kpi");
 const { sendEmail } = require("./_lib/notify");
 const S = require("./_lib/staff");
 const C = require("./_lib/care");
@@ -377,6 +377,8 @@ async function channels(store, now = Date.now()) {
   for (const ref of refs) { const rec = await loadRecord(store, ref).catch(() => null); if (!rec) continue; let name = ""; try { name = (rec.sealed && unseal(store, rec.sealed) || {}).name || ""; } catch (e) {} recs.push({ rec, name }); }
   const pct = (a, p) => { if (!a.length) return "N/D"; const x = [...a].sort((m, n) => m - n)[Math.min(a.length - 1, Math.floor(p * a.length))]; return x < 3600e3 ? Math.round(x / 60e3) + " min" : (x / 3600e3).toFixed(1) + " h"; };
   let h = "<h2>Weekly panel by channel</h2><p class=\"note\">Service date and payment date are counted apart; tips are excluded; test folios are excluded. Spend, CAC and margin are N/D: no ad-platform data is read here.</p>";
+  const F = funnel(recs, now, 4), cell = (v) => `<td>${v}</td>`;
+  h += `<h2>Funnel by week and channel (last 4 weeks)</h2><p class="note">One folio = one row entry, counted once at the furthest state reached. Visits, booking start, summary and contact clicks (call/WhatsApp) are N/D here: they are not stored on the server and are never estimated. Walk-in patients without a folio are not counted. Quotes and insurance checks are listed apart and are never sales. USD service money only; tips excluded.</p><table><tr><th>Week</th><th>Channel</th><th>Visits</th><th>Booking start</th><th>Summary</th><th>Payment attempt</th><th>Paid (Stripe-confirmed)</th><th>Appointment confirmed</th><th>Service done</th><th>Requests (no payment)</th><th>Quotes</th><th>Insurance checks</th><th>Paid / attempt</th></tr>${F.map((r) => "<tr>" + [esc(r.week), esc(r.channel), "N/D", "N/D", "N/D", r.attempt, r.paid + " · " + usd(r.paidC), r.confirmed, r.done, r.request, r.quote, r.insurance, ratio(r.paid, r.attempt)].map(cell).join("") + "</tr>").join("") || '<tr><td colspan="13">No folios in these weeks</td></tr>'}</table>`;
   for (const days of [7, 28]) {
     const k = kpis(recs, now, days), src = [...new Set([...Object.keys(k.bySource), ...Object.keys(k.paidBySource)])].sort();
     h += `<h2>Last ${days} days</h2><dl><dt>Requests</dt><dd>${k.requests}</dd><dt>Paid (Stripe-confirmed)</dt><dd>${k.paid} · ${usd(k.collectedC)}</dd><dt>Refunds</dt><dd>${k.refunds} · ${usd(k.refundedC)}</dd><dt>Net collected</dt><dd>${usd(k.collectedC - k.refundedC)}</dd><dt>Completed / cancelled / no-show</dt><dd>${k.attention.completed || 0} / ${k.attention.cancelled || 0} / ${k.attention.no_show || 0}</dd><dt>First response p50 / p90</dt><dd>${pct(k.responseMs, 0.5)} / ${pct(k.responseMs, 0.9)}</dd><dt>No response logged</dt><dd>${k.unattended}</dd><dt>Spend · CAC · margin</dt><dd>N/D</dd></dl>`;
