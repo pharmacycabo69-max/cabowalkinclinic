@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { DRIPS } from './iv.data.mjs';
 import { FICHAS } from './drips.data.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const WIZARD = 'assets/book/book.v19.js';
+const WIZARD = 'assets/book/book.v20.js';
 export const ivcards = () => Object.fromEntries(Object.entries(DRIPS).map(([k, d]) => [k, { img: `/images/iv/photo/${d.photo}-480.webp`, en: d.en.best, es: d.es.best, u: FICHAS[k] ? FICHAS[k].url : '' }]));
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const f = join(root, WIZARD), js = readFileSync(f, 'utf8');

@@ -1,0 +1,7 @@
+/* V2: booking step "Where are you staying?" (book.v20.js) */
+.cwcb .cwcb-wr{margin:10px 0 4px}
+.cwcb #cwcb-wq{width:100%;box-sizing:border-box;min-height:48px;font-size:16px}
+.cwcb .cwcb-wz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.cwcb .cwcb-wz .cwcb-o{min-height:52px;text-align:left}
+.cwcb .cwcb-wz .cwcb-o span{display:block;font-size:12.5px;color:#7a5a1e}
+@media(max-width:359px){.cwcb .cwcb-wz{grid-template-columns:1fr}}

@@ -124,7 +124,7 @@ ${col(f.company, f.coLinks)}
 
 // CSS bundle: base + booking + v3 + v4 + v5, content-hashed so the immutable /assets/ cache is safe.
 import { createHash } from 'node:crypto';
-const CSS_PARTS = ['assets/shared/aa9c50901312.css', 'assets/book/book.v11.css', 'assets/shared/site.v3.css', 'assets/shared/site.v4.css', 'assets/shared/site.v5.css', 'assets/shared/site.v6.css', 'assets/shared/site.v7.css', 'assets/shared/site.v8.css', 'assets/shared/site.v9.css'];
+const CSS_PARTS = ['assets/shared/aa9c50901312.css', 'assets/book/book.v11.css', 'assets/shared/site.v3.css', 'assets/shared/site.v4.css', 'assets/shared/site.v5.css', 'assets/shared/site.v6.css', 'assets/shared/site.v7.css', 'assets/shared/site.v8.css', 'assets/shared/site.v9.css', 'assets/shared/site.v10.css'];
 const CSS_SRC = CSS_PARTS.map(p => `/* ${p} */\n` + readFileSync(join(root, p), 'utf8')).join('\n');
 const BUNDLE = `cwc.${createHash('sha1').update(CSS_SRC).digest('hex').slice(0, 10)}.css`;
 writeFileSync(join(root, 'assets/shared', BUNDLE), CSS_SRC);
@@ -150,7 +150,7 @@ export function applyChrome(html, path) {
   } else h = h.replace('</head>', `<link rel="stylesheet" href="/assets/shared/${BUNDLE}">\n</head>`);
   if (!h.includes('source-serif-4-600-latin.woff2" as="font"')) h = h.replace(`<link rel="stylesheet" href="/assets/shared/${BUNDLE}">`, `${HEAD_ADD.split('\n')[0]}\n<link rel="stylesheet" href="/assets/shared/${BUNDLE}">`);
   h = h.replace(/\n\n+(<link rel="stylesheet" href="\/assets\/shared\/cwc)/, '\n$1');
-  h = h.replace(/\/assets\/shared\/site\.v[2-5]\.js/g, '/assets/shared/site.v6.js').replace(/\/assets\/book\/book\.v1[0-8]\.js/g, '/assets/book/book.v19.js');
+  h = h.replace(/\/assets\/shared\/site\.v[2-5]\.js/g, '/assets/shared/site.v6.js').replace(/\/assets\/book\/book\.v1[0-9]\.js/g, '/assets/book/book.v20.js');
   // one clinic entity (V19): the structured data says the same phone and address as the page; one share image, without prices
   h = h.replace(/("telephone":\s*")\+5216242261023"/g, (_, a) => a + '+526242261023"').replace(/href="tel:\+5216242261023"/g, 'href="tel:+526242261023"')
     .replace(/("streetAddress":\s*")Francisco I\. Madero, Centro"/g, (_, a) => a + 'Francisco I. Madero S/N, Centro"')

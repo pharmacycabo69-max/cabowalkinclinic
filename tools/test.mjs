@@ -30,7 +30,7 @@ ok(live.length >= 40, 'expected >=40 live pages, got ' + live.length);
 // ---------- 1. master catalog: one source for checkout, request API and wizard ----------
 const CAT = require('./_catalog.json');
 const S = CAT.services;
-const wiz = readFileSync(join(root, 'assets/book/book.v19.js'), 'utf8');
+const wiz = readFileSync(join(root, 'assets/book/book.v20.js'), 'utf8');
 const SVm = wiz.match(/\/\*SV\*\/var SV = (\[[\s\S]*?\]);\/\*SV-END\*\//);
 const SV = SVm ? JSON.parse(SVm[1]) : [];
 ok(SV.length === Object.keys(S).length, 'wizard catalog generated from api/_catalog.json (run node tools/catalog.mjs)');
@@ -194,10 +194,10 @@ for (const { p, h } of live) {
   ok(/AW-16881895258/.test(h), `${p}: Google Ads tag present`);
   ok(/\/assets\/shared\/track.v6.js/.test(h), `${p}: conversion tracking script present`);
   ok(!/track\.v[23]\.js|book\.v([89]|1[0-6])\.js|site\.v[2-4]\.js/.test(h), `${p}: no stale asset versions`);
-  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v19.js/.test(h), `${p}: booking wizard v19 loaded`);
+  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v20.js/.test(h), `${p}: booking wizard v20 loaded`);
   ok(!/\b5 PM\b|5:00 PM|09:00-17:00|9:00 a 17:00/.test(h), `${p}: hours are 9:00-23:00 (owner 2026-11-29)`);
   const sb = (h.match(/<div class="stickybar">[\s\S]*?<\/div>/) || [''])[0];
-  if (sb) ok(/tel:\+526242261023/.test(sb) && /<button class="sb-ic sb-clara" type="button" data-clara aria-label="Clara, [^"]+">/.test(sb) && /wa\.me/.test(sb) && !/maps\.app\.goo\.gl/.test(sb) && /\/assets\/book\/book\.v19\.js/.test(h), `${p}: V28 mobile bar has call, Clara (booking script loaded) and WhatsApp`);
+  if (sb) ok(/tel:\+526242261023/.test(sb) && /<button class="sb-ic sb-clara" type="button" data-clara aria-label="Clara, [^"]+">/.test(sb) && /wa\.me/.test(sb) && !/maps\.app\.goo\.gl/.test(sb) && /\/assets\/book\/book\.v20\.js/.test(h), `${p}: V28 mobile bar has call, Clara (booking script loaded) and WhatsApp`);
 }
 ok(!/gclid|gbraid|wbraid/.test(readFileSync(join(root, 'api/checkout.js'), 'utf8').replace(/\/\/.*$/gm, '')), 'no ad click identifiers sent to Stripe');
 
@@ -884,7 +884,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
 // ---------- V28 (owner V6): measurement, Maps by intent, Clara, directory, quote-first zones, group math ----------
 {
   const rd = (p) => readFileSync(join(root, p, 'index.html'), 'utf8');
-  const wz = readFileSync(join(root, 'assets/book/book.v19.js'), 'utf8');
+  const wz = readFileSync(join(root, 'assets/book/book.v20.js'), 'utf8');
   const fb = wz.match(/\/\*FIND\*\/([\s\S]*?)\/\*\/FIND\*\//);
   ok(!!fb, 'V28: wizard carries the FIND block');
   const { findDest, fold } = new Function(fb[1] + '\nreturn { findDest, fold };')();
@@ -972,7 +972,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   const FL = require('./_lib/flags.js');
   const CA = require('./_lib/care.js');
   const DIR = JSON.parse(readFileSync(join(root, 'api/_destinations.json'), 'utf8'));
-  const wz = readFileSync(join(root, 'assets/book/book.v19.js'), 'utf8');
+  const wz = readFileSync(join(root, 'assets/book/book.v20.js'), 'utf8');
   // flags: off in production, on in preview, env override
   resetEnv(); process.env.VERCEL_ENV = 'production';
   ok(FL.NAMES.every((n) => FL.flag(n) === false), 'V2 flags: every new module is OFF in production by default');
@@ -990,6 +990,17 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   calls = []; r = mkRes(); await co({ method: 'POST', body: { option: 'home-doctor', dest_area: qz.a, ...base } }, r);
   ok(r.code === 303 && /\/book\/\?service=home-doctor&confirm=1$/.test(r.loc) && !calls.some((c) => /stripe/.test(c.host)), 'V2 T41: quote-first zone is never charged online (server check)');
   if (qh) { calls = []; r = mkRes(); await co({ method: 'POST', body: { option: 'iv-hydration', dest_id: qh.id, ...base } }, r); ok(r.code === 303 && /confirm=1/.test(r.loc) && !calls.some((c) => /stripe/.test(c.host)), 'V2 T41: quote-first property id is re-checked on the server'); }
+  calls = []; r = mkRes(); await co({ method: 'POST', body: { option: 'home-doctor', dest_out: '1', ...base } }, r);
+  ok(r.code === 303 && /confirm=1/.test(r.loc) && !calls.some((c) => /stripe/.test(c.host)), 'V2: "somewhere else" (outside the known areas) gets a quote, never an automatic charge');
+  calls = []; r = mkRes(); await co({ method: 'POST', body: { option: 'home-doctor', dest_area: 'Todos Santos', ...base } }, r);
+  ok(r.code === 303 && /confirm=1/.test(r.loc) && !calls.some((c) => /stripe/.test(c.host)), 'V2: an area the server does not know never gets an automatic price');
+  calls = []; r = mkRes(); await co({ method: 'POST', body: { option: 'home-doctor', dest_area: 'Médano', ...base } }, r);
+  ok(r.code === 303 && calls.some((c) => /stripe/.test(c.host)), 'V2: a known, non-quote area keeps the normal card payment (unchanged)');
+  { const DS = require('./destinations.js'); let rr = mkRes(); process.env.VERCEL_ENV = 'production'; DS({ method: 'GET' }, rr); const sp = JSON.parse(rr.body).stay; process.env.VERCEL_ENV = 'preview'; rr = mkRes(); DS({ method: 'GET' }, rr); const sv = JSON.parse(rr.body).stay; process.env.FLAG_STAY = 'on'; process.env.VERCEL_ENV = 'production'; rr = mkRes(); DS({ method: 'GET' }, rr); const so = JSON.parse(rr.body).stay; delete process.env.FLAG_STAY; delete process.env.VERCEL_ENV;
+    ok(sp === false && sv === true && so === true, 'V2: hotel stay module switch by environment: off in production, on in preview, FLAG_STAY=on turns it on without a new asset'); }
+  { const w20 = readFileSync(join(root, 'assets/book/book.v20.js'), 'utf8');
+    ok(/var STAY_ON = !PRODHOST;/.test(w20) && /if \(PRODHOST\) \{[^}]*d\.stay === true/.test(w20) && /S\.step === 2 \? \(needPlace\(\) \? sP\(\) : s2\(\)\)/.test(w20) && /function needPlace\(\) \{ var o = svc\(S\.k\); return STAY_ON &&/.test(w20), 'V2: the "where are you staying?" step comes before the time, only for mobile services with the stay module on');
+    ok(/data-chplace[^\n]*S\.whereOk = false[^\n]*S\.step = 2/.test(w20) && /dest_out: S\.areaOut/.test(w20) && /W\.room/.test(w20) && !/room[^\n]{0,40}(location\.search|history\.|cwcTrack|gtag)/.test(w20), 'V2: changing the place resets the price and zone check; the room is a private field (never in URL or analytics)'); }
   calls = []; r = mkRes(); await co({ method: 'POST', body: { option: 'home-doctor', dest_id: okH.id, dest_area: 'Costa Palmas · La Ribera', ...base } }, r);
   ok(r.code === 303 && /stripe/.test(r.loc), 'V2 T41: the property id wins over a tampered area (Grand Velas -> card checkout)');
   calls = []; r = mkRes(); await co({ method: 'POST', body: { option: 'home-doctor', dest_id: 'cwc-999', ...base } }, r);
@@ -1275,7 +1286,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   r = mkRes(); await careC({ method: 'GET', query: { m: 'console', v: 'cap', date: D, s: 'home-doctor' }, body: {}, headers: { cookie: co2.ck } }, r);
   ok(r.code === 200 && /Free start times/.test(r.body) && /Not connected to public booking/.test(r.body), 'V2 T07: capacity view in the console (development)');
   process.env.VERCEL_ENV = 'production'; ok(!require('./_lib/flags.js').flag('CAPACITY'), 'V2 T07: capacity is off in production'); delete process.env.VERCEL_ENV;
-  ok(!/_lib\/capacity|cap:day/.test(readFileSync(join(root, 'assets/book/book.v19.js'), 'utf8') + readFileSync(join(root, 'api/checkout.js'), 'utf8') + readFileSync(join(root, 'api/request.js'), 'utf8')), 'V2 T07: public booking keeps preferred times confirmed by the team');
+  ok(!/_lib\/capacity|cap:day/.test(readFileSync(join(root, 'assets/book/book.v20.js'), 'utf8') + readFileSync(join(root, 'api/checkout.js'), 'utf8') + readFileSync(join(root, 'api/request.js'), 'utf8')), 'V2 T07: public booking keeps preferred times confirmed by the team');
   delete process.env.STAFF_EMAILS; delete process.env.STAFF_ROLES;
 }
 

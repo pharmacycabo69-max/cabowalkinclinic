@@ -8,6 +8,7 @@ const DEF = {
   B2B_CRM: [false, true],         // partner form -> CRM task with owner and dedupe
   PARTNER_QR: [false, true],      // revocable partner QR links (/api/r)
   CAPACITY: [false, true],       // T07 availability/capacity engine in the console (never used by public booking)
+  STAY: [false, true],           // V2 hotel stay bar + "where are you staying?" booking step (book.v20.js asks /api/destinations on the production host)
   NO_TIP: [false, false],         // variant: no tip line at checkout
   CONFIRM_FIRST: [false, false],  // variant: mobile services confirm availability before any charge
 };
