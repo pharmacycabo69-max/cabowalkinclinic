@@ -1139,6 +1139,34 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   await call({ m: 'console' }, 'POST', { action: 'revoke', c: A.id, p: permA.id, csrf: coord.csrf }, coord.ck);
   r = await call({ m: 'portal' }, 'GET', {}, pa.ck);
   ok(/open the private invitation link/.test(r.body) && !/Doctor house call/.test(r.body), 'V2 T18: revoked access -> the open session stops working');
+  // V2 demo with two fictitious holders: Blair (case B) and Alex's replacement invite are independent; corrected
+  // document; logout; each sees only their own visit
+  {
+    const docS = await sessFor('doc@example.test');
+    const tokB = await invite(Bc, 'blair@example.test');
+    const pb = await signIn(tokB, 'blair@example.test');
+    ok(pb.code && /^__Host-cwc_pt=/.test(pb.ck), 'V2 demo holder 2: invitation + one-time code -> own session');
+    r = await call({ m: 'portal' }, 'GET', {}, pb.ck);
+    ok(/IV/.test(r.body) && !/Doctor house call/.test(r.body), 'V2 demo holder 2: Blair sees only the IV visit');
+    r = await call({ m: 'portal', c: A.id }, 'GET', {}, pb.ck);
+    ok(r.code === 404, 'V2 demo holder 2: Alex\'s visit answers 404 for Blair');
+    const Bnow = await repo.getCase(Bc.id), d1 = CA.addDoc(Bnow, { kind: 'receipt', title: 'Receipt B', body: 'SYNTHETIC v1 amount 159' }); await repo.saveCase(Bnow);
+    await call({ m: 'console' }, 'POST', { action: 'release', c: Bc.id, d: d1.id, csrf: docS.csrf }, docS.ck);
+    r = await call({ m: 'console' }, 'POST', { action: 'correct', c: Bc.id, d: d1.id, body: 'SYNTHETIC v2 corrected', csrf: coord.csrf }, coord.ck);
+    ok((await repo.getCase(Bc.id)).docs.filter((d) => d.title === 'Receipt B').length === 1, 'V2 corrected document: coordination cannot correct a released document (doctor only)');
+    await call({ m: 'console' }, 'POST', { action: 'correct', c: Bc.id, d: d1.id, body: 'SYNTHETIC v2 corrected', csrf: docS.csrf }, docS.ck);
+    const bd = (await repo.getCase(Bc.id)).docs.filter((d) => d.title === 'Receipt B'), v2 = bd.find((d) => d.version === 2);
+    r = await call({ m: 'portal', c: Bc.id }, 'GET', {}, pb.ck);
+    ok(bd.length === 2 && bd.find((d) => d.version === 1).status === 'superseded' && v2 && v2.status === 'released' && /Receipt B<\/a> · v2/.test(r.body) && !/· v1/.test(r.body), 'V2 corrected document: the patient sees only v2; v1 is superseded, kept for the record');
+    r = await call({ m: 'portal', c: Bc.id, d: d1.id }, 'GET', {}, pb.ck);
+    ok(r.code === 404, 'V2 corrected document: the old version is no longer reachable by id');
+    const csrfB = ((await call({ m: 'portal', c: Bc.id }, 'GET', {}, pb.ck)).body.match(/name="csrf" value="([^"]+)"/) || [])[1];
+    r = await call({ m: 'portal' }, 'POST', { action: 'logout', csrf: csrfB }, pb.ck);
+    ok(/Signed out/.test(r.body) && /Max-Age=0/.test(String(r.headers['Set-Cookie'] || '')), 'V2 demo holder 2: logout clears the cookie');
+    r = await call({ m: 'portal' }, 'GET', {}, pb.ck);
+    ok(!/IV/.test(r.body.replace(/<[^>]+>/g, '').replace(/private|IVA/g, '')) && /open the private invitation link/.test(r.body), 'V2 demo holder 2: after logout the old cookie opens nothing');
+    ok((await repo.auditLog(200)).some((a) => /doc_corrected/.test(a.action || '')), 'V2 corrected document: the correction is in the audit log');
+  }
   // T32: another brand's record is invisible even to staff
   const other = CA.newCase({ patientId: 'zz', service: 'home-doctor' }); other.org = 'otherbrand'; await repo.saveCase(other);
   r = await call({ m: 'console', c: other.id }, 'GET', {}, coord.ck);
