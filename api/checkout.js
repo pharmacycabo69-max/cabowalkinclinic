@@ -103,6 +103,7 @@ module.exports = async (req, res) => {
       }
     } catch { console.error("checkout: register unavailable"); }
   }
+  const sealedLoc = !!(store && ref); // V2: the place (it may carry a room or home address) stays in the sealed register
   if (!ref) ref = newFolio();
 
   const details = {
@@ -112,7 +113,7 @@ module.exports = async (req, res) => {
     tip_usd: tipC ? (tipC / 100).toFixed(2) : "",
     booking_date: date,
     booking_time: time,
-    location: clean(b.location),
+    location: sealedLoc ? "" : clean(b.location), // sent only without a register (fallback), so the team still gets it
     // the customer's name and phone, notes, symptoms and ad click identifiers are NOT sent to Stripe (V6 §13, §21;
     // owner 2026-12-07): the team reads name and phone from the sealed register by folio
   };
@@ -153,7 +154,7 @@ module.exports = async (req, res) => {
     p.set(`metadata[${k}]`, v);
     p.set(`payment_intent_data[metadata][${k}]`, v);
   }
-  if (option.kind === "mobile" && !details.location) {
+  if (option.kind === "mobile" && !details.location && !(sealedLoc && clean(b.location))) {
     p.set("custom_fields[0][key]", "location");
     p.set("custom_fields[0][label][type]", "custom");
     p.set("custom_fields[0][label][custom]", "Hotel / villa and room or address");

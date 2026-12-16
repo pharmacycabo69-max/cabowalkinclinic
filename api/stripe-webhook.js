@@ -80,7 +80,7 @@ function compose(session, who = {}) {
   const total = m.service_total_usd ? Number(m.service_total_usd) : null;
   const hasTotal = total !== null && !Number.isNaN(total);
   const field = (session.custom_fields || []).find((f) => f.key === "location");
-  const location = m.location || (field && field.text && field.text.value) || "";
+  const location = who.location || m.location || (field && field.text && field.text.value) || ""; // V2: sealed register first
   const when = [m.booking_date, m.booking_time === "ASAP" ? "as soon as possible" : m.booking_time].filter(Boolean).join(" ");
   const service = m.service_name || "service";
   const name = who.name || m.customer_name || cd.name || "";
@@ -209,7 +209,7 @@ async function forwardToTurno(session, who = {}) {
         customer_email: cd.email || session.customer_email || "",
         booking_date: m.booking_date || "",
         booking_time: m.booking_time || "",
-        location: m.location || (field && field.text && field.text.value) || "",
+        location: who.location || m.location || (field && field.text && field.text.value) || "",
         notes: "",
         currency: session.currency || "usd",
         paid_amount: (session.amount_total || 0) / 100 - (Number(m.tip_usd) > 0 ? Number(m.tip_usd) : 0),

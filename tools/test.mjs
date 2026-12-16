@@ -963,6 +963,237 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   ok(GQ.parseItems({ 'iv-hydration': 41 }).error && !GQ.quote({ 'iv-hydration': 30, 'iv-glow': 11 }).valid && GQ.parseItems({ 'iv-hydration': -1 }).error, 'V5 math: 41 people and negative quantities are rejected');
 }
 
+// ---------- V2 (owner package V2, 2026-12-15): Care Coordination, stay context, portal, console, B2B, flags ----------
+// Ids T01–T46 refer to 06-Pruebas.csv of the package (private). Integrations are simulated: never "verified".
+{
+  const FL = require('./_lib/flags.js');
+  const CA = require('./_lib/care.js');
+  const DIR = JSON.parse(readFileSync(join(root, 'api/_destinations.json'), 'utf8'));
+  const wz = readFileSync(join(root, 'assets/book/book.v19.js'), 'utf8');
+  // flags: off in production, on in preview, env override
+  resetEnv(); process.env.VERCEL_ENV = 'production';
+  ok(FL.NAMES.every((n) => FL.flag(n) === false), 'V2 flags: every new module is OFF in production by default');
+  process.env.VERCEL_ENV = 'preview';
+  ok(FL.flag('PORTAL') && FL.flag('CONSOLE') && !FL.flag('NO_TIP') && !FL.flag('CONFIRM_FIRST'), 'V2 flags: portal/console on in preview; payment variants stay off until approved');
+  process.env.FLAG_PORTAL = 'off'; ok(!FL.flag('PORTAL'), 'V2 flags: FLAG_<NAME>=off forces a module off'); delete process.env.FLAG_PORTAL; delete process.env.VERCEL_ENV;
+  ok(/var STAY_ON = !PRODHOST;/.test(wz), 'V2: stay bar is off on the production host (flag) and on in preview');
+
+  // T41 + quote-first zones re-checked on the server; payment variants behind flags
+  resetEnv(); process.env.STRIPE_SECRET_KEY = 'sk_test_mock_only';
+  const co = require('./checkout.js');
+  const qz = DIR.zones.find((z) => z.q), qh = DIR.hotels.find((h) => h.q || (DIR.zones.find((z) => z.a === h.a) || {}).q);
+  const okH = DIR.hotels.find((h) => h.id === 'cwc-056');
+  const base = { name: 'Test', phone: '+1 555 0100', date: plus(3), time: '10:00', location: 'x' };
+  calls = []; r = mkRes(); await co({ method: 'POST', body: { option: 'home-doctor', dest_area: qz.a, ...base } }, r);
+  ok(r.code === 303 && /\/book\/\?service=home-doctor&confirm=1$/.test(r.loc) && !calls.some((c) => /stripe/.test(c.host)), 'V2 T41: quote-first zone is never charged online (server check)');
+  if (qh) { calls = []; r = mkRes(); await co({ method: 'POST', body: { option: 'iv-hydration', dest_id: qh.id, ...base } }, r); ok(r.code === 303 && /confirm=1/.test(r.loc) && !calls.some((c) => /stripe/.test(c.host)), 'V2 T41: quote-first property id is re-checked on the server'); }
+  calls = []; r = mkRes(); await co({ method: 'POST', body: { option: 'home-doctor', dest_id: okH.id, dest_area: 'Costa Palmas · La Ribera', ...base } }, r);
+  ok(r.code === 303 && /stripe/.test(r.loc), 'V2 T41: the property id wins over a tampered area (Grand Velas -> card checkout)');
+  calls = []; r = mkRes(); await co({ method: 'POST', body: { option: 'home-doctor', dest_id: 'cwc-999', ...base } }, r);
+  ok(r.code === 303 && /stripe/.test(r.loc), 'V2 T24: unknown place id falls back to team review as before (no crash)');
+  process.env.FLAG_CONFIRM_FIRST = 'on';
+  calls = []; r = mkRes(); await co({ method: 'POST', body: { option: 'iv-hydration', ...base } }, r); const cf1 = r.loc;
+  calls = []; r = mkRes(); await co({ method: 'POST', body: { option: 'clinic-consult', ...base } }, r);
+  ok(/confirm=1/.test(cf1) && /stripe/.test(r.loc), 'V2 variant CONFIRM_FIRST: mobile services confirm before any charge; clinic unchanged');
+  delete process.env.FLAG_CONFIRM_FIRST; process.env.FLAG_NO_TIP = 'on';
+  calls = []; r = mkRes(); await co({ method: 'POST', body: { option: 'home-doctor', tip: '20', ...base } }, r);
+  ok(!/Tip for the care team/.test(stripeCall().body) && stripeCall().form.get('line_items[0][price_data][unit_amount]') === '18900', 'V2 variant NO_TIP: no tip line, service price unchanged');
+  delete process.env.FLAG_NO_TIP;
+  withStore(); calls = []; r = mkRes(); await co({ method: 'POST', body: { option: 'home-doctor', tip: '15', ...base, location: 'Room 1204 Grand Velas' } }, r);
+  ok(/stripe/.test(r.loc) && !/1204/.test(stripeCall().body) && !/custom_fields/.test(stripeCall().body), 'V2 T43: with the register on, the place and room stay sealed and never reach Stripe');
+
+  // T03, T05, T04: payment is not confirmation; duplicate events count once; access denied -> one refund + alternatives
+  const c1 = CA.newCase({ patientId: 'p1', service: 'home-doctor', mobile: true });
+  CA.recordPayment(c1, { ref: 'pi_1', cents: 18900 });
+  ok(c1.appt.state === 'requested' && CA.nextStep(c1).key !== 'confirmed', 'V2 T03: a payment never shows the visit as confirmed');
+  ok(CA.recordPayment(c1, { ref: 'pi_1', cents: 18900 }).dup && c1.money.paidC === 18900, 'V2 T05: a repeated payment event is counted once');
+  CA.accessDenied(c1, 'rec'); CA.accessDenied(c1, 'rec');
+  ok(c1.money.refunds.length === 1 && c1.money.refunds[0].cents === 18900 && c1.appt.state === 'cancelled' && c1.alternatives.join() === 'clinic-consult,video-consult', 'V2 T04: hotel denies access -> clinic/video offered, one refund of what was not provided');
+  // T12–T14, T44: insurance never promised; hospital authorization does not cover the clinic; partial is explicit
+  const c2 = CA.newCase({ patientId: 'p2', service: 'home-doctor', mobile: true }); c2.insurance = { state: 'pending' };
+  ok(/No direct billing is confirmed/.test(CA.insuranceLabel(c2, 'en')) && /No hay pago directo confirmado/.test(CA.insuranceLabel(c2, 'es')), 'V2 T12: pending coverage never promises direct billing');
+  c2.insurance = { state: 'authorized_full', scope: { provider: 'hospital' } };
+  ok(!CA.clinicCovered(c2).covered && CA.patientShare(c2, 18900).patientC === 18900, 'V2 T13: an authorization for the hospital does not cover the clinic');
+  c2.insurance = { state: 'authorized_partial', scope: { provider: 'clinic' }, authorizedC: 10000 }; CA.recordPayment(c2, { ref: 'pi_2', cents: 8900 });
+  const ps = CA.patientShare(c2, 18900);
+  ok(ps.insurerC === 10000 && ps.patientC === 8900 && ps.dueC === 0, 'V2 T14/T44: partial authorization -> insurer $100, patient $89, already paid, nothing due (no double charge)');
+  // T15, T35, T36: referral proposal, choice, escalation without losing the case
+  const c3 = CA.newCase({ patientId: 'p3', service: 'clinic-consult' }); c3.owner = 'ana'; c3.backup = 'luis';
+  CA.proposeHospital(c3, { provider: 'Synthetic Hospital', reason: 'Imaging', pending: ['Insurer approval'], responseDueAt: new Date(Date.now() - 1000).toISOString() }, 'dr');
+  ok(c3.hospital.state === 'proposed' && c3.hospital.billing && c3.hospital.pending.length === 1, 'V2 T35: proposal carries facility, reason, who bills and pending items');
+  CA.patientChoice(c3, 'accept');
+  const esc3 = CA.escalate(c3);
+  ok(esc3 && esc3.to === 'luis' && esc3.keepOwner === 'ana' && c3.owner === 'ana' && /medical director/.test(c3.nextAction), 'V2 T15: no hospital answer -> backup and medical director, owner kept');
+  const c4 = CA.newCase({ patientId: 'p4', service: 'clinic-consult' }); CA.proposeHospital(c4, { provider: 'X', reason: 'y' }, 'dr'); CA.patientChoice(c4, 'other', 'My own hospital');
+  ok(c4.hospital.state === 'patient_chose_other' && /Help with the facility the patient chose/.test(c4.nextAction), 'V2 T36: patient chooses another facility -> we help with it');
+  // T20: unreleased documents never reach the patient; corrections supersede
+  const d1 = CA.addDoc(c4, { kind: 'note', title: 'A', body: 'x' });
+  ok(CA.visibleDocs(c4).length === 0, 'V2 T20: a document in review is invisible to the patient');
+  CA.releaseDoc(c4, d1.id, 'dr'); const d2 = CA.correctDoc(c4, d1.id, 'fixed', 'dr');
+  ok(CA.visibleDocs(c4).length === 1 && CA.visibleDocs(c4)[0].id === d2.id && d2.version === 2 && c4.docs.find((d) => d.id === d1.id).status === 'superseded', 'V2 T20: a correction supersedes the old version (history kept)');
+  // T46: shift handoff
+  const cs = [CA.newCase({ patientId: 'a' }), CA.newCase({ patientId: 'b' })]; cs.forEach((c) => (c.owner = 'night'));
+  const sh = CA.startHandoff(cs, 'night', 'day');
+  ok(sh.pending.length === 2, 'V2 T46: handoff lists every open case of the outgoing owner');
+  CA.acceptHandoff(sh, cs[0].id, cs);
+  ok(sh.pending.length === 1 && cs[0].owner === 'day' && cs[1].owner === 'night', 'V2 T46: each case changes owner only when the next owner accepts it');
+  cs[1].dueAt = new Date(Date.now() - 60e3).toISOString();
+  ok(CA.overdue(cs[1]) && CA.column(cs[0]) !== 'unowned', 'V2 T46: an overdue case is flagged');
+
+  // portal + console end to end on the memory store (synthetic). CARE_SIM shows the code on screen instead of sending it.
+  resetEnv(); withStore(); process.env.CARE_SIM = '1';
+  process.env.STAFF_EMAILS = 'coord@example.test,rec@example.test,doc@example.test,nobody@example.test';
+  process.env.STAFF_ROLES = 'coord@example.test:coordination,rec@example.test:reception,doc@example.test:doctor';
+  const care = require('./care.js'); const SS = require('./_lib/staff.js');
+  const st0 = getStore(), repo = CA.repo(st0);
+  const sessFor = async (email) => { const s = await SS.createSession(st0, email); const ck = s.cookie.split(';')[0]; return { ck, csrf: (await SS.getSession({ headers: { cookie: ck } }, st0)).csrf }; };
+  const call = async (q, method = 'GET', body = {}, cookie = '') => { const res = mkRes(); await care({ method, query: q, body, headers: { cookie } }, res); res.loc = res.headers.Location || res.loc; return res; };
+  const coord = await sessFor('coord@example.test'), rec = await sessFor('rec@example.test'), nob = await sessFor('nobody@example.test');
+  r = await call({ m: 'console' }, 'POST', { action: 'seed', csrf: coord.csrf }, coord.ck);
+  const seeded = (await repo.cases());
+  ok(r.code === 303 && seeded.length === 3, 'V2 console: synthetic demo cases load (preview/local only)');
+  r = await call({ m: 'console' }, 'GET', {}, nob.ck);
+  ok(r.code === 403 && /denied by default/.test(r.body), 'V2 T19: staff without a role get no console (deny by default)');
+  r = await call({ m: 'console' }, 'GET', {}, '');
+  ok(r.code === 303 && /\/api\/staff/.test(r.loc), 'V2 console: needs a staff session');
+  const A = seeded.find((c) => c.folio === 'CWC-SYN-1'), Bc = seeded.find((c) => c.folio === 'CWC-SYN-2'), Cc = seeded.find((c) => c.folio === 'CWC-SYN-3');
+  r = await call({ m: 'console' }, 'GET', {}, coord.ck);
+  ok(/Care board/.test(r.body) && /No owner · 1/.test(r.body) && /OVERDUE/.test(r.body) && !/SYNTHETIC Alex/.test(r.body), 'V2 console: board by next action; overdue and unowned flagged; no names on the board');
+  // documents: reception sees logistics only
+  await call({ m: 'console' }, 'POST', { action: 'doc', c: A.id, title: 'Receipt', body: 'synthetic', csrf: coord.csrf }, coord.ck);
+  r = await call({ m: 'console', c: A.id }, 'GET', {}, rec.ck);
+  ok(r.code === 200 && !/Receipt/.test(r.body) && !/SYNTHETIC Alex/.test(r.body) && !/Propose referral/.test(r.body), 'V2 T19: reception sees logistics only: no documents, no name, no referrals');
+  r = await call({ m: 'console' }, 'POST', { action: 'release', c: A.id, d: (await repo.getCase(A.id)).docs[0].id, csrf: rec.csrf }, rec.ck);
+  ok(r.code === 403, 'V2 T19: only a doctor releases documents');
+  // invitations: one-time, email code, own records only
+  const invite = async (c, email, role = 'holder') => { const x = await call({ m: 'console' }, 'POST', { action: 'invite', c: c.id, email, role, csrf: coord.csrf }, coord.ck); return (x.body.match(/m=portal&amp;i=([\w-]+)/) || [])[1]; };
+  const signIn = async (tok, email) => {
+    const s1 = await call({ m: 'portal' }, 'POST', { action: 'start', i: tok, email });
+    const code = (s1.body.match(/code <b>(\d{6})<\/b>/) || [])[1];
+    const s2 = await call({ m: 'portal' }, 'POST', { action: 'verify', i: tok, code: code || '000000' });
+    return { code, ck: ((s2.headers['Set-Cookie'] || '').split(';')[0]), res: s2 };
+  };
+  const tokA = await invite(A, 'alex@example.test');
+  ok(!!tokA && !calls.some((c) => /resend/.test(c.host)), 'V2 portal: invitation link created and NOT sent (no approved patient channel)');
+  const wrong = await signIn(tokA, 'someone@example.test');
+  ok(!wrong.code && !wrong.ck, 'V2 portal: a different email gets no code (same answer, no enumeration)');
+  const pa = await signIn(tokA, 'alex@example.test');
+  ok(pa.code && /^__Host-cwc_pt=/.test(pa.ck) && pa.res.code === 303, 'V2 portal: invitation + one-time code -> private session');
+  const again = await signIn(tokA, 'alex@example.test');
+  ok(!again.code && !again.ck, 'V2 T18: an invitation works once');
+  r = await call({ m: 'portal' }, 'GET', {}, pa.ck);
+  ok(r.code === 200 && /Doctor house call/.test(r.body) && !/IV/.test(r.body.replace(/<[^>]+>/g, '').replace(/private|IVA/g, '')), 'V2 T17: the patient sees only their own visit');
+  r = await call({ m: 'portal', c: Bc.id }, 'GET', {}, pa.ck);
+  ok(r.code === 404, 'V2 T17: another patient\'s case answers 404 (no reading or enumeration)');
+  r = await call({ m: 'portal', c: A.id, d: (await repo.getCase(A.id)).docs[0].id }, 'GET', {}, pa.ck);
+  ok(r.code === 404, 'V2 T20: an unreleased document is not reachable by id');
+  r = await call({ m: 'portal', c: A.id }, 'GET', {}, pa.ck);
+  ok(/Emergency\? Call <a href="tel:911">911<\/a>/.test(r.body) && /We’re confirming access with your hotel/.test(r.body), 'V2 T16: 911 first on every private page; next step from facts only');
+  ok(/default-src 'none'/.test(r.headers['Content-Security-Policy']) && !/gtag|googletagmanager|fbq|track\.v/.test(r.body) && r.headers['Cache-Control'] === 'no-store', 'V2 T22: private pages carry no pixels, tags or caching');
+  ok((await repo.auditLog(50)).some((a) => a.action === 'view_case' && a.result === 'denied'), 'V2 portal: denied access attempts land in the append-only audit');
+  // T21: a representative sees nothing until representation is verified
+  const tokR = await invite(Cc, 'guardian@example.test', 'representative');
+  const pr = await signIn(tokR, 'guardian@example.test');
+  r = await call({ m: 'portal' }, 'GET', {}, pr.ck);
+  ok(/must validate your role first/.test(r.body) && !/Walk-in clinic visit/.test(r.body), 'V2 T21: representative without validation sees no visit');
+  const permR = (await repo.perms()).find((p) => p.role === 'representative');
+  await call({ m: 'console' }, 'POST', { action: 'verify_rep', c: Cc.id, p: permR.id, csrf: coord.csrf }, coord.ck);
+  r = await call({ m: 'portal' }, 'GET', {}, pr.ck);
+  ok(/Walk-in clinic visit/.test(r.body), 'V2 T21: after the team validates representation the visit appears');
+  // T35/T36 from the portal: the patient chooses
+  r = await call({ m: 'portal', c: Cc.id }, 'GET', {}, pr.ck);
+  ok(/Synthetic Hospital/.test(r.body) && /Who bills/.test(r.body) && /I agree to this referral/.test(r.body) && /I prefer another facility/.test(r.body), 'V2 T35: facility, billing, pending and choice shown before agreeing');
+  const csrfP = (r.body.match(/name="csrf" value="([^"]+)"/) || [])[1];
+  r = await call({ m: 'portal' }, 'POST', { action: 'choose', c: Cc.id, choice: 'other', other: 'My hospital', csrf: csrfP }, pr.ck);
+  ok(r.code === 303 && (await repo.getCase(Cc.id)).hospital.state === 'patient_chose_other', 'V2 T36: the patient can pick another facility');
+  ok(/insurer \$50|Insurer \(verified, clinic only\)/.test((await call({ m: 'portal', c: Cc.id }, 'GET', {}, pr.ck)).body), 'V2 T44: the portal separates the insurer share, the patient share and the balance');
+  // T18: revoking access ends open sessions
+  const permA = (await repo.perms()).find((p) => p.patientId === A.patientId);
+  await call({ m: 'console' }, 'POST', { action: 'revoke', c: A.id, p: permA.id, csrf: coord.csrf }, coord.ck);
+  r = await call({ m: 'portal' }, 'GET', {}, pa.ck);
+  ok(/open the private invitation link/.test(r.body) && !/Doctor house call/.test(r.body), 'V2 T18: revoked access -> the open session stops working');
+  // T32: another brand's record is invisible even to staff
+  const other = CA.newCase({ patientId: 'zz', service: 'home-doctor' }); other.org = 'otherbrand'; await repo.saveCase(other);
+  r = await call({ m: 'console', c: other.id }, 'GET', {}, coord.ck);
+  ok(r.code === 404, 'V2 T32: records of another brand are not reachable from this console');
+  // T23: same phone, different people -> separate records (no merge by phone)
+  await repo.savePatient({ id: 'pat_x1', name: 'Kid', synthetic: true }); await repo.savePatient({ id: 'pat_x2', name: 'Parent', synthetic: true });
+  ok((await repo.patient('pat_x1')).name === 'Kid' && (await repo.patient('pat_x2')).name === 'Parent', 'V2 T23: records are per person; nothing merges by phone');
+  // T46 through the console
+  r = await call({ m: 'console' }, 'POST', { action: 'handoff', from: 'coord', to: 'next', csrf: coord.csrf }, coord.ck);
+  r = await call({ m: 'console', v: 'shift' }, 'GET', {}, coord.ck);
+  ok(/pending/.test(r.body) && /Accept/.test(r.body), 'V2 T46: the handoff page lists pending cases to accept');
+  // dashboard aggregates only
+  r = await call({ m: 'console', v: 'dash' }, 'GET', {}, coord.ck);
+  ok(/Executive dashboard/.test(r.body) && !/SYNTHETIC|CWC-SYN/.test(r.body), 'V2 dashboard: aggregates without names or folios');
+  // T25 partner QR: opaque, revocable, extra parameters dropped
+  process.env.FLAG_PARTNER_QR = 'on';
+  await call({ m: 'console' }, 'POST', { action: 'qr', place: 'cwc-056', label: 'front desk', csrf: coord.csrf }, coord.ck);
+  const qtok = (await st0.kv.range('qr:list', 1))[0];
+  r = await call({ m: 'r', t: qtok, utm_source: 'evil', ref: 'x' });
+  ok(r.code === 302 && r.loc === '/home-doctor/#stay=cwc-056', 'V2 T25: valid QR -> property suggestion only, other parameters dropped');
+  r = await call({ m: 'r', t: 'not-a-real-token' });
+  ok(r.code === 302 && r.loc === '/home-doctor/', 'V2 T25: invalid QR -> generic page, no attribution');
+  await call({ m: 'console' }, 'POST', { action: 'qr_revoke', t: qtok, csrf: coord.csrf }, coord.ck);
+  r = await call({ m: 't' === 'x' ? '' : 'r', t: qtok });
+  ok(r.loc === '/home-doctor/', 'V2 T25: revoked QR -> generic page');
+  delete process.env.FLAG_PARTNER_QR;
+  // T34: direct question about the hospital
+  delete process.env.CARE_HOSPITAL_NAME;
+  r = await call({ m: 'answer' });
+  ok(r.body && !r.body.named && /Care Coordination/.test(r.body.text) && /911/.test(r.body.text), 'V2 T34: without the owner-approved name Clara gives the generic truthful answer');
+  process.env.CARE_HOSPITAL_NAME = 'Example Hospital';
+  r = await call({ m: 'answer', lang: 'es' });
+  ok(r.body.named && /Coordinamos directamente con Example Hospital/.test(r.body.text) && /puedes elegir otro centro/.test(r.body.text), 'V2 T34: with the flag on, the named answer needs no contact or booking');
+  process.env.VERCEL_ENV = 'production'; r = await call({ m: 'answer' }); delete process.env.VERCEL_ENV;
+  ok(!r.body.named, 'V2 T34: in production the name stays off until the owner approves (flag CARE_ANSWER)');
+  delete process.env.CARE_HOSPITAL_NAME;
+  process.env.VERCEL_ENV = 'production'; r = await call({ m: 'portal', demo: 'access' }); delete process.env.VERCEL_ENV;
+  ok(r.code === 404, 'V2: portal and demo answer 404 in production while the flag is off');
+  r = await call({ m: 'portal', demo: 'hospital', lang: 'es' });
+  ok(/DEMO/.test(r.body) && /Quién factura/.test(r.body) && /Acepto esta derivación/.test(r.body), 'V2: stateless demo portal (synthetic) for phone review, EN/ES');
+  // T28: partner form -> one CRM task with owner and reminder
+  const B2 = require('./_lib/b2b.js');
+  const t1 = await B2.b2bUpsert(st0, { ref: 'R1', company: 'Hotel Ejemplo Cabo', email: 'a@hotelejemplo.test' });
+  const t2 = await B2.b2bUpsert(st0, { ref: 'R2', company: 'HOTEL EJEMPLO  CABO!', email: 'b@hotelejemplo.test' });
+  ok(!t1.dup && t2.dup && t2.task.touches === 2 && t2.task.refs.length === 2 && (await B2.b2bList(st0)).length === 1 && !!t1.task.dueAt, 'V2 T28: duplicate partner forms -> one task with a reminder');
+  r = await call({ m: 'console', v: 'b2b' }, 'GET', {}, coord.ck);
+  ok(/Hotel Ejemplo Cabo/.test(r.body) && /2 form\(s\)/.test(r.body), 'V2 T28: the task shows in the partner pipeline');
+  delete process.env.CARE_SIM; delete process.env.STAFF_EMAILS; delete process.env.STAFF_ROLES;
+
+  // T33: the hospital brand is never published (pages, assets, api, tools, metadata)
+  const pubHits = [];
+  const walk = (d) => { for (const f of readdirSync(join(root, d), { withFileTypes: true })) { const p = d ? d + '/' + f.name : f.name; if (f.isDirectory()) { if (!/^(\.git|\.private|node_modules|_drafts|docs)$/.test(f.name)) walk(p); } else if (/\.(html|js|mjs|cjs|json|css|xml|txt|md)$/.test(f.name) && !/\?/.test(f.name) && p !== 'tools/test.mjs') { try { if (/hospiten/i.test(readFileSync(join(root, p), 'utf8'))) pubHits.push(p); } catch {} } } };
+  walk('');
+  ok(pubHits.length === 0, `V2 T33: no hospital brand anywhere in the public repo (${pubHits.slice(0, 3).join(', ')})`);
+  // T37, T38 directory search
+  const fb = wz.match(/\/\*FIND\*\/([\s\S]*?)\/\*\/FIND\*\//);
+  const { findDest } = new Function(fb[1] + '\nreturn { findDest, fold };')();
+  const fd = (q) => findDest(q, DIR.zones, DIR.hotels);
+  ok((fd('pueblo bonito rose')[0] || { d: {} }).d.n === 'Pueblo Bonito Rosé' && !fd('pueblo bonito rose').slice(0, 1).some((x) => /Sunset/.test(x.d.n || '')), 'V2 T37: "Pueblo Bonito Rose" resolves to Rosé, not Sunset Beach');
+  const riu = fd('riu');
+  ok(riu.filter((x) => !x.z && /^Riu /.test(x.d.n)).length === 3 && !(riu[0] || {}).z, 'V2 T38: "RIU" lists the three RIU properties first so the guest picks one');
+  ok(fd('grand velas').slice(0, 2).some((x) => x.d.id === 'cwc-056') && fd('grand velas los cabos')[0].d.id === 'cwc-056' && fd('hyatt ziva')[0].d.id === 'cwc-075', 'V2 T39/T40: Grand Velas Los Cabos and Hyatt Ziva are found as their own properties');
+  // stay context: tab only, TTL, no room, no analytics, cleared after payment, QR stripped
+  ok(/sessionStorage\.setItem\(STAY_K, JSON\.stringify\(\{ id: d\.id \|\| '', n: d\.n \|\| '', a: d\.a \|\| '', q: d\.q \? 1 : 0, src: src \|\| 'search', ts: Date\.now\(\) \}\)\)/.test(wz), 'V2 T43: the stay keeps only the place id, name and area (no room, name, phone or health)');
+  ok(/STAY_TTL = 6 \* 3600 \* 1000/.test(wz) && /sessionStorage\.removeItem\(STAY_K\); sessionStorage\.removeItem\('cwc_draft'\)/.test(wz), 'V2 T42: the stay expires (6 h, this tab) and is cleared after a paid booking');
+  ok(/history\.replaceState\(null, '', location\.pathname \+ location\.search\)/.test(wz) && /#stay=\(\[a-z0-9-\]\{3,40\}\)/.test(wz), 'V2 T25/T43: the QR fragment is read once and removed from the address bar');
+  ok(!/cwcTrack\([^)]*stay/i.test(wz) && !/track\([^)]*(dest|stay|place)/.test(wz), 'V2 T43: the stay never goes to analytics');
+  ok(/'Your stay', at: 'Staying at '/.test(wz) && /change: 'Change hotel'/.test(wz) && /Independent medical provider\. We\\u2019ll confirm access and timing with you\./.test(wz), 'V2: stay copy as specified (Your stay · X, Staying at X?, Change hotel, subtext)');
+  ok(/doctor: 'Request a doctor here', iv: 'Explore IV options', quote: 'Request a quote', ins: 'Check my insurance'/.test(wz), 'V2: action first by page intent');
+  ok(/doctors and nurses visit you in San Jos/.test(wz) && !/clinic in San Jos/i.test(wz), 'V2 T40: no invented San José location');
+  ok(/noRes: 'We do not share results or diagnoses by chat/.test(wz), 'V2 T31: Clara never handles results or diagnoses by chat');
+  ok(/e911: 'Emergency: call 911 first\. No form, booking or payment needed\.'/.test(wz), 'V2 T16: Clara care view puts 911 first with no barrier');
+  // T33 + care section copy on the public pages
+  const mc = readFileSync(join(root, 'medical-concierge-cabo/index.html'), 'utf8'), esIns = readFileSync(join(root, 'es/seguros-medicos-internacionales-cabo/index.html'), 'utf8');
+  ok(/id="hospital"/.test(mc) && /Need a specialist or hospital care\?/.test(mc) && /Talk to our care team/.test(mc) && /911/.test(mc.slice(mc.indexOf('id="hospital"'), mc.indexOf('id="hospital"') + 4000)), 'V2: Care Coordination block on /medical-concierge-cabo/ with 911 first');
+  ok(/id="coordinacion"/.test(esIns) && /Hablar con el equipo/.test(esIns), 'V2: Coordinación médica block on the ES insurance page');
+  // T02 / T01: walk-in clinic never needs online payment; FAQ and server agree
+  const bk = readFileSync(join(root, 'book/index.html'), 'utf8'), bkes = readFileSync(join(root, 'es/reservar/index.html'), 'utf8');
+  ok(/Walk in without a reservation and pay at the clinic/.test(bk) && /paid in full by card/.test(bk) && /refund 100%/.test(bk) && /Video visits, lab tests, X-rays and group IV are requested without an online charge/.test(bk), 'V2 T01/T02: booking FAQ matches the server rules (EN)');
+  ok(/sin reserva/i.test(bkes) && /reembolsamos el 100/i.test(bkes), 'V2 T01: booking FAQ matches the server rules (ES)');
+}
+
 // ---------- 12. 410 page ----------
 const gone = require('./gone.js'); r = mkRes(); gone({}, r);
 ok(r.statusCode === 410 && /no longer offered/.test(r.body), 'gone: answers 410 with a helpful page');

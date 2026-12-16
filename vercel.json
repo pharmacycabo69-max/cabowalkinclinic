@@ -3200,6 +3200,10 @@
     {
       "source": "/montezumas-revenge-medicine-guide/",
       "destination": "/api/gone"
+    },
+    {
+      "source": "/r/:t",
+      "destination": "/api/care?m=r&t=:t"
     }
   ],
   "crons": [

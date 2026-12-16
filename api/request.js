@@ -9,6 +9,8 @@ const { getStore, seal, newFolio, saveRecord, loadRecord, setStatus, nowIso } = 
 const { emailTeamDetail, emailClient, toCrm, whatsappSend } = require("./_lib/notify");
 const { folioUrl } = require("./_lib/folio");
 const GROUP = require("./_lib/group");
+const { flag } = require("./_lib/flags");
+const { b2bUpsert } = require("./_lib/b2b");
 const SITE = process.env.SITE_URL || "https://www.cabowalkinclinic.com";
 
 const WA = CATALOG.business.whatsapp;
@@ -195,6 +197,7 @@ async function handler(req, res) {
         data.confirmUrl = `${SITE}/api/group-deposit?ref=${ref}&sig=${GROUP.sign(store, ref)}`;
       }
       data.folioUrl = folioUrl(store, ref);
+      if (data.s && data.s.kind === "b2b" && flag("B2B_CRM")) await b2bUpsert(store, { ref, company: data.company, email: data.email, src: data.src }).catch(() => console.error("b2b crm failed"));
     } catch { console.error("request store failed"); }
   }
 

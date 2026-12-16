@@ -369,8 +369,11 @@
      This tab only (sessionStorage), 6 h, place id/name/area only: never room, name, phone or health data, never in URLs,
      analytics or prefilled messages. Cleared by "Not my stay", by a new place, after a paid booking and when the tab closes.
      A QR entry (#stay=<place id>) is only an editable suggestion ("Staying at …?"), never proof of being a guest. */
+  var careAns = '';
+  var CC = L === 'es' ? { care: 'Especialista u hospital', careS: 'Coordinaci&oacute;n m&eacute;dica', careT: 'Si necesitas un especialista o atenci&oacute;n hospitalaria, nuestro equipo de Coordinaci&oacute;n m&eacute;dica te orienta. Antes de aceptar te decimos qu&eacute; centro, por qu&eacute;, qui&eacute;n factura y qu&eacute; queda pendiente; t&uacute; eliges.', e911: 'Emergencia: llama al 911 primero. No necesitas formulario, reserva ni pago.', talk: 'Hablar con el equipo', which: '&iquest;Con qu&eacute; hospital trabajan?', wait: 'Un momento&hellip;', fail: 'No pudimos cargar la respuesta. Escr&iacute;benos por WhatsApp.', my: '&iquest;Ya reservaste? Mi visita', noRes: 'No compartimos resultados ni diagn&oacute;sticos por chat. Pide al equipo tu enlace privado o ll&aacute;manos.' }
+    : { care: 'Specialist or hospital care', careS: 'Care Coordination', careT: 'If you need a specialist or hospital care, our Care Coordination team guides you. Before you agree we tell you which facility, why, who bills and what is pending; you choose.', e911: 'Emergency: call 911 first. No form, booking or payment needed.', talk: 'Talk to our care team', which: 'Which hospital do you work with?', wait: 'One moment&hellip;', fail: 'We could not load the answer. Message us on WhatsApp.', my: 'Already booked? My visit', noRes: 'We do not share results or diagnoses by chat. Ask the team for your private link or call us.' };
   var STAY_K = 'cwc_stay', STAY_TTL = 6 * 3600 * 1000, PRODHOST = location.hostname === 'www.cabowalkinclinic.com';
-  var STAY_ON = true; /* flag: stay bar; the QR entry is resolved on the server (/api/r) */
+  var STAY_ON = !PRODHOST; /* V2 flag: off on the production host until the owner approves the module; on in preview and local */
   function getStay() { try { var j = JSON.parse(sessionStorage.getItem(STAY_K) || 'null'); if (j && (j.n || j.a) && Date.now() - j.ts < STAY_TTL) return j; sessionStorage.removeItem(STAY_K); } catch (e) {} return null; }
   function setStay(d, src) { try { if (!d) sessionStorage.removeItem(STAY_K); else sessionStorage.setItem(STAY_K, JSON.stringify({ id: d.id || '', n: d.n || '', a: d.a || '', q: d.q ? 1 : 0, src: src || 'search', ts: Date.now() })); } catch (e) {} paintStay(); }
   var ST = L === 'es' ? { your: 'Tu estancia', at: '¿Te hospedas en ', q: '?', change: 'Cambiar hotel', clear: 'No es mi estancia', doctor: 'Pedir médico aquí', iv: 'Ver opciones de sueros', quote: 'Pedir cotización', ins: 'Verificar mi seguro', more: 'Ver otras opciones', clinic: 'Ir a la clínica', video: 'Videoconsulta', call: 'Llamar', sub: 'Prestador médico independiente. Confirmamos contigo el acceso y el horario.', qz: 'Esta zona es con cotización previa: traslado, precio y horario se confirman antes de cualquier cargo.', sjd: 'Nuestra clínica está en el centro de Cabo San Lucas; médicos y enfermería te visitan en San José del Cabo.', where: '¿Dónde te hospedas?', find: 'Busca tu hotel o villa' }
@@ -558,6 +561,7 @@
       h += '<li><button type="button" class="cl-r" data-pick="' + (z ? 'z' : 'h') + i + '"><b>' + esc(z ? o.a : o.n) + '</b><small>' + (z ? CL.area : esc(o.a)) +
         (o.q ? ' &middot; ' + CL.quoteTag : !z && o.v ? ' &middot; ' + CL.verified : !z && o.p ? ' &middot; ' + CL.pending : '') + '</small></button></li>';
     });
+    if (/\b(result|results|diagnos\w*|resultado\w*|receta|prescription|lab report)\b/i.test(fold(q))) h = '<li class="cl-pop">' + CC.noRes + '</li>' + h;
     if (fold(q).length >= 2) h += '<li><button type="button" class="cl-r cl-typed" data-pick="t"><small>' + CL.useTyped + '</small><b>&ldquo;' + esc(q.trim().slice(0, 80)) + '&rdquo;</b></button></li>';
     return { html: h, list: r };
   }
@@ -579,7 +583,7 @@
       if (DRAFT && !resumeOffered && svc(DRAFT.k)) { resumeOffered = true; saveDraft(); b += opt('resume', CL.resume, esc(nm(svc(DRAFT.k))) + (DRAFT.dest ? ' &middot; ' + esc(DRAFT.dest) : '') + (DRAFT.date ? ' &middot; ' + esc(dlabel(DRAFT.date)) : ''), 'cl-res', 'resume'); }
       var cx = pageCtx(); if (cx) b += '<p class="cl-lbl">' + CL.here + '</p>' + opt(cx[0], cx[1], cx[2], 'cl-pri', cx[3]);
       b += '<div class="cl-os">' + opt('find', CL.hotel, P('home-doctor'), '', 'hotel') + opt('book:clinic-consult', CL.clinic, P('clinic-consult'), '', 'clinic') + opt('iv', CL.iv, (L === 'es' ? 'Desde ' : 'From ') + ivFrom(), '', 'iv') +
-        opt('book:video-consult', CL.video, P('video-consult'), '', 'video') + opt('all', CL.all, CL.allS, '', 'all') + opt('dir', CL.dir, '', '', 'dir') + opt('ins', CL.ins, '', '', 'ins') + opt('team', CL.team, '', '', 'team') + '</div>' + opt('emg', CL.emg, '', 'cl-emg', 'emg');
+        opt('book:video-consult', CL.video, P('video-consult'), '', 'video') + opt('all', CL.all, CL.allS, '', 'all') + opt('dir', CL.dir, '', '', 'dir') + opt('ins', CL.ins, '', '', 'ins') + opt('care', CC.care, CC.careS, '', 'team') + opt('team', CL.team, '', '', 'team') + (STAY_ON ? '<a class="cl-o" href="/api/care?m=portal' + (L === 'es' ? '&lang=es' : '') + '"><span class="cl-tx"><span>' + CC.my + '</span></span></a>' : '') + '</div>' + opt('emg', CL.emg, '', 'cl-emg', 'emg');
     } else if (cv === 'all') {
       b = back() + '<p class="cl-say">' + CL.allT + '</p><div class="cl-os cl-os1">';
       SV.forEach(function (o) { if (o.hidden || o.g === 'test' || o.g === 'b2b') return; b += o.pay === 'group' ? '<a class="cl-o" href="' + CL.group + '"><i class="cl-i" aria-hidden="true">' + CI.group + '</i><span class="cl-tx"><span>' + esc(nm(o)) + '</span><small>' + esc(priceTxt(o)) + '</small></span></a>' : opt('book:' + o.k, esc(nm(o)), esc(priceTxt(o)) + (o.pay === 'request' || o.pay === 'quote' ? ' &middot; ' + CL.noCharge : ''), '', o.g === 'iv' ? 'iv' : o.k === 'video-consult' ? 'video' : o.m ? 'hotel' : o.k === 'clinic-consult' ? 'clinic' : 'all'); });
@@ -599,6 +603,8 @@
       b = back() + '<p class="cl-say">' + CL.hours + '</p><p class="cl-fine">' + CL.addr + '</p><div class="cl-os cl-os1"><a class="cl-o cl-pri" href="' + MAPS_DIR + '" target="_blank" rel="noopener"><span>' + CL.dirB + '</span></a><a class="cl-o" href="' + MAPS_LIST + '" target="_blank" rel="noopener"><span>' + CL.mapB + '</span></a></div>';
     } else if (cv === 'ins') {
       b = back() + '<p class="cl-say">' + CL.insT + '</p><div class="cl-os cl-os1"><a class="cl-o cl-pri" href="' + wa + '" target="_blank" rel="noopener"><span>' + CL.wa + '</span></a></div>';
+    } else if (cv === 'care') {
+      b = back() + '<p class="cl-say">' + CC.careT + '</p><p class="cl-hint">' + CC.e911 + '</p><div class="cl-os cl-os1"><a class="cl-o cl-pri" href="' + wa + '" target="_blank" rel="noopener"><span>' + CC.talk + '</span></a>' + opt('careq', CC.which, '', '', '') + '</div>' + (careAns ? '<p class="cl-say" role="status">' + (careAns === CC.wait || careAns === CC.fail ? careAns : esc(careAns)) + '</p>' : '');
     } else if (cv === 'team') {
       b = back() + '<p class="cl-say">' + CL.teamT + '</p><div class="cl-os cl-os1"><a class="cl-o cl-pri" href="' + wa + '" target="_blank" rel="noopener"><span>' + CL.wa + '</span></a><a class="cl-o" href="tel:+526242261023"><span>' + CL.call + ' &middot; +52 624 226 1023</span></a></div>';
     } else if (cv === 'emg') {
@@ -655,6 +661,7 @@
     var p = t.getAttribute('data-pick');
     if (p) { var d = pickFrom(clList, cq, p); if (d) { cdest = d; setStay(d, 'search'); cv = 'place'; clRender(true); } return; }
     var a = t.getAttribute('data-cgo'); if (!a) return;
+    if (a === 'careq') { careAns = CC.wait; clRender(true); fetch('/api/care?m=answer&lang=' + L, { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (j) { careAns = j && j.text ? j.text : CC.fail; clRender(true); }, function () { careAns = CC.fail; clRender(true); }); return; }
     if (a === 'stay') { var s2 = getStay(); if (s2) { cdest = s2; cv = 'place'; clRender(true); } return; }
     if (a === 'resume' && DRAFT) { var dr = DRAFT; clClose(true); return openModal(dr.k, { draft: dr }); }
     if (a === 'grp') { clClose(true); location.href = CL.group; return; }
