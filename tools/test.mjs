@@ -887,7 +887,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   ok(!!fb, 'V28: wizard carries the FIND block');
   const { findDest, fold } = new Function(fb[1] + '\nreturn { findDest, fold };')();
   const DIR = JSON.parse(readFileSync(join(root, 'api/_destinations.json'), 'utf8'));
-  ok(DIR.hotels.length === 100 && DIR.zones.length === 14, 'V28: directory has the 100 candidates and 14 zones of the V6 file');
+  ok(DIR.hotels.length === 124 && DIR.zones.length === 14 && DIR.hotels.filter((h) => +h.id.slice(4) > 100).every((h) => !h.req && !h.active), 'V28/V2: directory has the 100 V6 candidates + 24 imported (not searchable in production) and 14 zones');
   ok(DIR.hotels.every((h) => h.active === false), 'V28: no hotel is marked access-verified until the owner confirms it in writing');
   ok(DIR.hotels.every((h) => typeof h.req === 'boolean' && typeof h.pr === 'number'), 'V28.1: every place says whether guests can request it and its search priority');
   ok(DIR.zones.filter((z) => z.q).map((z) => z.a).sort().join('|') === 'Costa Palmas · La Ribera|Los Cerritos · El Pescadero', 'V28: only Costa Palmas / La Ribera and Los Cerritos / El Pescadero zones are quote-first');
@@ -913,7 +913,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   process.env.VERCEL_ENV = 'production'; let rr = mkRes(); dest({ method: 'GET' }, rr); const jp = JSON.parse(rr.body);
   process.env.VERCEL_ENV = 'preview'; rr = mkRes(); dest({ method: 'GET' }, rr); const jv = JSON.parse(rr.body);
   if (env0 === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = env0;
-  ok(jp.hotels.length === DIR.hotels.filter((h) => h.req || h.active).length && jp.hotels.every((h) => (h.v === 1) === (DIR.hotels.find((x) => x.id === h.id).active === true) && (h.v === 1 || h.p === 1)) && jp.zones.length === 14 && jv.hotels.length === 100, 'V28.1: production lists requestable hotels marked "access confirmed after" and only owner-verified ones as verified');
+  ok(jp.hotels.length === DIR.hotels.filter((h) => h.req || h.active).length && jp.hotels.every((h) => (h.v === 1) === (DIR.hotels.find((x) => x.id === h.id).active === true) && (h.v === 1 || h.p === 1)) && jp.zones.length === 14 && jp.hotels.length === 100 && jv.hotels.length === DIR.hotels.length, 'V28.1: production lists requestable hotels marked "access confirmed after" and only owner-verified ones as verified');
   // Clara and the wizard
   ok(/function clOpen/.test(wz) && /href="tel:911"/.test(wz) && /data-clx/.test(wz) && /aria-modal="true"/.test(wz) && /if \(open\) return; \/\* the booking modal is open/.test(wz), 'V28: Clara is one modal overlay with close, call, WhatsApp and 911 always visible');
   ok(!/symptom|s[ií]ntoma/i.test((wz.match(/var CL = \{[\s\S]*?\}\[L\];/) || [''])[0].replace(/never suggests a service from symptoms/g, '')), 'V28: Clara asks no symptom questions');

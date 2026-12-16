@@ -145,7 +145,9 @@
    "n": "Pueblo Bonito Los Cabos Blanco",
    "a": "Médano",
    "q": 0,
-   "al": [],
+   "al": [
+    "pueblo bonito blanco"
+   ],
    "req": true,
    "active": false,
    "pr": 2
@@ -928,7 +930,10 @@
    "n": "GR Solaris Lighthouse",
    "a": "San José del Cabo",
    "q": 0,
-   "al": [],
+   "al": [
+    "barcelo gran faro",
+    "gran faro"
+   ],
    "req": true,
    "active": false,
    "pr": 99
@@ -1160,6 +1165,246 @@
    "req": true,
    "active": false,
    "pr": 99
+  },
+  {
+   "id": "cwc-101",
+   "n": "City Express Plus Cabo San Lucas",
+   "a": "Marina · Centro",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 99
+  },
+  {
+   "id": "cwc-102",
+   "n": "Club Cascadas de Baja",
+   "a": "Médano",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 99
+  },
+  {
+   "id": "cwc-103",
+   "n": "Grand Hyatt Los Cabos",
+   "a": "Pacífico · Diamante",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 99
+  },
+  {
+   "id": "cwc-104",
+   "n": "Grand Solmar Pacific Dunes",
+   "a": "Pacífico · Diamante",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 99
+  },
+  {
+   "id": "cwc-105",
+   "n": "Grand Solmar The Residences",
+   "a": "Pacífico · Diamante",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 99
+  },
+  {
+   "id": "cwc-106",
+   "n": "Holiday Inn Express Cabo San Lucas",
+   "a": "Marina · Centro",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 99
+  },
+  {
+   "id": "cwc-107",
+   "n": "Hyatt Vacation Club at Sirena del Mar",
+   "a": "Corredor · Cabo del Sol",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 12
+  },
+  {
+   "id": "cwc-108",
+   "n": "KADUN",
+   "a": "Médano",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 99
+  },
+  {
+   "id": "cwc-109",
+   "n": "Los Cabos Golf Resort",
+   "a": "Marina · Centro",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 99
+  },
+  {
+   "id": "cwc-110",
+   "n": "Médano Hotel & Suites",
+   "a": "Médano",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 99
+  },
+  {
+   "id": "cwc-111",
+   "n": "Sunrock Hotel & Suites",
+   "a": "Corredor · Cabo del Sol",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 12
+  },
+  {
+   "id": "cwc-112",
+   "n": "Del Mar Los Cabos",
+   "a": "Palmilla · Costa Azul",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 99
+  },
+  {
+   "id": "cwc-113",
+   "n": "Hampton Inn & Suites Los Cabos",
+   "a": "Palmilla · Costa Azul",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 99
+  },
+  {
+   "id": "cwc-114",
+   "n": "Live Aqua Private Residences Los Cabos",
+   "a": "Corredor · Cabo del Sol",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 12
+  },
+  {
+   "id": "cwc-115",
+   "n": "Mar del Cabo",
+   "a": "Corredor · El Tule y El Dorado",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 12
+  },
+  {
+   "id": "cwc-116",
+   "n": "Park Hyatt Los Cabos at Cabo del Sol",
+   "a": "Corredor · Cabo del Sol",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 12
+  },
+  {
+   "id": "cwc-117",
+   "n": "Acre Tree Houses",
+   "a": "San José del Cabo",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 99
+  },
+  {
+   "id": "cwc-118",
+   "n": "El Encanto Inn",
+   "a": "San José del Cabo",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 99
+  },
+  {
+   "id": "cwc-119",
+   "n": "Flamboyan Hotel & Residences",
+   "a": "San José del Cabo",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 99
+  },
+  {
+   "id": "cwc-120",
+   "n": "Laiva San José by Tasman",
+   "a": "San José del Cabo",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 99
+  },
+  {
+   "id": "cwc-121",
+   "n": "Royal Decameron Los Cabos",
+   "a": "San José del Cabo",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 99
+  },
+  {
+   "id": "cwc-122",
+   "n": "Santa María Hotel & Suites",
+   "a": "San José del Cabo",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 99
+  },
+  {
+   "id": "cwc-123",
+   "n": "Vidanta Los Cabos",
+   "a": "San José del Cabo",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 99
+  },
+  {
+   "id": "cwc-124",
+   "n": "La Marina Inn",
+   "a": "Puerto Los Cabos",
+   "q": 0,
+   "al": [],
+   "req": false,
+   "active": false,
+   "pr": 11
   }
  ]
 }
