@@ -69,10 +69,10 @@ for (const { p, h } of live) {
 
 // ---------- 1a2. V13 Google rating = public Maps listing; FAQ structured data = visible FAQs ----------
 {
-  const RATING = '4.8', COUNT = 46; // public Google Maps listing, checked 2026-12-10: update both when the listing changes
+  const RATING = '4.8'; // public Google Maps listing, checked 2026-12-15. V2: no fixed review count anywhere (it goes stale), the rating links to Maps
   for (const { p, h } of pages) {
-    for (const m of h.matchAll(/<b>(\d\.\d)(?: &#9733;)?(?: Google)?<\/b>(?:<span>|<span><span[^>]*>[^<]*<\/span><small>)?(\d+) (?:Google reviews|reviews on Google|reviews from patients|rese(?:ñ|&ntilde;)as)/g))
-      ok(m[1] === RATING && +m[2] === COUNT, `${p}: Google rating ${m[1]}/${m[2]} matches the public listing (${RATING}/${COUNT})`);
+    for (const m of h.matchAll(/<b>(\d\.\d)(?: &#9733;)?(?: Google)?<\/b>/g)) ok(m[1] === RATING, `${p}: Google rating ${m[1]} matches the public listing (${RATING})`);
+    ok(!/\b\d{2,3} (?:Google reviews|reviews on Google|reviews from patients|rese(?:ñ|&ntilde;)as)/i.test(h), `${p}: no fixed review count (V2)`);
     const ld = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => { try { return JSON.parse(m[1]); } catch { return null; } });
     ok(!ld.includes(null), `${p}: JSON-LD parses`);
     ok(!/aggregateRating|ratingValue/.test(h), `${p}: no self-published rating markup`);

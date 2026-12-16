@@ -35,7 +35,7 @@ const IC = {
 };
 const P = (k) => `$${S[k].price}`;
 const DRIPS = Object.keys(S).filter((k) => /^iv-/.test(k) && k !== 'iv-group' && S[k].payment === 'deposit' && FICHAS[k]);
-const REVIEWS_URL = 'https://maps.app.goo.gl/6KLir6R7JC4PyAMd6', RATING = '4.8', COUNT = 46; // public Maps listing, checked 2026-12-10 (test 1a2 guards it)
+const REVIEWS_URL = 'https://maps.app.goo.gl/6KLir6R7JC4PyAMd6', RATING = '4.8'; // public Maps listing (4.8, checked 2026-12-15). V2: no fixed review count (it goes stale), link to Maps instead
 const IVMIN = Math.min(...DRIPS.map((k) => S[k].price));
 const T = {
   en: {
@@ -104,7 +104,7 @@ export const hero = (lang) => { const t = T[lang];
 <a class="hs-find" href="${lang === 'es' ? '/es/medico-a-domicilio-cabo-san-lucas/#find' : '/home-doctor/#find'}" data-clara="hotel">${IC.pin}<span><b>${t.find[0]}</b><small>${t.find[1]}</small></span>${IC.go}</a>
 <div class="hs-two"><a class="hs-q2" href="${t.book}?service=xray" data-book="xray">${IC.xray}<b>${t.xray}</b>${IC.go}</a><a class="hs-q2" href="${t.book}?service=lab" data-book="lab">${IC.lab}<b>${t.lab}</b>${IC.go}</a></div>
 <ul class="hs-trust">${t.trust.map(([ic, b, s, u]) => `<li><a href="${u}">${IC[ic]}<span><b>${b}</b><small>${s}</small></span></a></li>`).join('')}</ul>
-<div class="hs-meta"><a class="hs-rate" href="${REVIEWS_URL}" target="_blank" rel="noopener">${IC.g}<b>${RATING}</b><span class="hs-stars" aria-hidden="true"><i style="width:${Math.round(+RATING / 5 * 100)}%"></i></span><span>${COUNT} ${t.reviews}</span>${IC.go}</a>
+<div class="hs-meta"><a class="hs-rate" href="${REVIEWS_URL}" target="_blank" rel="noopener">${IC.g}<b>${RATING}</b><span class="hs-stars" aria-hidden="true"><i style="width:${Math.round(+RATING / 5 * 100)}%"></i></span><span>${t.reviews}</span>${IC.go}</a>
 <p class="hs-loc">${IC.pin}<span>${t.addr} &middot; <span data-open-status><span class="open-dot" aria-hidden="true"></span><span class="st">${t.open}</span></span></span><a href="${MAPS}" target="_blank" rel="noopener">${t.dir}</a></p></div>
 <p class="hs-learn">${t.learnT}: ${t.learn.map(([u, n]) => `<a href="${u}">${n}</a>`).join(' &middot; ')}</p></div>
 <nav class="hs-bar" aria-label="${t.bar[0]}"><a href="${TEL}">${IC.phone}<span>${t.bar[1]}</span></a><a href="${wa(t)}" target="_blank" rel="noopener">${IC.wa}<span>${t.bar[2]}</span></a><button class="hs-bar-c" type="button" data-clara aria-label="${t.bar[5]}">${CLARA_IC}<span>${t.bar[4]}</span></button><a class="hs-bar-b" href="${t.book}" data-book="">${IC.cal}<span>${t.bar[3]}</span></a></nav>

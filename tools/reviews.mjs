@@ -2,7 +2,7 @@
 // Only reviews read on the public Maps listing on 2026-12-10, all 5 stars. No dates: the listing only shows approximate ones.
 // Spanish pages show Google's own translation and say so. Excerpts are shortened with an ellipsis, never reworded.
 import { readFileSync } from 'node:fs';
-const MAPS = 'https://maps.app.goo.gl/6KLir6R7JC4PyAMd6', RATING = '4.8', COUNT = 46; // test.mjs checks both
+const MAPS = 'https://maps.app.goo.gl/6KLir6R7JC4PyAMd6', RATING = '4.8'; // V2: no fixed review count
 const R = {
   rachael: { who: 'Rachael R.', en: ['House call', 'Saw Dr. Kevin in our home (for a reasonable price). What a great experience! Was incredibly kind, helpful and patient!'], es: ['Visita a domicilio', 'El Dr. Kevin nos visitó en casa (a un precio razonable). ¡Fue una experiencia fantástica! Fue increíblemente amable, atento y paciente.'] },
   estefany: { who: 'Estefany N.', en: ['Clinic visit', 'The medical team was kind, attentive, and thorough throughout my visit. They made me feel comfortable, explained everything clearly&hellip;'], es: ['Consulta en clínica', 'El equipo médico fue amable, atento y minucioso durante toda mi visita. Me hicieron sentir cómoda, me explicaron todo con claridad&hellip;'] },
@@ -11,8 +11,8 @@ const R = {
   guille: { who: 'Guille N.', en: ['', 'Great customer service, fair prices, and excellent attention to detail. I will definitely come back on my next trip to Los Cabos.'], es: ['', 'Excelente atención al cliente, precios justos y gran atención al detalle. Sin duda volveré en mi próximo viaje a Los Cabos.'] },
 };
 const T = {
-  en: { h: 'What patients say', n: `${COUNT} Google reviews`, go: 'Read reviews on Google', list: 'Google reviews. Swipe or use the arrow keys to see more.', prev: 'Previous review', next: 'Next review', src: 'Google review', stars: '5 out of 5 stars', of: 'of', tr: '' },
-  es: { h: 'Lo que dicen los pacientes', n: `${COUNT} reseñas en Google`, go: 'Leer reseñas en Google', list: 'Reseñas de Google. Desliza o usa las flechas del teclado para ver más.', prev: 'Reseña anterior', next: 'Reseña siguiente', src: 'Reseña de Google', stars: '5 de 5 estrellas', of: 'de', tr: 'Las reseñas se escribieron en inglés; mostramos la traducción de Google.' },
+  en: { h: 'What patients say', n: 'Google reviews', go: 'Read reviews on Google', list: 'Google reviews. Swipe or use the arrow keys to see more.', prev: 'Previous review', next: 'Next review', src: 'Google review', stars: '5 out of 5 stars', of: 'of', tr: '' },
+  es: { h: 'Lo que dicen los pacientes', n: 'Reseñas en Google', go: 'Leer reseñas en Google', list: 'Reseñas de Google. Desliza o usa las flechas del teclado para ver más.', prev: 'Reseña anterior', next: 'Reseña siguiente', src: 'Reseña de Google', stars: '5 de 5 estrellas', of: 'de', tr: 'Las reseñas se escribieron en inglés; mostramos la traducción de Google.' },
 };
 const G = '<svg class="rvx-go" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
 const ARROW = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
