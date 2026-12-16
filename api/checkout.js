@@ -13,6 +13,8 @@
 const CATALOG = require("./_catalog.json");
 const { getStore, seal, newFolio, loadRecord, saveRecord, setStatus, nowIso } = require("./_lib/store");
 const { apiBase } = require("./_lib/notify");
+const { flag } = require("./_lib/flags");
+const DIR = require("./_destinations.json");
 
 const SITE = process.env.SITE_URL || "https://www.cabowalkinclinic.com";
 const clean = (v, n = 200) => (typeof v === "string" ? v.trim().slice(0, n) : "");
@@ -40,6 +42,17 @@ function tipCents(b, price) {
   return 0;
 }
 
+// V2: the place chosen in the wizard is re-checked here. Quote-first zones (Cerritos, Costa Palmas...) are never charged
+// online: travel, price and time are confirmed first. Unknown or free-text places are reviewed by the team as before.
+function quoteFirst(b) {
+  const id = clean(b.dest_id, 40), area = clean(b.dest_area, 80);
+  const h = id ? DIR.hotels.find((x) => x.id === id) : null;
+  if (h && h.q) return true;
+  const a = h ? h.a : area;
+  const z = a ? DIR.zones.find((x) => x.a === a) : null;
+  return !!(z && z.q);
+}
+
 function share() {
   return CATALOG.depositShare;
 }
@@ -56,6 +69,8 @@ module.exports = async (req, res) => {
   const option = chargeable(key);
   // known service that is not paid online (video, quotes): send the visitor to the request flow, never to Stripe
   if (!option) return res.redirect(303, `${SITE}/book/?service=${encodeURIComponent(key)}`);
+  // quote-first place, or the owner's "confirm availability before any charge" variant for mobile services (flag, off)
+  if (option.kind === "mobile" && (quoteFirst(b) || flag("CONFIRM_FIRST"))) return res.redirect(303, `${SITE}/book/?service=${encodeURIComponent(key)}&confirm=1`);
 
   const secret = process.env.STRIPE_SECRET_KEY;
   if (!secret) {
@@ -66,7 +81,7 @@ module.exports = async (req, res) => {
   const part = share();
   const amount = Math.round(option.price * 100 * part); // cents, server side only
   const isFull = part === 1;
-  const tipC = tipCents(b, option.price);
+  const tipC = flag("NO_TIP") ? 0 : tipCents(b, option.price); // variant without tip (flag, off)
   const date = /^\d{4}-\d{2}-\d{2}$/.test(clean(b.date, 10)) ? clean(b.date, 10) : "";
   const time = /^(ASAP|\d{2}:\d{2})$/.test(clean(b.time, 5)) ? clean(b.time, 5) : "";
   const email = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clean(b.email)) ? clean(b.email) : "";

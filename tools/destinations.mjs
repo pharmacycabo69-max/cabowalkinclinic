@@ -23,7 +23,7 @@ const ALIAS = {
 // zone search words (Spanish / English, accents optional); the area label itself is always searchable
 const ZONE_ALIAS = {
   'Médano': ['medano beach', 'playa el medano', 'el medano'],
-  'Cabo San Lucas · RIU': ['riu'],
+  'Cabo San Lucas · RIU': [], // V2 (T38): 'riu' must list the three RIU properties so the guest picks one
   'Marina · Centro': ['downtown', 'cabo san lucas', 'marina cabo san lucas'],
   'Pedregal · Land’s End': ['lands end', 'el pedregal'],
   'Pacífico · Quivira': ['pacific side', 'quivira'],

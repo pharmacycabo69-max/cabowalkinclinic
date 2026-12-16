@@ -30,7 +30,7 @@ ok(live.length >= 40, 'expected >=40 live pages, got ' + live.length);
 // ---------- 1. master catalog: one source for checkout, request API and wizard ----------
 const CAT = require('./_catalog.json');
 const S = CAT.services;
-const wiz = readFileSync(join(root, 'assets/book/book.v18.js'), 'utf8');
+const wiz = readFileSync(join(root, 'assets/book/book.v19.js'), 'utf8');
 const SVm = wiz.match(/\/\*SV\*\/var SV = (\[[\s\S]*?\]);\/\*SV-END\*\//);
 const SV = SVm ? JSON.parse(SVm[1]) : [];
 ok(SV.length === Object.keys(S).length, 'wizard catalog generated from api/_catalog.json (run node tools/catalog.mjs)');
@@ -194,10 +194,10 @@ for (const { p, h } of live) {
   ok(/AW-16881895258/.test(h), `${p}: Google Ads tag present`);
   ok(/\/assets\/shared\/track.v6.js/.test(h), `${p}: conversion tracking script present`);
   ok(!/track\.v[23]\.js|book\.v([89]|1[0-6])\.js|site\.v[2-4]\.js/.test(h), `${p}: no stale asset versions`);
-  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v18.js/.test(h), `${p}: booking wizard v18 loaded`);
+  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v19.js/.test(h), `${p}: booking wizard v19 loaded`);
   ok(!/\b5 PM\b|5:00 PM|09:00-17:00|9:00 a 17:00/.test(h), `${p}: hours are 9:00-23:00 (owner 2026-11-29)`);
   const sb = (h.match(/<div class="stickybar">[\s\S]*?<\/div>/) || [''])[0];
-  if (sb) ok(/tel:\+526242261023/.test(sb) && /<button class="sb-ic sb-clara" type="button" data-clara aria-label="Clara, [^"]+">/.test(sb) && /wa\.me/.test(sb) && !/maps\.app\.goo\.gl/.test(sb) && /\/assets\/book\/book\.v18\.js/.test(h), `${p}: V28 mobile bar has call, Clara (booking script loaded) and WhatsApp`);
+  if (sb) ok(/tel:\+526242261023/.test(sb) && /<button class="sb-ic sb-clara" type="button" data-clara aria-label="Clara, [^"]+">/.test(sb) && /wa\.me/.test(sb) && !/maps\.app\.goo\.gl/.test(sb) && /\/assets\/book\/book\.v19\.js/.test(h), `${p}: V28 mobile bar has call, Clara (booking script loaded) and WhatsApp`);
 }
 ok(!/gclid|gbraid|wbraid/.test(readFileSync(join(root, 'api/checkout.js'), 'utf8').replace(/\/\/.*$/gm, '')), 'no ad click identifiers sent to Stripe');
 
@@ -882,7 +882,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
 // ---------- V28 (owner V6): measurement, Maps by intent, Clara, directory, quote-first zones, group math ----------
 {
   const rd = (p) => readFileSync(join(root, p, 'index.html'), 'utf8');
-  const wz = readFileSync(join(root, 'assets/book/book.v18.js'), 'utf8');
+  const wz = readFileSync(join(root, 'assets/book/book.v19.js'), 'utf8');
   const fb = wz.match(/\/\*FIND\*\/([\s\S]*?)\/\*\/FIND\*\//);
   ok(!!fb, 'V28: wizard carries the FIND block');
   const { findDest, fold } = new Function(fb[1] + '\nreturn { findDest, fold };')();
@@ -918,7 +918,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   ok(/function clOpen/.test(wz) && /href="tel:911"/.test(wz) && /data-clx/.test(wz) && /aria-modal="true"/.test(wz) && /if \(open\) return; \/\* the booking modal is open/.test(wz), 'V28: Clara is one modal overlay with close, call, WhatsApp and 911 always visible');
   ok(!/symptom|s[ií]ntoma/i.test((wz.match(/var CL = \{[\s\S]*?\}\[L\];/) || [''])[0].replace(/never suggests a service from symptoms/g, '')), 'V28: Clara asks no symptom questions');
   ok(/track\('clara_open'\)/.test(wz) && !/track\('clara_[a-z]+', /.test(wz) && !/localStorage|sessionStorage/.test(wz.slice(wz.indexOf('/* ---------- Clara'))), 'V28: Clara sends only clara_open (no place or service) to analytics');
-  ok(/DRAFT = \{ k: ws\.k, date: ws\.date, time: ws\.time, dest: ws\.dest, area: ws\.area, quote: ws\.quote, place: ws\.place \};/.test(wz) && (wz.match(/sessionStorage\.setItem\('cwc_draft'/g) || []).length === 1, 'V28.1: the resume draft (this tab only) holds service, date, time and place, never name, phone, room or notes');
+  ok(/DRAFT = \{ k: ws\.k, date: ws\.date, time: ws\.time, dest: ws\.dest, destId: ws\.destId, area: ws\.area, quote: ws\.quote, place: ws\.place \};/.test(wz) && (wz.match(/sessionStorage\.setItem\('cwc_draft'/g) || []).length === 1, 'V28.1: the resume draft (this tab only) holds service, date, time and place, never name, phone, room or notes');
   // V28.1 navigation panel
   { const oldSvc = { en: ['/walk-in-clinic-doctor-cabo-san-lucas/', '/video-doctor-consultation/', '/home-doctor/', '/iv-therapy/', '/group-iv-therapy-los-cabos/', '/lab-tests/', '/radiology-x-ray-cabo-san-lucas/', '/nurse-care/', '/insurance-billing-cabo/', '/about/#team', '/contact/#location'], es: ['/es/clinica-medica-cabo-san-lucas/', '/es/videoconsulta-medica/', '/es/medico-a-domicilio-cabo-san-lucas/', '/es/sueros-iv-cabo/', '/es/sueros-iv-para-grupos-cabo/', '/lab-tests/', '/radiology-x-ray-cabo-san-lucas/', '/es/seguros-medicos-internacionales-cabo/', '/es/contacto/', '/es/#equipo', '/es/contacto/#ubicacion'] };
     const C = JSON.parse(readFileSync(join(root, 'api/_catalog.json'), 'utf8')).services; let miss = [];
