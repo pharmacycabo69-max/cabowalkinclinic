@@ -189,9 +189,20 @@ async function sendWhatsapp(text) {
 
 // Reenvía el pago a Turno (panel + WhatsApp al dueño y al cliente). Opcional: solo si están TURNO_WEBHOOK_URL y WEB_PAYMENT_SECRET.
 // No rompe nada si falla: el correo sigue siendo el aviso de respaldo.
+// V2 (annex B): agenda mode. "provider" forwards paid bookings to a QuickTurno organisation named explicitly in
+// TURNO_ORG_SLUG; "manual" never forwards and a person books the time. AGENDA_MODE=manual forces manual. Without URL,
+// secret or organisation the mode is manual: never another organisation by default.
+function agendaMode() {
+  if (String(process.env.AGENDA_MODE || "").toLowerCase() === "manual") return { mode: "manual", why: "manual mode (AGENDA_MODE)" };
+  if (!process.env.TURNO_WEBHOOK_URL) return { mode: "manual", why: "agenda provider not configured" };
+  if (!process.env.WEB_PAYMENT_SECRET) return { mode: "manual", why: "provider URL without secret" };
+  if (!process.env.TURNO_ORG_SLUG) return { mode: "manual", why: "destination organisation not validated" };
+  return { mode: "provider", why: "" };
+}
+// returns "ok" (accepted), "failed" (answered with an error: safe to retry) or "uncertain" (no answer in time: it may exist)
 async function forwardToTurno(session, who = {}) {
   const url = process.env.TURNO_WEBHOOK_URL, secret = process.env.WEB_PAYMENT_SECRET
-  if (!url || !secret) { console.error("turno forward skipped: missing env", { TURNO_WEBHOOK_URL: !!url, WEB_PAYMENT_SECRET: !!secret }); return false }
+  if (agendaMode().mode !== "provider") return "failed"
   const m = session.metadata || {}
   const cd = session.customer_details || {}
   const field = (session.custom_fields || []).find((f) => f.key === "location")
@@ -200,7 +211,7 @@ async function forwardToTurno(session, who = {}) {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-webhook-secret": secret },
       body: JSON.stringify({
-        org_slug: process.env.TURNO_ORG_SLUG || "cabo-pharmacy",
+        org_slug: process.env.TURNO_ORG_SLUG,
         source: "cabowalkinclinic",
         payment_ref: session.payment_intent || session.id,
         service_name: m.service_name || "service",
@@ -218,11 +229,12 @@ async function forwardToTurno(session, who = {}) {
         stripe_url: session.payment_intent ? `https://dashboard.stripe.com/payments/${session.payment_intent}` : "",
         lang: "en",
       }),
+      signal: AbortSignal.timeout(8000),
     })
     if (!r.ok) console.error("turno forward failed:", r.status)
     else console.log("turno forward ok")
-    return r.ok
-  } catch (e) { console.error("turno forward failed:", e.message); return false }
+    return r.ok ? "ok" : "failed"
+  } catch (e) { console.error("turno forward uncertain:", e.name); return "uncertain" }
 }
 
 // Runs `fn` once per key across Stripe retries when the register is available. Returns the channel result.
@@ -284,17 +296,37 @@ async function onPaid(store, session, eventId) {
   if (dup) return true; // the duplicate is reported above; it is not forwarded as a new booking
   const msg = compose(session, who);
   // QuickTurno first (it sends the WhatsApp to owner and client); direct WhatsApp only as fallback
-  const inTurno = await once(store, `ch:${session.id}:turno`, () => forwardToTurno(session, who));
-  if (!inTurno) await once(store, `ch:${session.id}:wa`, async () => { await sendWhatsapp(`💰 ${msg.text}`); return true; });
-  // V2 T29: if the agenda provider is down, the booking waits for a person: the team email says so plainly and the folio
-  // is marked, so nobody assumes an appointment exists. Nothing is booked automatically.
-  if (!inTurno && process.env.TURNO_WEBHOOK_URL) {
-    const note = "AGENDA NOT RECORDED: QuickTurno did not accept this booking. Add it to the agenda by hand and confirm the time with the patient. No appointment exists yet.";
-    msg.subject = "[AGENDA PENDING] " + msg.subject;
+  // V2 (annex B): agenda. Provider: forwarded once; a timeout is "uncertain" and is never re-sent blindly (a person checks
+  // QuickTurno first, so it is not registered twice). Manual, failed or uncertain: one task per visit and a plain note in
+  // the team email; the payment keeps its status; the time is confirmed only by a person.
+  const ag = agendaMode(), tk = `ch:${session.id}:turno`;
+  let aState = "manual";
+  if (ag.mode === "provider") {
+    let prev = null; if (store) { try { prev = await store.kv.get(tk); } catch {} }
+    if (prev === "done") aState = "sent";
+    else if (prev === "uncertain") aState = "uncertain";
+    else { const r0 = await forwardToTurno(session, who); aState = r0 === "ok" ? "sent" : r0; if (store && r0 !== "failed") { try { await store.kv.set(tk, r0 === "ok" ? "done" : "uncertain", 30 * 86400); } catch {} } }
+  }
+  if (aState !== "sent") await once(store, `ch:${session.id}:wa`, async () => { await sendWhatsapp(`💰 ${msg.text}`); return true; });
+  if (aState !== "sent") {
+    const NOTE = {
+      manual: `AGENDA PENDING (manual agenda: ${ag.why}). Not sent to QuickTurno. A person adds it to the agenda and confirms the time with the patient. No appointment exists yet.`,
+      failed: "AGENDA NOT RECORDED: QuickTurno did not accept this booking. Add it to the agenda by hand and confirm the time with the patient. No appointment exists yet.",
+      uncertain: "AGENDA UNCERTAIN: QuickTurno did not answer in time. CHECK QuickTurno before adding it by hand, so it is not registered twice. No appointment is confirmed yet.",
+    };
+    const note = NOTE[aState] + (store ? "" : " Register unavailable: this email is the only record of this booking.");
+    msg.subject = (aState === "uncertain" ? "[AGENDA PENDING · CHECK QUICKTURNO] " : "[AGENDA PENDING] ") + msg.subject;
     msg.text = note + "\n\n" + msg.text;
     msg.html = msg.html.replace(/<body([^>]*)>/, (m) => m + `<p style="margin:0;padding:12px 16px;background:#fdecea;color:#a12622;font:600 15px/1.4 Arial,sans-serif">${note}</p>`);
     const ref0 = (session.metadata && session.metadata.folio) || session.client_reference_id || "";
-    if (store && ref0) { try { const rec = await loadRecord(store, ref0); if (rec) { rec.agendaPending = true; await saveRecord(store, rec); } } catch {} }
+    if (store && ref0) {
+      try {
+        // one task per visit (set-if-absent), with a responsible person assigned on the folio page
+        if (await store.kv.setIfAbsent(`agenda:task:${ref0}`, "1", 400 * 86400)) await store.kv.push("idx:agenda", ref0, 1000);
+        const rec = await loadRecord(store, ref0);
+        if (rec) { rec.agendaPending = true; rec.agenda = { mode: ag.mode, state: aState, why: ag.why, at: (rec.agenda && rec.agenda.at) || nowIso() }; await saveRecord(store, rec); }
+      } catch {}
+    }
   }
   await once(store, `ch:${session.id}:email`, async () => { await sendEmail(msg); return true; });
   return true;

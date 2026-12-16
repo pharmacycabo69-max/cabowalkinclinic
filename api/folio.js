@@ -14,7 +14,7 @@ const { esc, usd, cab, mins, page, send, readBody, query, topBar } = require("./
 const { _money: money } = require("./staff");
 
 const FOLIO = /^CWC-[2-9A-Z]{4}-[2-9A-Z]{4}$/;
-const logText = (h) => h.action === "assign" ? "responsible: " + (S.shortName(h.value) || "nobody")
+const logText = (h) => h.action === "agenda" ? "agenda: " + h.value : h.action === "assign" ? "responsible: " + (S.shortName(h.value) || "nobody")
   : h.action === "contact" ? "contact: " + h.value
   : ATTENTION[h.state || h.value] || h.state || h.value;
 
@@ -39,7 +39,7 @@ function view(rec, who, ref, sig, sess, msg) {
 <dt>Phone</dt><dd>${esc(who.phone || "-")}</dd>
 <dt>Email</dt><dd>${esc(who.email || "-")}</dd>
 ${who.location ? `<dt>Location</dt><dd>${esc(who.location)}</dd>` : ""}
-${rec.agendaPending ? `<dt>Agenda</dt><dd><span class="st bad">Not in QuickTurno: add it by hand</span></dd>` : ""}
+${rec.agenda && rec.agenda.state === "done" ? `<dt>Agenda</dt><dd><span class="st ok">Booked by ${esc(S.shortName(rec.agenda.by || ""))}</span></dd>` : rec.agendaPending ? `<dt>Agenda</dt><dd><span class="st bad">${rec.agenda && rec.agenda.state === "uncertain" ? "Check QuickTurno first (no answer in time), then add it by hand" : rec.agenda && rec.agenda.state === "manual" ? "Manual agenda: add it and confirm the time" : "Not in QuickTurno: add it by hand"}</span><form method="post" action="/api/folio" style="display:inline">${hidden}<input type="hidden" name="action" value="agenda"><button type="submit">Booked in the agenda</button></form></dd>` : ""}
 <dt>Source</dt><dd>${esc((rec.src && rec.src.utm_source) || "direct")}</dd>
 <dt>Language</dt><dd>${esc((rec.lang || "en").toUpperCase())}</dd></dl>
 ${rec.unreadable ? `<p class="st bad">Contact data was sealed with another environment's key: use the original team email.</p>` : ""}
@@ -111,6 +111,11 @@ module.exports = async (req, res) => {
       // a first contact counts as the first response; it never replaces a later state such as "confirmed"
       if (!rec.attention || !rec.attention.state) rec.attention = { state: "contacted", by, at, firstAt: (rec.attention && rec.attention.firstAt) || at };
       entry = { at, by, action: "contact", value: `${CONTACT.channel[ch]} · ${CONTACT.outcome[out]}` };
+    } else if (act === "agenda") {
+      // V2 (annex B): a person booked the time; this closes the single agenda task (it never charges or messages anyone)
+      if (!rec.agendaPending) return send(res, page("Not needed", "<p>This folio has no pending agenda task.</p>", 400));
+      rec.agendaPending = false; rec.agenda = { ...(rec.agenda || {}), state: "done", by, doneAt: at };
+      entry = { at, by, action: "agenda", value: "booked in the agenda" };
     } else return send(res, page("Not allowed", "<p>Unknown action.</p>", 400));
     rec.attentionLog = (rec.attentionLog || []).concat(entry).slice(-60);
     rec.updatedAt = at;

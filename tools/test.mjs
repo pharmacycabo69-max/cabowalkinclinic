@@ -222,19 +222,20 @@ for (const { p, h } of live.filter(x => !/noindex/.test(x.h))) {
 // ============ server: mocks ============
 const mkRes = () => { const r = { code: 200, headers: {}, loc: '', body: '' }; r.status = c => (r.code = c, r); r.send = b => (r.body = b, r); r.json = b => (r.body = b, r); r.end = b => (r.body = b, r); r.setHeader = (k, v) => (r.headers[k] = v); r.redirect = (c, l) => (r.code = c, r.loc = l, r); return r; };
 let calls = [];
-let failHosts = new Set();
+let failHosts = new Set(), throwHosts = new Set();
 globalThis.fetch = async (url, opt = {}) => {
   const u = String(url); const host = new URL(u).host;
   const body = opt.body == null ? '' : String(opt.body);
   calls.push({ url: u, host, headers: opt.headers || {}, body, form: /stripe/.test(host) ? new URLSearchParams(body) : null });
+  if (throwHosts.has(host)) { const e = new Error('timeout'); e.name = 'TimeoutError'; throw e; }
   if (failHosts.has(host)) return { ok: false, status: 500, json: async () => ({ error: { type: 'api_error' } }), text: async () => '' };
   if (/stripe/.test(host)) return { ok: true, status: 200, json: async () => ({ url: 'https://checkout.stripe.test/session' }) };
   if (/resend/.test(host) && /\/emails\/[^/]+$/.test(u) && !opt.method) return { ok: true, status: 200, json: async () => ({ id: 'x', last_event: 'delivered' }), text: async () => '' };
   return { ok: true, status: 200, json: async () => ({ id: 'x' }), text: async () => '' };
 };
 const resetEnv = () => {
-  for (const k of ['STRIPE_SECRET_KEY', 'RESEND_API_KEY', 'NOTIFY_EMAIL', 'KV_REST_API_URL', 'KV_REST_API_TOKEN', 'REQUEST_ENCRYPTION_KEY', 'CWC_MEMORY_STORE', 'TURNO_WEBHOOK_URL', 'WEB_PAYMENT_SECRET', 'ULTRAMSG_INSTANCE', 'ULTRAMSG_TOKEN', 'NOTIFY_WHATSAPP', 'REQUEST_WEBHOOK_URL', 'STRIPE_WEBHOOK_SECRET', 'CRON_SECRET', 'PAYMENT_FULL_APPROVED', 'VERCEL']) delete process.env[k];
-  globalThis.__cwcMem = new Map(); calls = []; failHosts = new Set();
+  for (const k of ['STRIPE_SECRET_KEY', 'RESEND_API_KEY', 'NOTIFY_EMAIL', 'KV_REST_API_URL', 'KV_REST_API_TOKEN', 'REQUEST_ENCRYPTION_KEY', 'CWC_MEMORY_STORE', 'TURNO_WEBHOOK_URL', 'WEB_PAYMENT_SECRET', 'TURNO_ORG_SLUG', 'AGENDA_MODE', 'ULTRAMSG_INSTANCE', 'ULTRAMSG_TOKEN', 'NOTIFY_WHATSAPP', 'REQUEST_WEBHOOK_URL', 'STRIPE_WEBHOOK_SECRET', 'CRON_SECRET', 'PAYMENT_FULL_APPROVED', 'VERCEL']) delete process.env[k];
+  globalThis.__cwcMem = new Map(); calls = []; failHosts = new Set(); throwHosts = new Set();
 };
 const withStore = () => { process.env.CWC_MEMORY_STORE = '1'; process.env.REQUEST_ENCRYPTION_KEY = 'test-only-key-0123456789abcdef0123456789'; };
 const silence = console.error; console.error = () => {};
@@ -406,7 +407,7 @@ ok(calls.some(c => /resend/.test(c.host) && /\/emails\/x$/.test(c.url) && !c.bod
 // ---------- 11. Stripe webhook ----------
 resetEnv(); withStore();
 process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test'; process.env.RESEND_API_KEY = 're_test'; process.env.NOTIFY_EMAIL = 'team@example.test';
-process.env.TURNO_WEBHOOK_URL = 'https://turno.example.test/hook'; process.env.WEB_PAYMENT_SECRET = 'wps';
+process.env.TURNO_WEBHOOK_URL = 'https://turno.example.test/hook'; process.env.WEB_PAYMENT_SECRET = 'wps'; process.env.TURNO_ORG_SLUG = 'clinic-test-org';
 const webhook = require('./stripe-webhook.js');
 const sign = (raw, secret = 'whsec_test') => { const t = Math.floor(Date.now() / 1000); return `t=${t},v1=${crypto.createHmac('sha256', secret).update(`${t}.${raw}`).digest('hex')}`; };
 const hook = async (evt, sig) => { const raw = JSON.stringify(evt); const res = mkRes(); await webhook({ method: 'POST', headers: { 'stripe-signature': sig || sign(raw) }, body: Buffer.from(raw) }, res); return res; };
@@ -1320,7 +1321,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
 // ---------- V2 T29: the agenda provider is down ----------
 {
   resetEnv(); withStore();
-  Object.assign(process.env, { STRIPE_WEBHOOK_SECRET: 'whsec_test', RESEND_API_KEY: 're_test', NOTIFY_EMAIL: 'team@example.test', TURNO_WEBHOOK_URL: 'https://turno.example.test/hook', WEB_PAYMENT_SECRET: 'wps' });
+  Object.assign(process.env, { STRIPE_WEBHOOK_SECRET: 'whsec_test', RESEND_API_KEY: 're_test', NOTIFY_EMAIL: 'team@example.test', TURNO_WEBHOOK_URL: 'https://turno.example.test/hook', WEB_PAYMENT_SECRET: 'wps', TURNO_ORG_SLUG: 'clinic-test-org' });
   const S9 = require('./_lib/store.js'); const st9 = S9.getStore();
   await S9.saveRecord(st9, { ref: 'CWC-TNNE-AAAA', service: 'home-doctor', status: 'payment_pending', createdAt: S9.nowIso(), updatedAt: S9.nowIso() });
   failHosts = new Set(['turno.example.test']); calls = [];
@@ -1368,6 +1369,50 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   ok(keys.every((k) => /^cwc:preview:/.test(k)), 'V2 T32: preview uses its own namespace (never production data)');
   delete require.cache[require.resolve('./_lib/store.js')]; require('./_lib/store.js');
   globalThis.fetch = realFetch; resetEnv(); delete process.env.VERCEL_ENV; delete process.env.STAFF_EMAILS;
+}
+
+// ---------- V2 annex B: manual agenda route and provider failures (simulated, nothing leaves this machine) ----------
+{
+  const run = async (env, opts = {}) => {
+    resetEnv(); if (!opts.noStore) withStore();
+    Object.assign(process.env, { STRIPE_WEBHOOK_SECRET: 'whsec_test', RESEND_API_KEY: 're_test', NOTIFY_EMAIL: 'team@example.test' }, env);
+    const SB = require('./_lib/store.js'), stb = SB.getStore(), ref = opts.ref || 'CWC-AGND-AAAA';
+    if (stb) await SB.saveRecord(stb, { ref, service: 'home-doctor', status: 'payment_pending', createdAt: SB.nowIso(), updatedAt: SB.nowIso() });
+    if (opts.fail) failHosts = new Set([opts.fail]); if (opts.thr) throwHosts = new Set([opts.thr]);
+    calls = []; const ev = (id) => ({ id, type: 'checkout.session.completed', data: { object: session({ id: 'cs_ag_' + ref, payment_intent: 'pi_ag_' + ref, client_reference_id: ref, metadata: { option: 'home-doctor', folio: ref, service_name: 'Doctor house call', service_total_usd: '189' } }) } });
+    const r1 = await hook(ev('evt_ag1_' + ref)); const c1 = calls.slice();
+    let c2 = []; if (opts.replay) { calls = []; if (stb) await stb.kv.del('evt:evt_ag1_' + ref).catch(() => {}); await hook(ev('evt_ag2_' + ref)); c2 = calls.slice(); }
+    const rec = stb ? await SB.loadRecord(stb, ref) : null, idx = stb ? await stb.kv.range('idx:agenda', 50) : [];
+    return { r1, c1, c2, rec, idx, turno: (c) => c.filter((x) => /turno/.test(x.host)), mail: (c) => c.filter((x) => /resend/.test(x.host) && x.body.includes('"subject"')) };
+  };
+  const T = { TURNO_WEBHOOK_URL: 'https://turno.example.test/hook', WEB_PAYMENT_SECRET: 'wps', TURNO_ORG_SLUG: 'clinic-test-org' };
+  let o = await run({ ...T, AGENDA_MODE: 'manual' });
+  ok(o.r1.code === 200 && !o.turno(o.c1).length && o.mail(o.c1).length === 1 && /AGENDA PENDING \(manual agenda/.test(o.mail(o.c1)[0].body) && o.rec.status === 'paid' && o.rec.agenda.state === 'manual' && o.idx.filter((x) => x === 'CWC-AGND-AAAA').length === 1, 'V2 annex B: manual mode -> no QuickTurno, payment stays paid, one agenda task, team email says no appointment exists yet');
+  o = await run({ TURNO_WEBHOOK_URL: T.TURNO_WEBHOOK_URL, TURNO_ORG_SLUG: 'x' });
+  ok(!o.turno(o.c1).length && /provider URL without secret/.test(o.mail(o.c1)[0].body), 'V2 annex B: URL without secret -> manual agenda, nothing sent');
+  o = await run({ TURNO_WEBHOOK_URL: T.TURNO_WEBHOOK_URL, WEB_PAYMENT_SECRET: 'wps' });
+  ok(!o.turno(o.c1).length && /destination organisation not validated/.test(o.mail(o.c1)[0].body) && !/cabo-pharmacy/.test(readFileSync(join(root, 'api/stripe-webhook.js'), 'utf8')), 'V2 annex B: no organisation named -> manual; no default organisation exists in the code any more');
+  o = await run(T, { fail: 'turno.example.test' });
+  ok(o.turno(o.c1).length === 1 && /AGENDA NOT RECORDED/.test(o.mail(o.c1)[0].body) && o.rec.agenda.state === 'failed', 'V2 annex B: provider error -> "add it by hand" task');
+  o = await run(T, { thr: 'turno.example.test', replay: true, ref: 'CWC-AGND-BBBB' });
+  ok(o.turno(o.c1).length === 1 && /CHECK QuickTurno before adding/.test(o.mail(o.c1)[0].body) && o.rec.agenda.state === 'uncertain' && o.turno(o.c2).length === 0, 'V2 annex B: late or no answer -> "uncertain", never re-sent on a retry (no double registration)');
+  o = await run(T, { replay: true, ref: 'CWC-AGND-CCCC' });
+  ok(o.turno(o.c1).length === 1 && o.turno(o.c2).length === 0 && o.mail(o.c2).length === 0 && !o.rec.agendaPending, 'V2 annex B: provider OK + repeated webhook -> one agenda entry, one email, no task');
+  o = await run({ AGENDA_MODE: 'manual' }, { noStore: true });
+  ok(o.r1.code === 200 && o.mail(o.c1).length === 1 && /only record of this booking/.test(o.mail(o.c1)[0].body), 'V2 annex B: register down -> the team email still arrives and says it is the only record');
+  o = await run({ AGENDA_MODE: 'manual', ULTRAMSG_INSTANCE: 'i', ULTRAMSG_TOKEN: 't', NOTIFY_WHATSAPP: '5215550000000' }, { fail: 'api.ultramsg.com', ref: 'CWC-AGND-DDDD' });
+  ok(o.r1.code === 200 && o.mail(o.c1).length === 1 && o.rec.agenda.state === 'manual', 'V2 annex B: alternate channel (WhatsApp) down -> email and the agenda task still happen');
+  // the folio page closes the task once a person booked it
+  { process.env.STAFF_EMAILS = 'team@example.test'; const SB = require('./_lib/store.js'), stb = SB.getStore(), SS = require('./_lib/staff.js'), FO = require('./_lib/folio.js');
+    const ss = await SS.createSession(stb, 'team@example.test'), ck = ss.cookie.split(';')[0], sig = new URL(FO.folioUrl(stb, 'CWC-AGND-DDDD')).searchParams.get('sig');
+    let rr = mkRes(); await require('./folio.js')({ method: 'GET', query: { ref: 'CWC-AGND-DDDD', sig }, headers: { cookie: ck } }, rr);
+    const csrf = (rr.body.match(/name="csrf" value="([^"]+)"/) || [])[1];
+    ok(/Manual agenda: add it and confirm the time/.test(rr.body) && /value="agenda"/.test(rr.body), 'V2 annex B: folio page shows the pending agenda task with a "Booked in the agenda" button');
+    rr = mkRes(); await require('./folio.js')({ method: 'POST', body: `ref=CWC-AGND-DDDD&sig=${sig}&csrf=${csrf}&action=agenda`, headers: { cookie: ck, 'content-type': 'application/x-www-form-urlencoded' } }, rr);
+    const rc = await SB.loadRecord(stb, 'CWC-AGND-DDDD');
+    ok(rc.agendaPending === false && rc.agenda.state === 'done' && rc.status === 'paid' && /Booked by/.test(rr.body), 'V2 annex B: a person closes the task; payment status untouched; nothing charged or messaged');
+    delete process.env.STAFF_EMAILS; }
+  resetEnv();
 }
 
 // ---------- 12. 410 page ----------
