@@ -441,9 +441,9 @@ calls = []; r = await hook({ id: 'evt_3', type: 'checkout.session.completed', da
 ok(/not a clinic booking/.test(r.body) && calls.length === 0, 'webhook: payments of other services on the account are ignored');
 calls = []; r = await hook({ id: 'evt_4', type: 'checkout.session.completed', data: { object: session({ id: 'cs_nofolio', client_reference_id: null, payment_intent: 'pi_nf', metadata: { option: 'home-doctor', service_name: 'Doctor house call' } }) } });
 ok(r.code === 200 && mails()[0] && /NO FOLIO/.test(mails()[0].body), 'webhook: payment without an associated request is flagged');
-calls = []; r = await hook({ id: 'evt_5', type: 'checkout.session.expired', data: { object: session({ payment_status: 'unpaid' }) } });
+calls = []; r = await hook({ id: 'evt_5', type: 'checkout.session.expired', data: { object: session({ payment_status: 'unpaid', client_reference_id: 'CWC-ABCD-UNPD', metadata: { option: 'home-doctor', folio: 'CWC-ABCD-UNPD', service_name: 'Doctor house call', service_total_usd: '189' } }) } }); // V2: an unpaid folio (a paid one is never regressed)
 ok(r.code === 200 && mails()[0] && /Checkout not completed/.test(mails()[0].body), 'webhook: abandoned checkout -> team alert to call the patient');
-calls = []; r = await hook({ id: 'evt_6', type: 'checkout.session.async_payment_failed', data: { object: session() } });
+calls = []; r = await hook({ id: 'evt_6', type: 'checkout.session.async_payment_failed', data: { object: session({ client_reference_id: 'CWC-ABCD-UNPD', metadata: { option: 'home-doctor', folio: 'CWC-ABCD-UNPD', service_name: 'Doctor house call', service_total_usd: '189' } }) } });
 ok(mails()[0] && /Payment FAILED/.test(mails()[0].body), 'webhook: failed payment -> team alert');
 calls = []; r = await hook({ id: 'evt_7', type: 'charge.refunded', data: { object: { object: 'charge', payment_intent: 'pi_test_1', amount_refunded: 9450, currency: 'usd', description: 'Deposit — Doctor house call (total $189 USD) — CWC-ABCD-EFGH' } } });
 ok(mails()[0] && /Refund issued/.test(mails()[0].body), 'webhook: refund -> team notice');
@@ -1268,6 +1268,41 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   process.env.VERCEL_ENV = 'production'; ok(!require('./_lib/flags.js').flag('CAPACITY'), 'V2 T07: capacity is off in production'); delete process.env.VERCEL_ENV;
   ok(!/_lib\/capacity|cap:day/.test(readFileSync(join(root, 'assets/book/book.v19.js'), 'utf8') + readFileSync(join(root, 'api/checkout.js'), 'utf8') + readFileSync(join(root, 'api/request.js'), 'utf8')), 'V2 T07: public booking keeps preferred times confirmed by the team');
   delete process.env.STAFF_EMAILS; delete process.env.STAFF_ROLES;
+}
+
+// ---------- V2 T05/T06: payment failures, late events and retries never double charge or regress a paid folio ----------
+{
+  resetEnv(); withStore();
+  Object.assign(process.env, { STRIPE_WEBHOOK_SECRET: 'whsec_test', RESEND_API_KEY: 're_test', NOTIFY_EMAIL: 'team@example.test' });
+  const S6 = require('./_lib/store.js'); const st6 = S6.getStore();
+  await S6.saveRecord(st6, { ref: 'CWC-TSIX-AAAA', service: 'home-doctor', status: 'payment_pending', createdAt: S6.nowIso(), updatedAt: S6.nowIso() });
+  const ss = (o) => session({ id: 'cs_t6_new', payment_intent: 'pi_t6', client_reference_id: 'CWC-TSIX-AAAA', amount_total: 18900, metadata: { option: 'home-doctor', folio: 'CWC-TSIX-AAAA', service_name: 'Doctor house call', service_total_usd: '189' }, ...o });
+  r = await hook({ id: 'evt_t6_unpaid', type: 'checkout.session.completed', data: { object: ss({ payment_status: 'unpaid' }) } });
+  ok((await S6.loadRecord(st6, 'CWC-TSIX-AAAA')).status === 'payment_pending', 'V2 T06: a completed session that is not paid yet credits nothing (the browser return never credits a payment)');
+  r = await hook({ id: 'evt_t6_paid', type: 'checkout.session.completed', data: { object: ss() } });
+  ok((await S6.loadRecord(st6, 'CWC-TSIX-AAAA')).status === 'paid', 'V2 T06: the paid event marks the folio paid');
+  calls = []; r = await hook({ id: 'evt_t6_late', type: 'checkout.session.expired', data: { object: ss({ id: 'cs_t6_old', payment_status: 'unpaid' }) } });
+  const after = await S6.loadRecord(st6, 'CWC-TSIX-AAAA');
+  ok(after.status === 'paid' && !calls.some((c) => /resend/.test(c.host) && /not completed|FAILED/i.test(c.body)), 'V2 T05/T06: a late "expired" event of an older payment link never turns a paid folio back to unpaid nor alerts the team');
+  calls = []; r = await hook({ id: 'evt_t6_late2', type: 'checkout.session.async_payment_failed', data: { object: ss({ id: 'cs_t6_old2' }) } });
+  ok((await S6.loadRecord(st6, 'CWC-TSIX-AAAA')).status === 'paid', 'V2 T05: an out-of-order failure of another session does not regress the paid folio');
+  calls = []; r = await hook({ id: 'evt_t6_paid', type: 'checkout.session.completed', data: { object: ss() } });
+  ok(r.body === 'duplicate' && calls.length === 0, 'V2 T05: the same paid event twice is counted once');
+}
+
+// ---------- V2 T29: the agenda provider is down ----------
+{
+  resetEnv(); withStore();
+  Object.assign(process.env, { STRIPE_WEBHOOK_SECRET: 'whsec_test', RESEND_API_KEY: 're_test', NOTIFY_EMAIL: 'team@example.test', TURNO_WEBHOOK_URL: 'https://turno.example.test/hook', WEB_PAYMENT_SECRET: 'wps' });
+  const S9 = require('./_lib/store.js'); const st9 = S9.getStore();
+  await S9.saveRecord(st9, { ref: 'CWC-TNNE-AAAA', service: 'home-doctor', status: 'payment_pending', createdAt: S9.nowIso(), updatedAt: S9.nowIso() });
+  failHosts = new Set(['turno.example.test']); calls = [];
+  r = await hook({ id: 'evt_t29', type: 'checkout.session.completed', data: { object: session({ id: 'cs_t29', payment_intent: 'pi_t29', client_reference_id: 'CWC-TNNE-AAAA', metadata: { option: 'home-doctor', folio: 'CWC-TNNE-AAAA', service_name: 'Doctor house call', service_total_usd: '189' } }) } });
+  const m9 = calls.filter((c) => /resend/.test(c.host));
+  ok(r.code === 200 && m9.length === 1 && /AGENDA PENDING/.test(m9[0].body) && /No appointment exists yet/.test(m9[0].body), 'V2 T29: agenda down -> the team email says the booking waits for a person (no false appointment)');
+  const rec9 = await S9.loadRecord(st9, 'CWC-TNNE-AAAA');
+  ok(rec9.agendaPending === true && rec9.status === 'paid', 'V2 T29: the folio is marked "agenda pending"; the payment stays recorded');
+  failHosts = new Set();
 }
 
 // ---------- 12. 410 page ----------

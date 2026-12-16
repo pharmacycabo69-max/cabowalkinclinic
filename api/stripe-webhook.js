@@ -286,6 +286,16 @@ async function onPaid(store, session, eventId) {
   // QuickTurno first (it sends the WhatsApp to owner and client); direct WhatsApp only as fallback
   const inTurno = await once(store, `ch:${session.id}:turno`, () => forwardToTurno(session, who));
   if (!inTurno) await once(store, `ch:${session.id}:wa`, async () => { await sendWhatsapp(`💰 ${msg.text}`); return true; });
+  // V2 T29: if the agenda provider is down, the booking waits for a person: the team email says so plainly and the folio
+  // is marked, so nobody assumes an appointment exists. Nothing is booked automatically.
+  if (!inTurno && process.env.TURNO_WEBHOOK_URL) {
+    const note = "AGENDA NOT RECORDED: QuickTurno did not accept this booking. Add it to the agenda by hand and confirm the time with the patient. No appointment exists yet.";
+    msg.subject = "[AGENDA PENDING] " + msg.subject;
+    msg.text = note + "\n\n" + msg.text;
+    msg.html = msg.html.replace(/<body([^>]*)>/, (m) => m + `<p style="margin:0;padding:12px 16px;background:#fdecea;color:#a12622;font:600 15px/1.4 Arial,sans-serif">${note}</p>`);
+    const ref0 = (session.metadata && session.metadata.folio) || session.client_reference_id || "";
+    if (store && ref0) { try { const rec = await loadRecord(store, ref0); if (rec) { rec.agendaPending = true; await saveRecord(store, rec); } } catch {} }
+  }
   await once(store, `ch:${session.id}:email`, async () => { await sendEmail(msg); return true; });
   return true;
 }
@@ -338,6 +348,10 @@ async function handler(req, res) {
         if (!obj.metadata || !obj.metadata.option) return finish("ignored: not a clinic booking");
         const ref = obj.metadata.folio || obj.client_reference_id || "";
         const failed = event.type.endsWith("failed");
+        // V2 T05/T06: a late event of an older payment link (expired when a new link was created) or of another session
+        // never turns a paid folio back to unpaid and never sends a false "not paid" alert. Amounts and charges unchanged.
+        const cur = store && ref ? await loadRecord(store, ref).catch(() => null) : null;
+        if (cur && ((cur.pay && cur.pay.cents) || ["paid", "refunded", "disputed"].includes(cur.status))) return finish("ignored: folio already paid");
         if (store && ref) { try { await setStatus(store, ref, failed ? "payment_failed" : "payment_expired"); } catch {} }
         const m = obj.metadata;
         const who = await contactByRef(store, ref);
