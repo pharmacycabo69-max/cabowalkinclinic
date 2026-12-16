@@ -18,7 +18,37 @@ const C = require("./_lib/care");
 const B2B = require("./_lib/b2b");
 const CAP = require("./_lib/capacity");
 const { flag } = require("./_lib/flags");
-const { esc, usd, cab, page, send, readBody, query } = require("./_lib/teamui");
+const { esc, usd, cab, page, send: send0, readBody, query } = require("./_lib/teamui");
+// console demo (preview/local only): links keep the demo flag
+let DEMO_LINK = "";
+const send = (res, p, h) => send0(res, DEMO_LINK ? { ...p, html: p.html.split("/api/care?m=console").join("/api/care?m=console" + DEMO_LINK).split('<input type="hidden" name="m" value="console">').join('<input type="hidden" name="m" value="console"><input type="hidden" name="demo" value="1"><input type="hidden" name="role" value="' + DEMO_LINK.split("role=")[1] + '">').replace("<h1>", '<p class="st warn">DEMO · synthetic data, read-only · role: ' + DEMO_LINK.split("role=")[1] + ' · <a href="/api/care?m=console&amp;demo=1&amp;role=coordination">coordination</a> <a href="/api/care?m=console&amp;demo=1&amp;role=reception">reception</a> <a href="/api/care?m=console&amp;demo=1&amp;role=doctor">doctor</a> <a href="/api/care?m=console&amp;demo=1&amp;role=admin">admin</a></p><h1>') } : p, h);
+function demoStore() {
+  const m = new Map(), now = () => Date.now(), live = (k) => { const e = m.get(k); if (e && e.exp && e.exp < now()) { m.delete(k); return null; } return e; };
+  const kv = {
+    get: async (k) => (live(k) ? live(k).v : null), set: async (k, v, ttl) => { m.set(k, { v, exp: ttl ? now() + ttl * 1000 : 0 }); },
+    setIfAbsent: async (k, v, ttl) => { if (live(k)) return false; m.set(k, { v, exp: now() + ttl * 1000 }); return true; },
+    incr: async (k) => { const e = live(k); const n = (e ? +e.v : 0) + 1; m.set(k, { v: String(n), exp: 0 }); return n; },
+    push: async (k, v, max) => { const e = live(k); const a = e ? e.v : []; a.unshift(v); m.set(k, { v: a.slice(0, max), exp: 0 }); },
+    range: async (k, n) => { const e = live(k); return e ? e.v.slice(0, n) : []; }, take: async (k) => { const e = live(k); m.delete(k); return e ? e.v : null; }, del: async (k) => { m.delete(k); },
+  };
+  return { kv, key: crypto.createHash("sha256").update("demo-only").digest(), ttl: 86400 };
+}
+async function demoSeed(store, repo) {
+  await seed(repo, "coord@example.test");
+  const cs = await repo.cases(); const ids = [];
+  for (let i = 0; i < cs.length; i++) { const c = cs[i]; await repo.kv.del("care:case:" + c.id); c.id = "case_demo" + String(i + 1).padStart(7, "0"); ids.push(c.id); await repo.putJ("care:case:" + c.id, c); }
+  await repo.putJ("care:cases", ids);
+  const a = cs.find((c) => c.folio === "CWC-SYN-1"); const d = C.addDoc(a, { kind: "receipt", title: "Itemized receipt (synthetic)", body: "synthetic" }); await repo.putJ("care:case:" + a.id, a);
+  await B2B.b2bUpsert(store, { ref: "CWC-SYN-B1", company: "Hotel Example Cabo (synthetic)", email: "desk@example.test", src: { utm_source: "partner" } });
+  await B2B.b2bUpsert(store, { ref: "CWC-SYN-B2", company: "Villa Rentals Example (synthetic)", email: "ops@example.test" });
+  const E = CAP.engine(store), day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mazatlan" }).format(new Date());
+  const h1 = await E.hold(day, "16:00", "home-doctor", { zone: "Médano" }); if (h1.ok) await E.confirm(day, h1.booking.id);
+  await E.hold(day, "16:00", "iv-hydration", { zone: "San José del Cabo" });
+  const { saveRecord: sr, nowIso: ni } = require("./_lib/store");
+  const src = ["organic/google", "organic/google", "gbp_book", "direct", "ai/chatgpt.com", "partner"];
+  for (let i = 0; i < src.length; i++) { const ref = "CWC-DEMO-" + "ABCDEF"[i] + "AAA"; await sr(store, { ref, service: i % 2 ? "iv-hydration" : "home-doctor", status: i < 4 ? "paid" : "received", createdAt: new Date(Date.now() - i * 86400e3).toISOString(), updatedAt: ni(), src: { utm_source: src[i] }, ...(i < 4 ? { pay: { cents: i % 2 ? 15900 : 18900, paidAt: new Date(Date.now() - i * 86400e3).toISOString() } } : {}), attention: i < 3 ? { state: i ? "completed" : "confirmed", firstAt: new Date(Date.now() - i * 86400e3 + (20 + i * 15) * 60e3).toISOString() } : undefined }); await store.kv.push("idx:requests", ref, 1000); }
+  void d;
+}
 
 const PROD = process.env.VERCEL_ENV === "production";
 const LOCAL = !process.env.VERCEL; // simulators (on-screen codes, synthetic seed, simulated payments) exist only on a local machine
@@ -217,11 +247,12 @@ function demo(kind, es) {
 }
 
 // ---------------- console ----------------
-async function consoleView(req, res, store, repo) {
+async function consoleView(req, res, store, repo, demo) {
   const q = query(req);
-  const sess = await S.getSession(req, store);
+  if (demo && req.method === "POST") return send(res, page("Demo", "<h1>Demo (read-only)</h1><p>Synthetic data: actions are disabled here. They work in the real console.</p>"));
+  const sess = demo ? demo.sess : await S.getSession(req, store);
   if (!sess) { res.setHeader("Location", "/api/staff?next=" + encodeURIComponent("/api/care?m=console")); return res.status(303).end(); }
-  const role = roleOf(sess.email);
+  const role = demo ? demo.role : roleOf(sess.email);
   if (!role) return send(res, page("Care console", `<h1>Care console</h1><p>Your address has no console role yet. An administrator assigns roles (env STAFF_ROLES). Access is denied by default.</p>`, 403));
   const actor = "staff:" + S.shortName(sess.email);
   const back = (p) => { res.setHeader("Location", "/api/care?m=console" + (p || "")); return res.status(303).end(); };
@@ -349,7 +380,7 @@ async function channels(store, now = Date.now()) {
   for (const days of [7, 28]) {
     const k = kpis(recs, now, days), src = [...new Set([...Object.keys(k.bySource), ...Object.keys(k.paidBySource)])].sort();
     h += `<h2>Last ${days} days</h2><dl><dt>Requests</dt><dd>${k.requests}</dd><dt>Paid (Stripe-confirmed)</dt><dd>${k.paid} · ${usd(k.collectedC)}</dd><dt>Refunds</dt><dd>${k.refunds} · ${usd(k.refundedC)}</dd><dt>Net collected</dt><dd>${usd(k.collectedC - k.refundedC)}</dd><dt>Completed / cancelled / no-show</dt><dd>${k.attention.completed || 0} / ${k.attention.cancelled || 0} / ${k.attention.no_show || 0}</dd><dt>First response p50 / p90</dt><dd>${pct(k.responseMs, 0.5)} / ${pct(k.responseMs, 0.9)}</dd><dt>No response logged</dt><dd>${k.unattended}</dd><dt>Spend · CAC · margin</dt><dd>N/D</dd></dl>`;
-    h += `<ul>${src.map((x) => `<li>${esc(x)}: ${k.bySource[x] || 0} requests · ${k.paidBySource[x] || 0} paid</li>`).join("") || "<li>No requests</li>"}</ul>`;
+    h += `<ul>${src.map((x) => `<li>${esc(x)}: ${k.bySource[x] || 0} request${(k.bySource[x] || 0) === 1 ? "" : "s"} · ${k.paidBySource[x] || 0} paid</li>`).join("") || "<li>No requests</li>"}</ul>`;
   }
   return h;
 }
@@ -388,6 +419,8 @@ async function handler(req, res) {
   if (m === "answer") return answer(req, res);
   if (m === "r") return qr(req, res, repo);
   if (m === "portal") { if (!flag("PORTAL")) return send(res, page("My Cabo Clinic", "<h1>My Cabo Clinic</h1><p>Coming soon.</p>", 404)); return portal(req, res, store, repo); }
+  DEMO_LINK = "";
+  if (m === "console" && query(req).demo && !PROD && flag("CONSOLE")) { const roleD = C.ROLES[query(req).role] ? query(req).role : "coordination"; const st = demoStore(), rp = C.repo(st); await demoSeed(st, rp); DEMO_LINK = "&amp;demo=1&amp;role=" + roleD; try { return await consoleView(req, res, st, rp, { sess: { email: "demo@example.test", csrf: "demo" }, role: roleD }); } finally { DEMO_LINK = ""; } }
   if (m === "console") { if (!flag("CONSOLE")) return send(res, page("Care console", "<p>Not available.</p>", 404)); if (!store) return send(res, page("Care console", "<p>Register not configured.</p>", 503)); return consoleView(req, res, store, repo); }
   return send(res, page("Not found", "<p>Not found.</p>", 404));
 }

@@ -1159,6 +1159,12 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   ok(r.code === 404, 'V2: portal and demo answer 404 in production while the flag is off');
   r = await call({ m: 'portal', demo: 'hospital', lang: 'es' });
   ok(/DEMO/.test(r.body) && /Quién factura/.test(r.body) && /Acepto esta derivación/.test(r.body), 'V2: stateless demo portal (synthetic) for phone review, EN/ES');
+  r = await call({ m: 'console', demo: '1', v: 'dash' });
+  ok(r.code === 200 && /DEMO · synthetic data, read-only/.test(r.body) && /Weekly panel by channel/.test(r.body) && /m=console&amp;demo=1/.test(r.body), 'V2: read-only console demo (synthetic) for phone review outside production');
+  r = await call({ m: 'console', demo: '1' }, 'POST', { action: 'seed' });
+  ok(/actions are disabled/.test(r.body), 'V2: the console demo is read-only');
+  process.env.VERCEL_ENV = 'production'; r = await call({ m: 'console', demo: '1' }); delete process.env.VERCEL_ENV;
+  ok(r.code === 404, 'V2: the console demo does not exist in production');
   // T28: partner form -> one CRM task with owner and reminder
   const B2 = require('./_lib/b2b.js');
   const t1 = await B2.b2bUpsert(st0, { ref: 'R1', company: 'Hotel Ejemplo Cabo', email: 'a@hotelejemplo.test' });
