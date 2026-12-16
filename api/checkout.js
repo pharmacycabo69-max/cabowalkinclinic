@@ -114,6 +114,9 @@ module.exports = async (req, res) => {
     } catch { console.error("checkout: register unavailable"); }
   }
   if (!ref) ref = newFolio();
+  // V2 (annex B): a visit at the patient's place is never charged unless its place is stored sealed in our register.
+  // Without the register (or without a place) it becomes a request a person coordinates: no charge without a record.
+  if (option.kind === "mobile" && !sealedLoc) { console.error("checkout: mobile visit without a sealed place -> request"); return res.redirect(303, `${SITE}/book/?service=${encodeURIComponent(key)}&confirm=1`); }
 
   const details = {
     folio: ref,
@@ -122,7 +125,6 @@ module.exports = async (req, res) => {
     tip_usd: tipC ? (tipC / 100).toFixed(2) : "",
     booking_date: date,
     booking_time: time,
-    location: sealedLoc ? "" : clean(b.location), // sent only without a register (fallback), so the team still gets it
     // the customer's name and phone, notes, symptoms and ad click identifiers are NOT sent to Stripe (V6 §13, §21;
     // owner 2026-12-07): the team reads name and phone from the sealed register by folio
   };
@@ -163,12 +165,7 @@ module.exports = async (req, res) => {
     p.set(`metadata[${k}]`, v);
     p.set(`payment_intent_data[metadata][${k}]`, v);
   }
-  if (option.kind === "mobile" && !details.location && !(sealedLoc && clean(b.location))) {
-    p.set("custom_fields[0][key]", "location");
-    p.set("custom_fields[0][label][type]", "custom");
-    p.set("custom_fields[0][label][custom]", "Hotel / villa and room or address");
-    p.set("custom_fields[0][type]", "text");
-  }
+  // V2: the place is never collected by Stripe (no custom field); the webhook still reads it from old sessions
 
   try {
     const r = await fetch(`${apiBase("STRIPE_API_BASE", "https://api.stripe.com")}/v1/checkout/sessions`, {

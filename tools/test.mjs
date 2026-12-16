@@ -249,6 +249,12 @@ let r = mkRes(); await checkout({ method: 'GET', body: {} }, r); ok(r.code === 4
 r = mkRes(); await checkout({ method: 'POST', body: { option: 'nope' } }, r); ok(r.code === 400, 'checkout: unknown option -> 400');
 r = mkRes(); await checkout({ method: 'POST', body: { option: 'clinic-consult' } }, r); ok(r.code === 303 && /wa\.me/.test(r.loc), 'checkout: no secret -> WhatsApp fallback');
 process.env.STRIPE_SECRET_KEY = 'sk_test_mock_only';
+// V2 annex B: a visit at the patient's place is never charged without the sealed register (request instead); clinic visits unchanged
+calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: 'home-doctor', name: 'N', phone: '1', location: 'Hotel X room 9', date: plus(3), time: '10:00' } }, r);
+ok(r.code === 303 && /\/book\/\?service=home-doctor&confirm=1$/.test(r.loc) && !calls.some((c) => /stripe/.test(c.host)), 'V2 annex B: register down -> house call becomes a request a person coordinates (no charge without a record)');
+calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: 'clinic-consult', name: 'N', phone: '1', date: plus(3), time: '10:00' } }, r);
+ok(r.code === 303 && calls.some((c) => /stripe/.test(c.host)) && !/custom_fields|metadata%5Blocation|metadata\[location/.test(calls.find((c) => /stripe/.test(c.host)).body), 'V2 annex B: clinic visit without a place still pays by card as before (no location, no custom field)');
+withStore();
 for (const k of ['video-consult', 'lab', 'xray', 'iv-group', 'insurance-check']) {
   calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: k } }, r);
   ok(r.code === 303 && r.loc.endsWith('/book/?service=' + k) && !calls.some(c => /stripe/.test(c.host)), `checkout: ${k} is never charged online (request flow)`);
@@ -266,6 +272,7 @@ ok(![...b.keys()].some(k => /notes|gclid|gbraid|wbraid|utm/.test(k)) && ![...b.v
 ok(![...b.keys()].some(k => /customer_name|customer_phone/.test(k)) && ![...b.values()].some(v => /Test Person|555 0100/.test(v)), 'checkout: customer name and phone never sent to Stripe (owner 2026-12-07)');
 ok(!b.has('phone_number_collection[enabled]'), 'checkout: phone given in the wizard -> Stripe does not ask again');
 const k1 = st.headers['Idempotency-Key'];
+{ const S0 = require('./_lib/store.js'); await S0.saveRecord(S0.getStore(), { ref: 'CWC-2345-6789', service: 'home-doctor', status: 'received', createdAt: S0.nowIso(), updatedAt: S0.nowIso() }); } // the folio /api/request created first
 const same = { option: 'home-doctor', ref: 'CWC-2345-6789', name: 'Test Person', phone: '+1 555 0100', location: 'Hotel test', date: plus(3), time: '10:00' };
 calls = []; r = mkRes(); await checkout({ method: 'POST', body: { ...same } }, r);
 const kA = stripeCall().headers['Idempotency-Key'];
@@ -982,7 +989,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   ok(/var STAY_ON = !PRODHOST;/.test(wz), 'V2: stay bar is off on the production host (flag) and on in preview');
 
   // T41 + quote-first zones re-checked on the server; payment variants behind flags
-  resetEnv(); process.env.STRIPE_SECRET_KEY = 'sk_test_mock_only';
+  resetEnv(); process.env.STRIPE_SECRET_KEY = 'sk_test_mock_only'; withStore();
   const co = require('./checkout.js');
   const qz = DIR.zones.find((z) => z.q), qh = DIR.hotels.find((h) => h.q || (DIR.zones.find((z) => z.a === h.a) || {}).q);
   const okH = DIR.hotels.find((h) => h.id === 'cwc-056');
@@ -1233,7 +1240,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   Object.assign(process.env, { VERCEL: '1', VERCEL_ENV: 'production', CWC_MEMORY_STORE: '1', REQUEST_ENCRYPTION_KEY: 'test-only-key-0123456789abcdef0123456789', CARE_SIM: '1', STRIPE_API_BASE: 'http://localhost:9', RESEND_API_BASE: 'http://localhost:9', STRIPE_SECRET_KEY: 'sk_test_mock_only' });
   const N = require('./_lib/notify.js'), STq = require('./_lib/store.js');
   ok(N.apiBase('STRIPE_API_BASE', 'https://api.stripe.com') === 'https://api.stripe.com' && STq.getStore() === null, 'V2 guard (run): on Vercel the Stripe override and the memory register are ignored');
-  calls = []; r = mkRes(); await require('./checkout.js')({ method: 'POST', body: { option: 'home-doctor', name: 'G', phone: '1', date: plus(3), time: '10:00', tip: '15' } }, r);
+  calls = []; r = mkRes(); await require('./checkout.js')({ method: 'POST', body: { option: 'clinic-consult', name: 'G', phone: '1', date: plus(3), time: '10:00', tip: '15' } }, r);
   ok(calls.some((c) => c.host === 'api.stripe.com') && !calls.some((c) => /localhost/.test(c.host)), 'V2 guard (run): checkout talks to api.stripe.com, never to a simulator');
   const careP = require('./care.js'); const cr = async (q) => { const x = mkRes(); await careP({ method: 'GET', query: q, headers: {} }, x); return x; };
   ok((await cr({ m: 'portal', demo: 'access' })).code === 404 && (await cr({ m: 'console' })).code === 404 && !(await cr({ m: 'answer' })).body.named, 'V2 guard (run): portal, demo and console are closed in production; no hospital name');
