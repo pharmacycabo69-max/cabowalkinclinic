@@ -20,7 +20,8 @@ const { flag } = require("./_lib/flags");
 const { esc, usd, cab, page, send, readBody, query } = require("./_lib/teamui");
 
 const PROD = process.env.VERCEL_ENV === "production";
-const SIM = !PROD && process.env.CARE_SIM === "1"; // preview/local: code delivery is SIMULATED and shown on screen, labelled
+const LOCAL = !process.env.VERCEL; // simulators (on-screen codes, synthetic seed, simulated payments) exist only on a local machine
+const SIM = LOCAL && !PROD && process.env.CARE_SIM === "1"; // local only: code delivery is SIMULATED and shown on screen, labelled
 const PCOOKIE = "__Host-cwc_pt", PSESS = 2 * 3600, INV_S = 72 * 3600, CODE_S = 10 * 60;
 const rnd = (n = 24) => crypto.randomBytes(n).toString("base64url");
 const svcName = (k, es) => { const s = CATALOG.services[k]; return s ? (es && s.es) || s.en || k : k; };
@@ -230,7 +231,7 @@ async function consoleView(req, res, store, repo) {
     if (b.c && (!c || c.org !== C.ORG)) return send(res, page("Care console", "<p>Not found.</p>", 404));
     const log = (what) => repo.audit({ actor, action: what, res: c ? c.id : "-", result: "ok" });
     switch (b.action) {
-      case "seed": if (PROD) break; await seed(repo, sess.email); await log("seed_synthetic"); return back();
+      case "seed": if (PROD || !LOCAL) break; await seed(repo, sess.email); await log("seed_synthetic"); return back();
       case "owner": c.owner = String(b.owner || "").slice(0, 80); c.backup = String(b.backup || "").slice(0, 80); if (b.due) c.dueAt = new Date(b.due).toISOString(); c.log.push({ at: new Date().toISOString(), what: "owner " + c.owner, by: actor }); await repo.saveCase(c); await log("owner"); return back("&c=" + c.id);
       case "access": if (!C.ACCESS.includes(b.state)) break; if (b.state === "denied") C.accessDenied(c, actor); else c.access = { state: b.state, at: new Date().toISOString(), by: actor }; await repo.saveCase(c); await log("access:" + b.state); await outbox(repo, c, "access_" + b.state); return back("&c=" + c.id);
       case "appt": if (!C.APPT.includes(b.state)) break; c.appt.state = b.state; await repo.saveCase(c); await log("appt:" + b.state); return back("&c=" + c.id);
@@ -245,7 +246,7 @@ async function consoleView(req, res, store, repo) {
       }
       case "verify_rep": { const perms = await repo.perms(); const p = perms.find((x) => x.id === b.p); if (p && p.role === "representative") { p.basisVerified = true; p.verifiedBy = actor; await repo.savePerms(perms); await log("representative_verified"); } return back("&c=" + (c ? c.id : "")); }
       case "revoke": { const perms = await repo.perms(); const p = perms.find((x) => x.id === b.p); if (p) { p.revoked = true; p.revokedAt = new Date().toISOString(); await repo.savePerms(perms); const idn = await repo.identity(p.identityId); if (idn) { idn.sessV = (idn.sessV || 0) + 1; await repo.saveIdentity(idn); } await log("access_revoked"); } return back("&c=" + (c ? c.id : "")); }
-      case "pay_sim": if (PROD) break; C.recordPayment(c, { ref: String(b.ref || "pi_sim_" + rnd(4)), cents: Math.round(+b.usd * 100) || 0 }); await repo.saveCase(c); await log("payment_simulated"); return back("&c=" + c.id);
+      case "pay_sim": if (PROD || !LOCAL) break; C.recordPayment(c, { ref: String(b.ref || "pi_sim_" + rnd(4)), cents: Math.round(+b.usd * 100) || 0 }); await repo.saveCase(c); await log("payment_simulated"); return back("&c=" + c.id);
       case "handoff": { const all = (await repo.cases()).filter((x) => x.org === C.ORG); const sh = C.startHandoff(all, b.from || actor, String(b.to || "").slice(0, 80)); await repo.putJ("care:shift:" + sh.id, sh); await repo.kv.push("care:shifts", sh.id, 100); await log("handoff_started"); return back("&v=shift"); }
       case "accept": { const sh = await repo.getJ("care:shift:" + b.sh); if (!sh) break; const all = await repo.cases(); C.acceptHandoff(sh, b.c, all); const cc = all.find((x) => x.id === b.c); if (cc) await repo.saveCase(cc); await repo.putJ("care:shift:" + sh.id, sh); await log("handoff_accepted"); return back("&v=shift"); }
       case "b2b": if (!can(role, "handoff")) break; await B2B.b2bSet(store, String(b.id), { stage: b.stage, owner: b.owner }); await log("b2b_update"); return back("&v=b2b");
@@ -271,7 +272,7 @@ async function consoleView(req, res, store, repo) {
     h += F("access", H("c", c.id) + `<label>Hotel access<select name="state">${C.ACCESS.map((s) => `<option value="${s}"${s === c.access.state ? " selected" : ""}>${esc(stateLabel("access", s))}</option>`).join("")}</select></label><button class="line" type="submit">Set access</button>`);
     h += F("appt", H("c", c.id) + `<label>Appointment<select name="state">${C.APPT.map((s) => `<option${s === c.appt.state ? " selected" : ""}>${s}</option>`).join("")}</select></label><button class="line" type="submit">Set appointment</button>`);
     if (role !== "reception") h += F("propose", H("c", c.id) + `<label>Receiving facility (shown to this patient only)<input name="provider" maxlength="80"></label><label>Reason<input name="reason" maxlength="120"></label><label>Estimate (as given by the facility)<input name="estimate" maxlength="80"></label><label>Pending items (comma separated)<input name="pending" maxlength="160"></label><label>Response due<input name="due" type="datetime-local"></label><button class="line" type="submit">Propose referral to patient</button>`);
-    if (!PROD) h += F("pay_sim", H("c", c.id) + `<label>Simulated payment USD (no Stripe)<input name="usd" inputmode="decimal" value="189"></label><label>Event id (repeat it to test duplicates)<input name="ref" value="pi_sim_1"></label><button class="line" type="submit">Record simulated payment</button>`);
+    if (!PROD && LOCAL) h += F("pay_sim", H("c", c.id) + `<label>Simulated payment USD (no Stripe)<input name="usd" inputmode="decimal" value="189"></label><label>Event id (repeat it to test duplicates)<input name="ref" value="pi_sim_1"></label><button class="line" type="submit">Record simulated payment</button>`);
     h += `<h2>Portal access</h2><ul>${perms.map((p) => `<li>${esc(p.role)}${p.role === "representative" ? (p.basisVerified ? " · verified" : " · NOT verified (no access)") : ""}${p.revoked ? " · revoked" : ""}${!p.revoked ? F("revoke", H("c", c.id) + H("p", p.id) + '<button class="line" type="submit">Revoke and end sessions</button>') : ""}${p.role === "representative" && !p.basisVerified && !p.revoked ? F("verify_rep", H("c", c.id) + H("p", p.id) + '<button class="line" type="submit">Representation verified</button>') : ""}</li>`).join("") || "<li>No one</li>"}</ul>`;
     h += F("invite", H("c", c.id) + `<label>Patient or representative email<input name="email" type="email" required maxlength="120"></label><label>Role<select name="role"><option value="holder">Patient (holder)</option><option value="representative">Representative (needs validation)</option></select></label><label>Language<select name="lang"><option>en</option><option>es</option></select></label><button class="line" type="submit">Create one-time invitation</button>`);
     h += `<h2>Case log</h2><ul>${c.log.slice(-10).map((l) => `<li>${esc(cab(l.at))} · ${esc(l.what)}${l.by ? " · " + esc(l.by) : ""}</li>`).join("") || "<li>-</li>"}</ul>`;
@@ -297,7 +298,7 @@ async function consoleView(req, res, store, repo) {
   if (q.v === "audit") { if (!["director", "admin", "coordination"].includes(role)) return send(res, page("Audit", nav + "<p>Not allowed for your role.</p>", 403)); return send(res, page("Audit", nav + `<h1>Audit (append-only)</h1><ul>${(await repo.auditLog(80)).map((a) => `<li>${esc(cab(a.t))} · ${esc(a.actor)} · ${esc(a.action)} · ${esc(a.res)} · ${esc(a.result)}</li>`).join("")}</ul>`)); }
   // board
   let h = nav + `<h1>Care board</h1>`;
-  if (!PROD) h += F("seed", `<button class="line" type="submit">Load synthetic demo cases</button>`) ;
+  if (!PROD && LOCAL) h += F("seed", `<button class="line" type="submit">Load synthetic demo cases</button>`) ;
   for (const [col, label] of C.COLUMNS) {
     const cs = all.filter((c) => C.column(c) === col).sort((a, b) => (a.dueAt || "9").localeCompare(b.dueAt || "9"));
     h += `<h2>${esc(label)} · ${cs.length}</h2>` + cs.map((c) => `<a class="q${C.overdue(c) || !c.owner ? " late" : ""}" href="/api/care?m=console&c=${c.id}"><b>${esc(svcName(c.service))} · ${esc(c.place || c.zone || "clinic")}</b><small>${esc(C.todo(c))} · owner ${esc(c.owner || "none")}${c.dueAt ? " · due " + esc(cab(c.dueAt)) : ""}${C.overdue(c) ? " · OVERDUE" : ""}</small></a>`).join("");

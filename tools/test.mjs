@@ -1201,6 +1201,25 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   ok(/sin reserva/i.test(bkes) && /reembolsamos el 100/i.test(bkes), 'V2 T01: booking FAQ matches the server rules (ES)');
 }
 
+// ---------- V2 production guards: no simulator can run on Vercel (code comparison + behaviour) ----------
+{
+  const src = (p) => readFileSync(join(root, p), 'utf8');
+  ok(/if \(v && !process\.env\.VERCEL && \/\^http:\\\/\\\/\(127\\\.0\\\.0\\\.1\|localhost\):\\d\+\$\/\.test\(v\)\) return v;/.test(src('api/_lib/notify.js')), 'V2 guard (code): Stripe/Resend API overrides only off Vercel and only to localhost');
+  ok(/process\.env\.CWC_MEMORY_STORE === "1" && !process\.env\.VERCEL/.test(src('api/_lib/store.js')), 'V2 guard (code): the memory register never runs on Vercel');
+  ok(/const LOCAL = !process\.env\.VERCEL;/.test(src('api/care.js')) && /const SIM = LOCAL && !PROD && process\.env\.CARE_SIM === "1";/.test(src('api/care.js')) && /case "pay_sim": if \(PROD \|\| !LOCAL\) break;/.test(src('api/care.js')) && /case "seed": if \(PROD \|\| !LOCAL\) break;/.test(src('api/care.js')), 'V2 guard (code): on-screen codes, synthetic seed and simulated payments only on a local machine');
+  ok(!/__stripe|cs_test_sim|server\.cjs/.test(['api/checkout.js', 'api/stripe-webhook.js', 'api/care.js', 'api/request.js', 'api/group-deposit.js'].map(src).join('')), 'V2 guard (code): no simulator route inside the deployed API');
+  // behaviour with every simulator switch turned on, as if on Vercel production
+  resetEnv();
+  Object.assign(process.env, { VERCEL: '1', VERCEL_ENV: 'production', CWC_MEMORY_STORE: '1', REQUEST_ENCRYPTION_KEY: 'test-only-key-0123456789abcdef0123456789', CARE_SIM: '1', STRIPE_API_BASE: 'http://localhost:9', RESEND_API_BASE: 'http://localhost:9', STRIPE_SECRET_KEY: 'sk_test_mock_only' });
+  const N = require('./_lib/notify.js'), STq = require('./_lib/store.js');
+  ok(N.apiBase('STRIPE_API_BASE', 'https://api.stripe.com') === 'https://api.stripe.com' && STq.getStore() === null, 'V2 guard (run): on Vercel the Stripe override and the memory register are ignored');
+  calls = []; r = mkRes(); await require('./checkout.js')({ method: 'POST', body: { option: 'home-doctor', name: 'G', phone: '1', date: plus(3), time: '10:00', tip: '15' } }, r);
+  ok(calls.some((c) => c.host === 'api.stripe.com') && !calls.some((c) => /localhost/.test(c.host)), 'V2 guard (run): checkout talks to api.stripe.com, never to a simulator');
+  const careP = require('./care.js'); const cr = async (q) => { const x = mkRes(); await careP({ method: 'GET', query: q, headers: {} }, x); return x; };
+  ok((await cr({ m: 'portal', demo: 'access' })).code === 404 && (await cr({ m: 'console' })).code === 404 && !(await cr({ m: 'answer' })).body.named, 'V2 guard (run): portal, demo and console are closed in production; no hospital name');
+  resetEnv(); delete process.env.VERCEL_ENV;
+}
+
 // ---------- 12. 410 page ----------
 const gone = require('./gone.js'); r = mkRes(); gone({}, r);
 ok(r.statusCode === 410 && /no longer offered/.test(r.body), 'gone: answers 410 with a helpful page');

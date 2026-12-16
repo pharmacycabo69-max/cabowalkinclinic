@@ -11,7 +11,7 @@
 //    60 minutes, and never includes notes, symptoms or ad identifiers.
 // Requires env STRIPE_SECRET_KEY. Without it (or on any Stripe error) the visitor is sent to WhatsApp, as before.
 const CATALOG = require("./_catalog.json");
-const { getStore, seal, newFolio, loadRecord, saveRecord, setStatus, nowIso } = require("./_lib/store");
+const { getStore, seal, unseal, newFolio, loadRecord, saveRecord, setStatus, nowIso } = require("./_lib/store");
 const { apiBase } = require("./_lib/notify");
 const { flag } = require("./_lib/flags");
 const DIR = require("./_destinations.json");
@@ -89,6 +89,7 @@ module.exports = async (req, res) => {
   // folio: reuse the one created by /api/request, or create one now
   const store = getStore();
   let ref = FOLIO.test(clean(b.ref, 20)) ? clean(b.ref, 20) : "";
+  let sealedLoc = false; // V2: true only once the place (it may carry a room or home address) is stored sealed in the register
   if (store) {
     try {
       const rec = ref ? await loadRecord(store, ref) : null;
@@ -96,14 +97,20 @@ module.exports = async (req, res) => {
         ref = newFolio();
         // name and phone stay in our sealed register (the team email reads them from here), never in Stripe
         const contact = { name: clean(b.name, 100), phone: clean(b.phone, 40), email, location: clean(b.location), date, time };
-        await saveRecord(store, { ref, service: key, group: option.group, status: "payment_pending", createdAt: nowIso(), updatedAt: nowIso(), lang: b.lang === "es" ? "es" : "en", ...(contact.name || contact.phone ? { sealed: seal(store, contact) } : {}), history: [{ at: nowIso(), status: "payment_pending" }] });
+        await saveRecord(store, { ref, service: key, group: option.group, status: "payment_pending", createdAt: nowIso(), updatedAt: nowIso(), lang: b.lang === "es" ? "es" : "en", ...(contact.name || contact.phone || contact.location ? { sealed: seal(store, contact) } : {}), history: [{ at: nowIso(), status: "payment_pending" }] });
         await store.kv.push("idx:requests", ref, 1000);
+        sealedLoc = !!contact.location;
       } else {
+        const loc = clean(b.location);
+        if (loc) {
+          const prev = (rec.sealed && unseal(store, rec.sealed)) || {};
+          if (prev.location !== loc) { rec.sealed = seal(store, { ...prev, location: loc }); await saveRecord(store, rec); }
+          sealedLoc = true;
+        }
         await setStatus(store, ref, "payment_pending");
       }
     } catch { console.error("checkout: register unavailable"); }
   }
-  const sealedLoc = !!(store && ref); // V2: the place (it may carry a room or home address) stays in the sealed register
   if (!ref) ref = newFolio();
 
   const details = {
