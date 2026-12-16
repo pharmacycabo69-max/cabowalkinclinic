@@ -129,6 +129,7 @@ const visibleDocs = (c) => c.docs.filter((d) => d.status === "released");
 // the team's next action, derived from the states (never a stale free-text field)
 function todo(c) {
   if (!c.owner) return "Assign an owner";
+  if (c.followup && !c.followup.doneAt) return "Patient asked for follow-up: call back";
   if (c.hospital.state === "pending_acceptance" && c.hospital.escalatedAt) return "No answer from the hospital: backup and medical director notified";
   if (c.hospital.state === "proposed") return "Patient decides on the referral proposal";
   if (c.hospital.state === "pending_acceptance") return "Wait for the receiving hospital to accept";

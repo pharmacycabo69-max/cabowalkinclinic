@@ -1108,6 +1108,10 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   r = await call({ m: 'portal' }, 'POST', { action: 'choose', c: Cc.id, choice: 'other', other: 'My hospital', csrf: csrfP }, pr.ck);
   ok(r.code === 303 && (await repo.getCase(Cc.id)).hospital.state === 'patient_chose_other', 'V2 T36: the patient can pick another facility');
   ok(/insurer \$50|Insurer \(verified, clinic only\)/.test((await call({ m: 'portal', c: Cc.id }, 'GET', {}, pr.ck)).body), 'V2 T44: the portal separates the insurer share, the patient share and the balance');
+  r = await call({ m: 'portal' }, 'POST', { action: 'followup', c: Cc.id, csrf: csrfP }, pr.ck);
+  ok(r.code === 303 && CA.todo(await repo.getCase(Cc.id)) === 'Patient asked for follow-up: call back' && !calls.some((c) => /resend|ultramsg|wa\.me/.test(c.host)), 'V2 portal: "Request a follow-up" becomes the team\'s next action; nothing is sent');
+  r = await call({ m: 'portal' }, 'POST', { action: 'pay_pref', c: Cc.id, pref: 'verify', csrf: csrfP }, pr.ck);
+  ok((await repo.getCase(Cc.id)).payPref === 'verify', 'V2 portal: "How would you like to pay?" is recorded without asking for policy documents');
   // T18: revoking access ends open sessions
   const permA = (await repo.perms()).find((p) => p.patientId === A.patientId);
   await call({ m: 'console' }, 'POST', { action: 'revoke', c: A.id, p: permA.id, csrf: coord.csrf }, coord.ck);
@@ -1127,6 +1131,8 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   // dashboard aggregates only
   r = await call({ m: 'console', v: 'dash' }, 'GET', {}, coord.ck);
   ok(/Executive dashboard/.test(r.body) && !/SYNTHETIC|CWC-SYN/.test(r.body), 'V2 dashboard: aggregates without names or folios');
+  ok(/Weekly panel by channel/.test(r.body) && /Spend · CAC · margin<\/dt><dd>N\/D/.test(r.body) && /First response p50/.test(r.body), 'V2 dashboard: weekly panel by channel from the register; spend and CAC N/D without data');
+  ok((await call({ m: 'console', v: 'dash' }, 'GET', {}, rec.ck)).code === 403, 'V2 dashboard: reception has no access to aggregates');
   // T25 partner QR: opaque, revocable, extra parameters dropped
   process.env.FLAG_PARTNER_QR = 'on';
   await call({ m: 'console' }, 'POST', { action: 'qr', place: 'cwc-056', label: 'front desk', csrf: coord.csrf }, coord.ck);

@@ -10,7 +10,8 @@
 const crypto = require("crypto");
 const CATALOG = require("./_catalog.json");
 const DIR = require("./_destinations.json");
-const { getStore } = require("./_lib/store");
+const { getStore, loadRecord, unseal } = require("./_lib/store");
+const { kpis, isTest } = require("./_lib/kpi");
 const { sendEmail } = require("./_lib/notify");
 const S = require("./_lib/staff");
 const C = require("./_lib/care");
@@ -112,6 +113,14 @@ async function portal(req, res, store, repo) {
     if (b.action === "verify") return portalVerify(res, repo, b);
     if (!ses || b.csrf !== ses.csrf) return send(res, withCode(portalShell(es, `<p>${T(es, "Your session ended. Open your invitation link again.", "Tu sesión terminó. Abre otra vez tu enlace de invitación.")}</p>`), 403));
     if (b.action === "logout") { await repo.kv.del("care:ps:" + C.h(ses.sid)); return send(res, portalShell(es, `<p>${T(es, "Signed out.", "Sesión cerrada.")}</p>`), { "Set-Cookie": `${PCOOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0` }); }
+    if (b.action === "followup" || b.action === "pay_pref") {
+      const c = await repo.getCase(String(b.c || ""));
+      if (!c || c.org !== C.ORG || !C.canSee(ses.identity, c.patientId, await repo.perms())) return notFound(res, es);
+      if (b.action === "followup") { c.followup = { at: new Date().toISOString() }; c.log.push({ at: new Date().toISOString(), what: "patient asked for follow-up" }); }
+      else if (["self", "docs", "verify"].includes(b.pref)) { c.payPref = b.pref; c.log.push({ at: new Date().toISOString(), what: "payment preference " + b.pref }); if (b.pref === "verify" && c.insurance.state === "none") c.insurance = { state: "requested" }; }
+      await repo.saveCase(c); await repo.audit({ actor: "patient:" + ses.identity.id, action: b.action, res: c.id, result: "ok" });
+      res.setHeader("Location", "/api/care?m=portal&c=" + c.id + "&ok=1"); return res.status(303).end();
+    }
     if (b.action === "choose") {
       const c = await repo.getCase(String(b.c || ""));
       if (!c || c.org !== C.ORG || !C.canSee(ses.identity, c.patientId, await repo.perms())) return notFound(res, es);
@@ -137,7 +146,11 @@ async function portal(req, res, store, repo) {
       return send(res, portalShell(es, `<h2>${esc(d.title)} · v${d.version}</h2><div class="q" style="white-space:pre-wrap">${esc(d.body)}</div><p><a href="/api/care?m=portal&c=${c.id}">${T(es, "Back", "Volver")}</a></p>`, top));
     }
     await repo.audit({ actor: "patient:" + ses.identity.id, action: "view_case", res: c.id, result: "ok" });
-    return send(res, portalShell(es, caseHtml(c, es, { choose: true, csrf: ses.csrf, docLink: (d) => `/api/care?m=portal&c=${c.id}&d=${d.id}` }) + `<p><a href="/api/care?m=portal">${T(es, "All my visits", "Todas mis visitas")}</a></p>`, top));
+    const PF = (action, inner) => `<form method="post" action="/api/care?m=portal"><input type="hidden" name="action" value="${action}"><input type="hidden" name="c" value="${esc(c.id)}"><input type="hidden" name="csrf" value="${esc(ses.csrf)}">${inner}</form>`;
+    const extra = (q.ok ? `<p class="st ok" role="status">${T(es, "Received. Your coordinator will contact you.", "Recibido. Tu coordinador te contactará.")}</p>` : "") +
+      `<h2>${T(es, "How would you like to pay?", "¿Cómo quieres pagar?")}</h2>` + PF("pay_pref", `<p class="note">${T(es, "Insurance is subject to verification. Do not upload policies here: the team asks for documents through a private channel.", "El seguro está sujeto a verificación. No subas pólizas aquí: el equipo pide los documentos por un canal privado.")}</p><button class="line" name="pref" value="self" type="submit">${T(es, "I pay myself and want receipts", "Pago yo y quiero recibos")}</button><button class="line" name="pref" value="verify" type="submit">${T(es, "Please verify my insurance", "Verifiquen mi seguro")}</button>`) +
+      `<h2>${T(es, "Need anything else?", "¿Necesitas algo más?")}</h2>` + PF("followup", `<button type="submit">${T(es, "Request a follow-up", "Pedir seguimiento")}</button>`);
+    return send(res, portalShell(es, caseHtml(c, es, { choose: true, csrf: ses.csrf, docLink: (d) => `/api/care?m=portal&c=${c.id}&d=${d.id}` }) + extra + `<p><a href="/api/care?m=portal">${T(es, "All my visits", "Todas mis visitas")}</a></p>`, top));
   }
   return send(res, portalShell(es, mine.length ? mine.map((c) => `<a class="q" href="/api/care?m=portal&c=${c.id}"><b>${esc(svcName(c.service, es))}</b><small>${esc((es ? C.nextStep(c).es : C.nextStep(c).en))}</small></a>`).join("") : `<p class="note">${T(es, "No visits are shared with you yet. If you are a parent, guardian or representative, the team must validate your role first.", "Aún no hay visitas compartidas contigo. Si eres madre, padre, tutor o representante, el equipo debe validar primero tu rol.")}</p>`, top));
 }
@@ -251,7 +264,7 @@ async function consoleView(req, res, store, repo) {
     await repo.audit({ actor, action: "view_case", res: c.id, result: "ok" });
     const H = (n, v) => `<input type="hidden" name="${n}" value="${esc(v)}">`;
     let h = nav + `<h1>${esc(can(role, "case") || role === "coordination" ? (pat && pat.name) || "Patient" : "Patient " + c.patientId.slice(-4))}${pat && pat.synthetic ? " · SYNTHETIC" : ""}</h1>`;
-    h += `<p class="note">Owner: <b>${esc(c.owner || "none")}</b> · backup ${esc(c.backup || "none")} · next: ${esc(C.todo(c))}${c.dueAt ? " · due " + esc(cab(c.dueAt)) : ""}${C.overdue(c) ? ' <span class="st bad">OVERDUE</span>' : ""}</p>`;
+    h += `<p class="note">Owner: <b>${esc(c.owner || "none")}</b> · backup ${esc(c.backup || "none")} · next: ${esc(C.todo(c))}${c.dueAt ? " · due " + esc(cab(c.dueAt)) : ""}${C.overdue(c) ? ' <span class="st bad">OVERDUE</span>' : ""}${c.followup ? ' <span class="st warn">Patient asked for follow-up</span>' : ""}${c.payPref ? " · payment: " + esc(c.payPref) : ""}</p>`;
     h += caseHtml(c, false, { noDocs: role === "reception" });
     if (role !== "reception") h += `<h2>Documents (staff)</h2><ul>${c.docs.map((d) => `<li>${esc(d.title)} · v${d.version} · ${esc(d.status)}${d.status === "in_review" && can(role, "docs_release") ? F("release", H("c", c.id) + H("d", d.id) + '<button class="line" type="submit">Release to patient</button>') : ""}</li>`).join("") || "<li>None</li>"}</ul>` + F("doc", H("c", c.id) + `<label>Title<input name="title" maxlength="80" required></label><label>Text (synthetic only)<input name="body" maxlength="400"></label><button class="line" type="submit">Add document (in review)</button>`);
     h += `<h2>Work</h2>` + F("owner", H("c", c.id) + `<label>Owner<input name="owner" value="${esc(c.owner)}" maxlength="80"></label><label>Backup<input name="backup" value="${esc(c.backup)}" maxlength="80"></label><label>Due<input name="due" type="datetime-local"></label><button type="submit">Save owner and due time</button>`);
@@ -280,7 +293,7 @@ async function consoleView(req, res, store, repo) {
     h += `<ul>${qrs.map((r) => `<li>${esc((DIR.hotels.find((x) => x.id === r.place) || {}).n || r.place)} · ${esc(r.label)} · ${r.n} scans · ${r.rev ? "revoked" : esc("/r/" + r.t)}${r.rev ? "" : F("qr_revoke", `<input type="hidden" name="t" value="${esc(r.t)}"><button class="line" type="submit">Revoke</button>`)}</li>`).join("")}</ul>`;
     return send(res, page("Partners", h));
   }
-  if (q.v === "dash") return send(res, page("Dashboard", nav + dashboard(all, await B2B.b2bList(store))));
+  if (q.v === "dash") { if (!["director", "admin", "coordination", "finance"].includes(role)) return send(res, page("Dashboard", nav + "<p>Not allowed for your role.</p>", 403)); return send(res, page("Dashboard", nav + dashboard(all, await B2B.b2bList(store)) + await channels(store))); }
   if (q.v === "audit") { if (!["director", "admin", "coordination"].includes(role)) return send(res, page("Audit", nav + "<p>Not allowed for your role.</p>", 403)); return send(res, page("Audit", nav + `<h1>Audit (append-only)</h1><ul>${(await repo.auditLog(80)).map((a) => `<li>${esc(cab(a.t))} · ${esc(a.actor)} · ${esc(a.action)} · ${esc(a.res)} · ${esc(a.result)}</li>`).join("")}</ul>`)); }
   // board
   let h = nav + `<h1>Care board</h1>`;
@@ -305,6 +318,22 @@ function dashboard(all, b2b) {
     ["Partner requests (new / active)", `${b2b.filter((t) => t.stage === "new").length} / ${b2b.filter((t) => t.stage === "active").length}`],
   ];
   return `<h1>Executive dashboard</h1><p class="note">Aggregates only: no names, folios or clinical data. Booking and payment KPIs from Stripe stay in the daily summary email. Prototype data is synthetic.</p><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+}
+
+// weekly panel by channel from the first-party register (same source as the daily summary). Ad spend is not read
+// from any ad platform here: CAC and margin say N/D until spend and direct costs are provided internally.
+async function channels(store, now = Date.now()) {
+  const refs = [...new Set([...(await store.kv.range("idx:requests", 1000)), ...(await store.kv.range("idx:payments", 1000))])];
+  const recs = [];
+  for (const ref of refs) { const rec = await loadRecord(store, ref).catch(() => null); if (!rec) continue; let name = ""; try { name = (rec.sealed && unseal(store, rec.sealed) || {}).name || ""; } catch (e) {} recs.push({ rec, name }); }
+  const pct = (a, p) => { if (!a.length) return "N/D"; const x = [...a].sort((m, n) => m - n)[Math.min(a.length - 1, Math.floor(p * a.length))]; return x < 3600e3 ? Math.round(x / 60e3) + " min" : (x / 3600e3).toFixed(1) + " h"; };
+  let h = "<h2>Weekly panel by channel</h2><p class=\"note\">Service date and payment date are counted apart; tips are excluded; test folios are excluded. Spend, CAC and margin are N/D: no ad-platform data is read here.</p>";
+  for (const days of [7, 28]) {
+    const k = kpis(recs, now, days), src = [...new Set([...Object.keys(k.bySource), ...Object.keys(k.paidBySource)])].sort();
+    h += `<h2>Last ${days} days</h2><dl><dt>Requests</dt><dd>${k.requests}</dd><dt>Paid (Stripe-confirmed)</dt><dd>${k.paid} · ${usd(k.collectedC)}</dd><dt>Refunds</dt><dd>${k.refunds} · ${usd(k.refundedC)}</dd><dt>Net collected</dt><dd>${usd(k.collectedC - k.refundedC)}</dd><dt>Completed / cancelled / no-show</dt><dd>${k.attention.completed || 0} / ${k.attention.cancelled || 0} / ${k.attention.no_show || 0}</dd><dt>First response p50 / p90</dt><dd>${pct(k.responseMs, 0.5)} / ${pct(k.responseMs, 0.9)}</dd><dt>No response logged</dt><dd>${k.unattended}</dd><dt>Spend · CAC · margin</dt><dd>N/D</dd></dl>`;
+    h += `<ul>${src.map((x) => `<li>${esc(x)}: ${k.bySource[x] || 0} requests · ${k.paidBySource[x] || 0} paid</li>`).join("") || "<li>No requests</li>"}</ul>`;
+  }
+  return h;
 }
 
 async function seed(repo, email) {
