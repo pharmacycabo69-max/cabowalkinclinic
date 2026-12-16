@@ -13,7 +13,7 @@ export const PAGES = [
     ctas: ['book', 'dir', 'call', 'wa'], waText: 'Hi! I would like to come to the clinic today.',
     chipsTitle: 'Common reasons travelers walk in', chipsSub: 'If you are not sure the clinic is right for you, message us first.',
     chips: [['Fever, cough, sore throat', '/fever-treatment-cabo-san-lucas/'], ['Stomach bug or food poisoning', '/food-poisoning-doctor-cabo/'], ['Ear or sinus infection', '/sinus-infection-treatment-cabo/'], ['Urinary infection', '/uti-treatment-cabo-san-lucas/'], ['Cuts, scrapes, minor wounds'], ['Sprains and minor injuries'], ['Sunburn, heat or dehydration', '/sunburn-heat-exhaustion-treatment-cabo/'], ['Rashes and allergic reactions']],
-    prices: [['Walk-in clinic visit', 'No appointment, 9 AM &ndash; 11 PM', '$99'], ['<a href="/home-doctor/">Doctor house call</a>', 'If you cannot come in', '$189'], ['Video visit', 'Questions and follow-ups', '$59'], ['Lab tests, X-ray', 'Ordered only if needed', 'Quote']],
+    prices: [['Walk-in clinic visit', 'No appointment, 9 AM &ndash; 11 PM &middot; <a href="/urgent-care-near-me-cabo-san-lucas/">urgent care for non-emergencies</a>', '$99'], ['<a href="/home-doctor/">Doctor house call</a>', 'If you cannot come in', '$189'], ['Video visit', 'Questions and follow-ups', '$59'], ['Lab tests, X-ray', 'Ordered only if needed', 'Quote']],
     incl: visitIncl,
     whyTitle: 'A real clinic, downtown, with named doctors',
     why: [['Licensed physicians', 'Every doctor&rsquo;s c&eacute;dula is public and verifiable.'], ['Bilingual care', 'Diagnosis, risks and instructions explained in English.'], ['Prices first', 'USD, tax included, before anything is done.'], ['Insurance paperwork', 'Itemized invoice; US &amp; Canada insurance subject to verification.']],
@@ -45,7 +45,7 @@ export const PAGES = [
   {
     path: '/urgent-care-near-me-cabo-san-lucas/', svc: 'clinic-consult', bookLabel: 'Book a clinic visit &middot; $99', stickyLabel: 'Book clinic visit &middot; $99',
     title: 'Urgent Care in Cabo San Lucas | Walk-In Clinic Visit $99',
-    desc: 'Urgent care for non-emergencies in downtown Cabo San Lucas. Walk in 9 AM to 11 PM daily, no appointment, $99 USD. Or a doctor visits your hotel for $189.',
+    desc: 'Urgent care near you in downtown Cabo San Lucas, open 9 AM to 11 PM every day. Walk in without an appointment for $99 USD, or a doctor visits your hotel for $189.',
     eyebrow: 'Urgent care for non-emergencies',
     h1: 'Urgent care in Cabo San Lucas, <em>no appointment needed</em>',
     lead: 'Not a 911 emergency, but you would rather see a doctor than wait until you fly home? Walk in to our downtown clinic from 9 AM to 11 PM, or have an English-speaking doctor visit your hotel, villa or home.',
