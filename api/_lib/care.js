@@ -109,9 +109,9 @@ function hospitalOverdue(c, at = Date.now()) {
   return c.hospital.state === "pending_acceptance" && c.hospital.responseDueAt && Date.parse(c.hospital.responseDueAt) < at;
 }
 function escalate(c, at = Date.now()) {
-  if (!hospitalOverdue(c, at)) return null;
+  if (!hospitalOverdue(c, at) || c.hospital.escalatedAt) return null; // once
   const to = c.backup || "medical-director";
-  c.log.push({ at: now(), what: "escalated", to }); c.nextAction = "No answer from the hospital: backup and medical director notified";
+  c.hospital.escalatedAt = now(); c.log.push({ at: now(), what: "escalated", to }); c.nextAction = "No answer from the hospital: backup and medical director notified";
   return { to, keepOwner: c.owner };
 }
 
@@ -126,9 +126,24 @@ function correctDoc(c, id, body, by) {
 }
 const visibleDocs = (c) => c.docs.filter((d) => d.status === "released");
 
+// the team's next action, derived from the states (never a stale free-text field)
+function todo(c) {
+  if (!c.owner) return "Assign an owner";
+  if (c.hospital.state === "pending_acceptance" && c.hospital.escalatedAt) return "No answer from the hospital: backup and medical director notified";
+  if (c.hospital.state === "proposed") return "Patient decides on the referral proposal";
+  if (c.hospital.state === "pending_acceptance") return "Wait for the receiving hospital to accept";
+  if (c.hospital.state === "patient_chose_other") return "Help with the facility the patient chose";
+  if (c.access.state === "denied") return "Offer clinic or video; process the refund in Stripe";
+  if (c.access.state === "needs_confirmation" || c.access.state === "unknown") return "Confirm access with the property";
+  if (c.appt.state === "requested" || c.appt.state === "waiting_provider") return "Confirm the time with the patient";
+  if (c.appt.state === "confirmed") return "Visit confirmed: prepare the team";
+  if (c.docs.some((d) => d.status === "in_review")) return "Doctor reviews and releases documents";
+  return "Close the case";
+}
 // board column for the console
 function column(c) {
   if (!c.owner) return "unowned";
+  if (["proposed", "pending_acceptance"].includes(c.hospital.state)) return "to_confirm";
   if (c.access.state === "needs_confirmation" || c.access.state === "unknown") return "access";
   if (c.appt.state === "requested" || c.appt.state === "waiting_provider") return "to_confirm";
   if (c.appt.state === "confirmed") return "authorized";
@@ -178,5 +193,5 @@ function repo(store) {
 module.exports = {
   ORG, APPT, ACCESS, HOSP, INS, DOC, COLUMNS, ROLES, rid, h, newCase, nextStep, recordPayment, accessDenied, clinicCovered, patientShare,
   insuranceLabel, proposeHospital, patientChoice, hospitalOverdue, escalate, addDoc, releaseDoc, correctDoc, visibleDocs, column, overdue,
-  startHandoff, acceptHandoff, canSee, repo,
+  startHandoff, acceptHandoff, todo, canSee, repo,
 };

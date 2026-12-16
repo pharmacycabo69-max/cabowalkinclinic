@@ -8,16 +8,16 @@
 @media(min-width:1001px) and (max-width:1240px){header.top nav.main a,header.top nav.main .mm-btn{padding:11px 8px;font-size:14.5px}}
 /* V2 stay bar ("Your stay · hotel"): clinic brand only, hotel name as neutral text */
 .stay-bar{padding:14px 0;background:#f3f7fb;border-top:1px solid #e1e9f1;border-bottom:1px solid #e1e9f1}
-.stay-bar .wrap{display:flex;flex-direction:column;gap:10px}
-.stay-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font:500 16px/1.3 var(--sans);color:#1b2a38}
+.stay-bar .wrap{position:relative;display:flex;flex-direction:column;gap:10px}
+.stay-h{padding-right:40px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font:500 16px/1.3 var(--sans);color:#1b2a38}
 .stay-h b{color:var(--navy);font-weight:700}
 .stay-ch{min-height:36px;padding:0 12px;border:1.5px solid #b9cde2;border-radius:999px;background:#fff;color:var(--navy);font:700 14px/1 var(--sans);cursor:pointer}
-.stay-x{width:36px;height:36px;margin-left:auto;border:0;border-radius:50%;background:transparent;color:#5b6b7a;font-size:22px;line-height:1;cursor:pointer}
+.stay-x{position:absolute;top:-4px;right:12px;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#5b6b7a;font-size:22px;line-height:1;cursor:pointer}
 .stay-a{display:flex;flex-wrap:wrap;gap:8px}
 .stay-p{flex:1 1 200px;min-height:48px;padding:0 18px;border:0;border-radius:12px;background:var(--navy);color:#fff;font:700 16px/1.1 var(--sans);cursor:pointer}
 .stay-p2{background:#1f5f9e}.stay-p3{background:#fff;color:var(--navy);border:1.5px solid #b9cde2}
 .stay-s{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;font-size:14.5px}
-.stay-s button,.stay-s a{min-height:36px;padding:0;border:0;background:none;color:#0a58b8;font:600 14.5px/1 var(--sans);text-decoration:underline;cursor:pointer}
+.stay-s button,.stay-s a{display:inline-flex;align-items:center;min-height:40px;padding:0;border:0;background:none;color:#0a58b8;font:600 14.5px/1 var(--sans);text-decoration:underline;cursor:pointer}
 .stay-n,.stay-w{margin:0;font-size:13.5px;line-height:1.45;color:#4a5866}
 .stay-w{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:15px;color:#1b2a38}
 .stay-ch:focus-visible,.stay-p:focus-visible,.stay-x:focus-visible,.stay-s button:focus-visible,.stay-s a:focus-visible{outline:3px solid #f5b544;outline-offset:2px}

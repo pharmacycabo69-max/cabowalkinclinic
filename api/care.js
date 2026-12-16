@@ -53,7 +53,8 @@ function money(c, es) {
   if (cov.covered) h += `<dt>${T(es, "Insurer (verified, clinic only)", "Aseguradora (verificado, solo clínica)")}</dt><dd>${usd(p.insurerC)}</dd><dt>${T(es, "Your share", "Tu parte")}</dt><dd>${usd(p.patientC)}</dd>`;
   h += `<dt>${T(es, "Paid", "Pagado")}</dt><dd>${usd(c.money.paidC)}</dd>`;
   for (const r of c.money.refunds) h += `<dt>${T(es, "Refund", "Reembolso")}</dt><dd>${usd(r.cents)} · ${r.state === "processed" ? T(es, "processed", "procesado") : T(es, "being processed", "en trámite")}</dd>`;
-  if (cov.covered || serviceC) h += `<dt>${T(es, "Balance due", "Saldo pendiente")}</dt><dd>${usd(cov.covered ? p.dueC : 0)}</dd>`;
+  const net = c.money.paidC - c.money.refundedC, due = c.appt.state === "cancelled" ? 0 : cov.covered ? p.dueC : Math.max(0, serviceC - net);
+  if (serviceC) h += `<dt>${T(es, "Balance due", "Saldo pendiente")}</dt><dd>${usd(due)}</dd>`;
   return h + "</dl>";
 }
 function stateLabel(kind, v, es) {
@@ -183,19 +184,19 @@ async function portalVerify(res, repo, b) {
 }
 
 // stateless demo for phone review on preview (synthetic, nothing stored, never in production)
-function demoCase(kind) {
+function demoCase(kind, es) {
   const c = C.newCase({ patientId: "pat_demo", service: kind === "iv" ? "iv-hydration" : "home-doctor", mobile: true, place: kind === "sjd" ? "Hyatt Ziva Los Cabos" : "Grand Velas Los Cabos", at: new Date(Date.now() + 5 * 3600e3).toISOString(), folio: "CWC-DEMO-01" });
   c.id = "case_demo"; c.owner = "coordination";
   if (kind === "paid" || kind === "partial" || kind === "denied") C.recordPayment(c, { ref: "pi_demo", cents: 18900 });
   if (kind === "partial") { c.access.state = "allowed"; c.appt.state = "completed"; c.insurance = { state: "authorized_partial", scope: { provider: "clinic" }, authorizedC: 10000 }; c.money.paidC = 0; c.money.payments = []; }
-  if (kind === "hospital") { c.access.state = "allowed"; c.appt.state = "completed"; c.insurance = { state: "authorized_full", scope: { provider: "hospital" } }; C.proposeHospital(c, { provider: "[Hospital name shown to the patient only]", reason: "Imaging and specialist assessment", estimate: "Set by the hospital", pending: ["Insurer approval for the hospital"] }, "dr"); }
+  if (kind === "hospital") { c.access.state = "allowed"; c.appt.state = "completed"; c.insurance = { state: "authorized_full", scope: { provider: "hospital" } }; C.proposeHospital(c, { provider: es ? "[Nombre del hospital, visible solo para el paciente]" : "[Hospital name shown to the patient only]", reason: es ? "Estudios de imagen y valoración de especialista" : "Imaging and specialist assessment", estimate: es ? "Lo fija el hospital" : "Set by the hospital", pending: [es ? "Aprobación de la aseguradora para el hospital" : "Insurer approval for the hospital"] }, "dr"); }
   if (kind === "denied") C.accessDenied(c, "reception");
   if (kind === "docs") { c.access.state = "allowed"; c.appt.state = "completed"; const d = C.addDoc(c, { kind: "receipt", title: "Itemized receipt (synthetic)", body: "SYNTHETIC DEMO — no real patient." }); C.releaseDoc(c, d.id, "dr"); C.addDoc(c, { kind: "note", title: "Not released yet", body: "hidden" }); }
   return c;
 }
 function demo(kind, es) {
   const kinds = ["access", "paid", "denied", "partial", "hospital", "docs"];
-  const k = kinds.includes(kind) ? kind : "access", c = demoCase(k);
+  const k = kinds.includes(kind) ? kind : "access", c = demoCase(k, es);
   const nav = `<p class="st warn">DEMO · ${T(es, "synthetic data, nothing is saved", "datos sintéticos, no se guarda nada")}</p><p class="tabs">${kinds.map((x) => `<a href="/api/care?m=portal&demo=${x}${es ? "&lang=es" : ""}">${x}</a>`).join(" ")} · <a href="/api/care?m=portal&demo=${k}${es ? "" : "&lang=es"}">${es ? "EN" : "ES"}</a></p>`;
   return portalShell(es, caseHtml(c, es, { choose: k === "hospital", csrf: "demo" }), nav);
 }
@@ -250,7 +251,7 @@ async function consoleView(req, res, store, repo) {
     await repo.audit({ actor, action: "view_case", res: c.id, result: "ok" });
     const H = (n, v) => `<input type="hidden" name="${n}" value="${esc(v)}">`;
     let h = nav + `<h1>${esc(can(role, "case") || role === "coordination" ? (pat && pat.name) || "Patient" : "Patient " + c.patientId.slice(-4))}${pat && pat.synthetic ? " · SYNTHETIC" : ""}</h1>`;
-    h += `<p class="note">Owner: <b>${esc(c.owner || "none")}</b> · backup ${esc(c.backup || "none")} · next: ${esc(c.nextAction)}${c.dueAt ? " · due " + esc(cab(c.dueAt)) : ""}${C.overdue(c) ? ' <span class="st bad">OVERDUE</span>' : ""}</p>`;
+    h += `<p class="note">Owner: <b>${esc(c.owner || "none")}</b> · backup ${esc(c.backup || "none")} · next: ${esc(C.todo(c))}${c.dueAt ? " · due " + esc(cab(c.dueAt)) : ""}${C.overdue(c) ? ' <span class="st bad">OVERDUE</span>' : ""}</p>`;
     h += caseHtml(c, false, { noDocs: role === "reception" });
     if (role !== "reception") h += `<h2>Documents (staff)</h2><ul>${c.docs.map((d) => `<li>${esc(d.title)} · v${d.version} · ${esc(d.status)}${d.status === "in_review" && can(role, "docs_release") ? F("release", H("c", c.id) + H("d", d.id) + '<button class="line" type="submit">Release to patient</button>') : ""}</li>`).join("") || "<li>None</li>"}</ul>` + F("doc", H("c", c.id) + `<label>Title<input name="title" maxlength="80" required></label><label>Text (synthetic only)<input name="body" maxlength="400"></label><button class="line" type="submit">Add document (in review)</button>`);
     h += `<h2>Work</h2>` + F("owner", H("c", c.id) + `<label>Owner<input name="owner" value="${esc(c.owner)}" maxlength="80"></label><label>Backup<input name="backup" value="${esc(c.backup)}" maxlength="80"></label><label>Due<input name="due" type="datetime-local"></label><button type="submit">Save owner and due time</button>`);
@@ -267,7 +268,7 @@ async function consoleView(req, res, store, repo) {
     const ids = await repo.kv.range("care:shifts", 10), shifts = [];
     for (const id of ids) { const s = await repo.getJ("care:shift:" + id); if (s) shifts.push(s); }
     let h = nav + `<h1>Shift handoff</h1>` + F("handoff", `<label>From (current owner)<input name="from" maxlength="80" required></label><label>To (next owner)<input name="to" maxlength="80" required></label><button type="submit">Start handoff</button>`);
-    for (const s of shifts) h += `<h2>${esc(s.from)} → ${esc(s.to)} · ${s.pending.length ? `<span class="st bad">${s.pending.length} pending</span>` : '<span class="st ok">all accepted</span>'}</h2><ul>${s.pending.map((cid) => { const c = all.find((x) => x.id === cid); return `<li>${esc(c ? svcName(c.service) + " · " + c.nextAction : cid)}${c && C.overdue(c) ? ' <span class="st bad">OVERDUE</span>' : ""}${F("accept", `<input type="hidden" name="sh" value="${esc(s.id)}"><input type="hidden" name="c" value="${esc(cid)}"><button class="line" type="submit">Accept</button>`)}</li>`; }).join("")}</ul>`;
+    for (const s of shifts) h += `<h2>${esc(s.from)} → ${esc(s.to)} · ${s.pending.length ? `<span class="st bad">${s.pending.length} pending</span>` : '<span class="st ok">all accepted</span>'}</h2><ul>${s.pending.map((cid) => { const c = all.find((x) => x.id === cid); return `<li>${esc(c ? svcName(c.service) + " · " + C.todo(c) : cid)}${c && C.overdue(c) ? ' <span class="st bad">OVERDUE</span>' : ""}${F("accept", `<input type="hidden" name="sh" value="${esc(s.id)}"><input type="hidden" name="c" value="${esc(cid)}"><button class="line" type="submit">Accept</button>`)}</li>`; }).join("")}</ul>`;
     return send(res, page("Shift", h));
   }
   if (q.v === "b2b") {
@@ -286,7 +287,7 @@ async function consoleView(req, res, store, repo) {
   if (!PROD) h += F("seed", `<button class="line" type="submit">Load synthetic demo cases</button>`) ;
   for (const [col, label] of C.COLUMNS) {
     const cs = all.filter((c) => C.column(c) === col).sort((a, b) => (a.dueAt || "9").localeCompare(b.dueAt || "9"));
-    h += `<h2>${esc(label)} · ${cs.length}</h2>` + cs.map((c) => `<a class="q${C.overdue(c) || !c.owner ? " late" : ""}" href="/api/care?m=console&c=${c.id}"><b>${esc(svcName(c.service))} · ${esc(c.place || c.zone || "clinic")}</b><small>${esc(c.nextAction)} · owner ${esc(c.owner || "none")}${c.dueAt ? " · due " + esc(cab(c.dueAt)) : ""}${C.overdue(c) ? " · OVERDUE" : ""}</small></a>`).join("");
+    h += `<h2>${esc(label)} · ${cs.length}</h2>` + cs.map((c) => `<a class="q${C.overdue(c) || !c.owner ? " late" : ""}" href="/api/care?m=console&c=${c.id}"><b>${esc(svcName(c.service))} · ${esc(c.place || c.zone || "clinic")}</b><small>${esc(C.todo(c))} · owner ${esc(c.owner || "none")}${c.dueAt ? " · due " + esc(cab(c.dueAt)) : ""}${C.overdue(c) ? " · OVERDUE" : ""}</small></a>`).join("");
   }
   return send(res, page("Care board", h));
 }
@@ -307,6 +308,7 @@ function dashboard(all, b2b) {
 }
 
 async function seed(repo, email) {
+  if ((await repo.cases()).some((c) => /^CWC-SYN-/.test(c.folio))) return; // once
   const mk = async (o, name) => { const p = { id: C.rid("pat"), name, synthetic: true }; await repo.savePatient(p); const c = C.newCase({ ...o, patientId: p.id }); await repo.saveCase(c); return c; };
   const a = await mk({ service: "home-doctor", mobile: true, place: "Pueblo Bonito Rosé", folio: "CWC-SYN-1", at: new Date(Date.now() + 3 * 3600e3).toISOString(), dueAt: new Date(Date.now() - 600e3).toISOString() }, "SYNTHETIC Alex Demo");
   const b = await mk({ service: "iv-hydration", mobile: true, place: "RIU Santa Fe", folio: "CWC-SYN-2" }, "SYNTHETIC Blair Demo"); b.owner = S.shortName(email); C.recordPayment(b, { ref: "pi_syn_2", cents: 15900 }); await repo.saveCase(b);
