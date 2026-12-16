@@ -1089,6 +1089,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   ok(r.code === 404, 'V2 T20: an unreleased document is not reachable by id');
   r = await call({ m: 'portal', c: A.id }, 'GET', {}, pa.ck);
   ok(/Emergency\? Call <a href="tel:911">911<\/a>/.test(r.body) && /We’re confirming access with your hotel/.test(r.body), 'V2 T16: 911 first on every private page; next step from facts only');
+  ok(!/data-book|\/book\/|\/es\/reservar\//.test(r.body), 'V2 T45: the private area offers documents and contact, never a new clinical booking');
   ok(/default-src 'none'/.test(r.headers['Content-Security-Policy']) && !/gtag|googletagmanager|fbq|track\.v/.test(r.body) && r.headers['Cache-Control'] === 'no-store', 'V2 T22: private pages carry no pixels, tags or caching');
   ok((await repo.auditLog(50)).some((a) => a.action === 'view_case' && a.result === 'denied'), 'V2 portal: denied access attempts land in the append-only audit');
   // T21: a representative sees nothing until representation is verified

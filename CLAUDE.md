@@ -276,3 +276,25 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - **Clara:** icons, one suggestion for the page being visited (never from symptoms), "All services" starts any booking. The resume draft lives in sessionStorage `cwc_draft` (this tab only): service, date, time and place, never name, phone, room, notes or health data.
 - **Hotels:** `req` = guests can request a visit there (searchable in production, shown as "Request available · access confirmed after"); `active` = access verified by the owner (shown as "Access verified"), never set automatically. `pr` = owner priority (Nobu, Hard Rock, Pueblo Bonito, RIU, Pedregal, Quivira, Grand Velas, Garza Blanca, Villa La Valencia, Montage, Solaz, Puerto Los Cabos, Corridor); an empty search shows them first. Cerritos and Costa Palmas stay quote first. No per-hotel or per-zone pages.
 - Report: `.private/v28/INFORME_V28_1.md`.
+
+## V2 package (owner, 2026-12-15) — Care Coordination, stay context, My Cabo Clinic (branch `dev/v2-care`, restore tag `pre-v2` = c9ce467)
+- The owner's V2 package replaces earlier instructions. Its files, the progress log and the test register live in `.private/v2/` (never in `docs/`: they mention internal relationships).
+- **Care Coordination** is the clinic's own brand (nav: "Care Coordination" / "Coordinación médica"). The block "Need a specialist or hospital care?" lives on `/medical-concierge-cabo/#hospital`, and the ES one on `/es/seguros-medicos-internacionales-cabo/#coordinacion`. Insurance, X-ray, lab and video pages link to it.
+- **Never name, link or show any hospital** in pages, metadata, schema, Ads, Maps, QR codes or proactive Clara messages (test guard: no hospital brand anywhere in the repo outside `docs/`). Clara gives the named answer only when someone asks directly. The name comes from env `CARE_HOSPITAL_NAME` with flag `CARE_ANSWER`, which is OFF until the owner approves. Emergencies: 911 first, with no form or payment.
+- **Flags** (`api/_lib/flags.js`): PORTAL, CONSOLE, CARE_ANSWER, B2B_CRM and PARTNER_QR are OFF in production and ON in preview. NO_TIP and CONFIRM_FIRST are OFF everywhere. Turn one on with env `FLAG_<NAME>=on`, and only after the owner approves that module. The stay bar is off on the production host (`STAY_ON = !PRODHOST` in `book.v19.js`).
+- **Stay context** (`book.v19.js`; v18 is kept for cached pages):
+  - Copy: "Your stay · X", "Staying at X?" (QR suggestion, editable), "Change hotel", one action first by page intent, and the subtext "Independent medical provider…".
+  - Stored in `sessionStorage` `cwc_stay` for 6 h, holding only the place id, name and area. It is never put in URLs, analytics or prefilled messages, and is cleared after payment, by "Not my stay" or when a new place is picked.
+  - QR codes: `/r/<token>` is resolved on the server (`api/care.js?m=r`). It drops every other parameter and sends the visitor to `/home-doctor/#stay=<id>`; the fragment is removed on read.
+- **Checkout** re-checks the place on the server (`dest_id` / `dest_area`): a quote-first zone or property is never charged online (303 to `/book/?service=&confirm=1`). The location (which can include a room or home address) stays in the sealed register; it is sent to Stripe only when there is no register.
+- **`api/care.js`** is a single function, keeping the api/ total at 12 (Hobby limit):
+  - My Cabo Clinic portal: one-time invitation, email code, then a 2 h `__Host-cwc_pt` session. Access is per person; representatives need validation; revocation ends sessions.
+  - Care console: staff session plus a role from `STAFF_ROLES` ("email:role"), denied by default. Board by next action, shift handoff, partner tasks, aggregate dashboard and append-only audit.
+  - Stateless synthetic demo at `?m=portal&demo=…`, outside production only.
+  - Records carry `org:"cwc"`.
+  - Nothing there charges, refunds or messages patients: invitations are shown, not sent, and the outbox keeps drafts only.
+- Prototype limits:
+  - MFA for staff is not built: the email link is the only factor. **Do not enable CONSOLE in production before MFA.**
+  - Real identity checks, retention rules and the delivery of portal codes in production need owner, medical and legal approval.
+- Local review: `node .private/v2/shots.mjs` starts `.private/v2/server.cjs`; `CARE_SIM=1` shows portal codes on screen.
+- Room-number copy: the room goes only in the private booking form. No fixed review count anywhere (link to Google instead).
