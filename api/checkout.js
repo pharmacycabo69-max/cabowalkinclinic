@@ -48,8 +48,10 @@ function quoteFirst(b) {
   const id = clean(b.dest_id, 40), area = clean(b.dest_area, 80);
   const h = id ? DIR.hotels.find((x) => x.id === id) : null;
   if (h && h.q) return true;
+  if (clean(b.dest_out, 2) === "1") return true; // V2: "somewhere else" outside the known areas: quote before any charge
   const a = h ? h.a : area;
   const z = a ? DIR.zones.find((x) => x.a === a) : null;
+  if (a && !z) return true; // V2: an area the server does not know never gets an automatic price
   return !!(z && z.q);
 }
 
