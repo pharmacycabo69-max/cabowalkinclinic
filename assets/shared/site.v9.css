@@ -1,0 +1,8 @@
+/* Cabo Walk-In Clinic - V2 styles (2026-12-15). site.v8.css is published and immutable. */
+/* V2 Care Coordination (own brand, no hospital promotion) */
+.care-co .incl{margin-top:14px}.care-co .ctas{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+.care-link{padding-top:8px;padding-bottom:8px}.care-l{margin:0;padding:14px 16px;border:1px solid #d5dfe9;border-left:4px solid var(--navy);border-radius:12px;background:#f7fafc;font-size:15.5px;line-height:1.5}
+.care-l a{font-weight:700;white-space:nowrap}
+/* V2 menu: 6 quick links (Care Coordination added) */
+.mm-quick{grid-template-columns:repeat(3,1fr)}
+@media(min-width:1001px) and (max-width:1240px){header.top nav.main a,header.top nav.main .mm-btn{padding:11px 8px;font-size:14.5px}}

@@ -23,6 +23,7 @@ export const MI = {
   star: ic('<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/>'),
   pin: ic('<path d="M12 21s7-6.6 7-12a7 7 0 0 0-14 0c0 5.4 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>'),
   phone: ic('<path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/>'),
+  care: ic('<path d="M12 21s-7-4.4-7-10.2A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7 2.8C19 16.6 12 21 12 21z"/><path d="M12 11.5v4M10 13.5h4"/>'),
   cal: ic('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
   go: ic('<path d="m9 6 6 6-6 6"/>'),
 };
@@ -38,7 +39,7 @@ const D = {
       ['Tests &amp; nursing', [['/lab-tests/', 'Lab tests', 'Quote'], ['/radiology-x-ray-cabo-san-lucas/', 'X-ray', 'Quote'], ['/nurse-care/', 'Nurse care', 'Quote'], ['/post-op-nursing-care-cabo/', 'Post-op nursing'], ['/geriatric-care/', 'Senior care'], ['/ambulance-medical-transport-cabo/', 'Ambulance coordination']]],
       ['Common reasons to visit', [['/urgent-care-near-me-cabo-san-lucas/', 'Urgent care'], ['/fever-treatment-cabo-san-lucas/', 'Fever'], ['/food-poisoning-doctor-cabo/', 'Food poisoning'], ['/sinus-infection-treatment-cabo/', 'Sinus infection'], ['/uti-treatment-cabo-san-lucas/', 'Urinary infection'], ['/sunburn-heat-exhaustion-treatment-cabo/', 'Sunburn &amp; heat'], ['/doctor-near-cabo-san-lucas-cruise-port/', 'Near the cruise port'], ['/doctor-near-los-cabos-airport-sjd/', 'Near SJD airport'], ['/emergency-care-cabo/', 'Emergencies: call 911']]],
     ],
-    quick: [['team', 'Doctors', '/about/#team'], ['ins', 'Insurance', '/insurance-billing-cabo/'], ['star', 'Reviews', '/#reviews'], ['pin', 'Location', '/contact/#location']],
+    quick: [['team', 'Doctors', '/about/#team'], ['care', 'Care Coordination', '/medical-concierge-cabo/#hospital'], ['ins', 'Insurance', '/insurance-billing-cabo/'], ['star', 'Reviews', '/#reviews'], ['pin', 'Location', '/contact/#location']],
     more: [['/hotel-concierge-medical-partnerships/', 'Hotels &amp; concierge partners'], ['/refund-policy/', 'Refund policy'], ['/contact/', 'Contact']],
   },
   es: {
@@ -51,7 +52,7 @@ const D = {
       ['Estudios y enfermer&iacute;a', [['/lab-tests/', 'Laboratorio (EN)', 'Cotizaci&oacute;n'], ['/radiology-x-ray-cabo-san-lucas/', 'Rayos X (EN)', 'Cotizaci&oacute;n'], ['/nurse-care/', 'Enfermer&iacute;a (EN)', 'Cotizaci&oacute;n']]],
       ['Cl&iacute;nica', [['/es/seguros-medicos-internacionales-cabo/', 'Seguros internacionales'], ['/es/contacto/', 'Contacto y ubicaci&oacute;n'], ['/about/', 'Equipo m&eacute;dico (EN)'], ['/es/politica-de-reembolso/', 'Pol&iacute;tica de reembolso']]],
     ],
-    quick: [['team', 'M&eacute;dicos', '/es/#equipo'], ['ins', 'Seguros', '/es/seguros-medicos-internacionales-cabo/'], ['star', 'Rese&ntilde;as', '/es/#reviews'], ['pin', 'Ubicaci&oacute;n', '/es/contacto/#ubicacion']],
+    quick: [['team', 'M&eacute;dicos', '/es/#equipo'], ['care', 'Coordinaci&oacute;n m&eacute;dica', '/es/seguros-medicos-internacionales-cabo/#coordinacion'], ['ins', 'Seguros', '/es/seguros-medicos-internacionales-cabo/'], ['star', 'Rese&ntilde;as', '/es/#reviews'], ['pin', 'Ubicaci&oacute;n', '/es/contacto/#ubicacion']],
     more: [],
   },
 };

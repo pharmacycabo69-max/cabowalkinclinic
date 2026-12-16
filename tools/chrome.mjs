@@ -124,7 +124,7 @@ ${col(f.company, f.coLinks)}
 
 // CSS bundle: base + booking + v3 + v4 + v5, content-hashed so the immutable /assets/ cache is safe.
 import { createHash } from 'node:crypto';
-const CSS_PARTS = ['assets/shared/aa9c50901312.css', 'assets/book/book.v11.css', 'assets/shared/site.v3.css', 'assets/shared/site.v4.css', 'assets/shared/site.v5.css', 'assets/shared/site.v6.css', 'assets/shared/site.v7.css', 'assets/shared/site.v8.css'];
+const CSS_PARTS = ['assets/shared/aa9c50901312.css', 'assets/book/book.v11.css', 'assets/shared/site.v3.css', 'assets/shared/site.v4.css', 'assets/shared/site.v5.css', 'assets/shared/site.v6.css', 'assets/shared/site.v7.css', 'assets/shared/site.v8.css', 'assets/shared/site.v9.css'];
 const CSS_SRC = CSS_PARTS.map(p => `/* ${p} */\n` + readFileSync(join(root, p), 'utf8')).join('\n');
 const BUNDLE = `cwc.${createHash('sha1').update(CSS_SRC).digest('hex').slice(0, 10)}.css`;
 writeFileSync(join(root, 'assets/shared', BUNDLE), CSS_SRC);

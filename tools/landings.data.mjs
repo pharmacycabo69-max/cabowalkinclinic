@@ -3,6 +3,7 @@
 const visitIncl = [['Physician consultation in English or Spanish', 'Diagnosis and treatment plan', 'Prescription when the doctor considers it necessary', 'Itemized invoice for your insurer'], ['Medicines', 'Lab tests and imaging', 'Procedures and supplies (quoted first)']];
 
 // /home-doctor/ is built by tools/doctor.mjs and /iv-therapy/ by tools/iv.mjs (V19).
+const CARE_LINK = '<section class="sec care-link"><div class="wrap"><p class="care-l"><b>Need a specialist or hospital care?</b> If your doctor recommends it, our bilingual team helps arrange it and explains who provides and bills your care. <a href="/medical-concierge-cabo/#hospital">Care Coordination &rarr;</a></p></div></section>';
 export const PAGES = [
   {
     path: '/walk-in-clinic-doctor-cabo-san-lucas/', svc: 'clinic-consult', bookLabel: 'Book a clinic visit &middot; $99', stickyLabel: 'Book clinic visit &middot; $99',
@@ -95,9 +96,10 @@ export const PAGES = [
     steps: [['Request a time', 'Our team confirms the slot, then sends payment instructions. Nothing is charged online.'], ['Join the call', 'Use your phone or laptop; English or Spanish.'], ['Next steps', 'Advice and plan; in-person care if needed.']],
     faqs: [['What do I need for a video visit?', 'A phone or computer with camera and a stable connection.'], ['Can every problem be handled by video?', 'No. If the doctor needs to examine you, you will be referred to the clinic or a house call.'], ['How much does it cost?', '$59 USD with tax included.'], ['What if it is urgent?', 'For severe symptoms call 911 or go to the nearest hospital.']],
     finalTitle: 'Talk to a doctor without leaving your room', finalText: 'Book your video visit now.', noLoc: true,
+    extra: CARE_LINK,
   },
   {
-    path: '/insurance-billing-cabo/', svc: 'insurance-check', bookLabel: 'Verify my insurance (free)', stickyLabel: 'Verify my insurance',
+    path: '/insurance-billing-cabo/', svc: 'insurance-check', title: 'Travel Insurance Verification &amp; Medical Receipts in Cabo', desc: 'US and Canada health and travel insurance in Cabo San Lucas, subject to verification. Self-pay prices, itemized receipts and help with claim paperwork. Coverage is never guaranteed.', bookLabel: 'Verify my insurance (free)', stickyLabel: 'Verify my insurance',
     eyebrow: 'International insurance &middot; US &amp; Canada',
     h1: 'US &amp; Canada health and travel insurance, <em>subject to verification</em>',
     lead: 'Before a non-urgent visit we review your policy privately and confirm coverage and how payment works. We never promise coverage, direct billing or reimbursement until your insurer confirms it.',
@@ -109,8 +111,9 @@ export const PAGES = [
     incl: [['Itemized invoice in English', 'Medical report on request', 'Help with claim paperwork'], ['Mexican national insurance', 'Guaranteed coverage or reimbursement']],
     whyTitle: 'Transparent about what insurers decide', why: [['Verification first', 'Coverage confirmed before non-urgent care.'], ['No false promises', 'Direct billing only if your insurer confirms.'], ['Clear documents', 'Invoice and report in English.'], ['Private handling', 'Policy details never in public forms or analytics.']],
     team: ['kevin', 'myriam'], reviews: [3, 1, 2],
-    faqs: [['Do you accept my travel insurance?', 'We accept US and Canada health and travel insurance subject to verification of your policy and confirmation of coverage.'], ['Do you bill insurers directly?', 'Only when your insurer confirms it in writing for your case. Otherwise you pay as self-pay and claim with our itemized invoice.'], ['Do you accept Medicare?', 'Medicare generally does not cover care outside the US; check with your plan or supplemental travel insurance. Self-pay is available.'], ['Do you accept Mexican insurance?', 'No. We do not accept Mexican national insurance.']],
+    faqs: [['Do you accept my travel insurance?', 'We can help with US and Canada health and travel insurance, subject to verification of your policy and confirmation of coverage. Until your insurer confirms it, you pay as self-pay and get an itemized receipt.'], ['Do you bill insurers directly?', 'Only when your insurer confirms it in writing for your case. Otherwise you pay as self-pay and claim with our itemized invoice.'], ['Do you accept Medicare?', 'Medicare generally does not cover care outside the US; check with your plan or supplemental travel insurance. Self-pay is available.'], ['Do you accept Mexican insurance?', 'No. We do not accept Mexican national insurance.']],
     finalTitle: 'Verify your insurance before your visit', finalText: 'Send a free verification request (you get a folio), or book as self-pay.',
+    extra: CARE_LINK,
   },
   {
     path: '/radiology-x-ray-cabo-san-lucas/', svc: 'xray', bookLabel: 'Request an X-ray quote', stickyLabel: 'Get an X-ray quote',
@@ -131,6 +134,7 @@ export const PAGES = [
     teamNote: 'External collaborators of Cabo Walk-In Clinic. Results are reviewed with you by our physicians.',
     faqs: [['Do you have an X-ray room at the clinic?', 'No. We coordinate X-rays with our licensed radiology collaborators and confirm where the study is taken when we send your quote.'], ['Do I need a doctor&rsquo;s order?', 'Yes. Our doctor can see you at the clinic, at your hotel or by video, or you can bring an order from your own doctor.'], ['How much is an X-ray?', 'It depends on the area, the number of views and the location. You get a USD quote before anything is done.'], ['Can the X-ray be taken at my hotel?', 'Only on request and after confirmation of equipment, location and medical order. Most studies are done at the collaborator&rsquo;s site.'], ['Can I use my travel insurance?', 'US and Canada insurance is accepted subject to verification; you receive an itemized invoice.']],
     finalTitle: 'Think you need an X-ray?', finalText: 'Send us what happened; a doctor tells you the next step and the quote.',
+    extra: CARE_LINK,
   },
   {
     path: '/lab-tests/', svc: 'lab', bookLabel: 'Request a lab quote', stickyLabel: 'Get a lab quote',
@@ -148,5 +152,6 @@ export const PAGES = [
     team: ['kevin', 'myriam'], teamTitle: 'Results reviewed by our physicians',
     faqs: [['Can a nurse draw blood at my hotel?', 'Yes, at hotels, villas and condos in Los Cabos, or at our downtown clinic.'], ['How much do lab tests cost?', 'It depends on the tests; we send a USD quote before anything is done.'], ['How long do results take?', 'It depends on the study; we tell you the expected time with your quote.'], ['Do I need to fast?', 'Some tests, like glucose or lipids, may require fasting. We tell you how to prepare.']],
     finalTitle: 'Need a blood test in Cabo?', finalText: 'Send us the tests you need and where you are staying.',
+    extra: CARE_LINK,
   },
 ];
