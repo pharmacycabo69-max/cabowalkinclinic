@@ -5,7 +5,10 @@
 //   POST action=logout csrf    -> ends the session
 // The inbox never charges, refunds or messages patients. No clinical details are stored or shown.
 const CATALOG = require("./_catalog.json");
-const { getStore, unseal, loadRecord } = require("./_lib/store");
+const { getStore, seal, unseal, loadRecord } = require("./_lib/store");
+const TOTP = require("./_lib/totp");
+const { flag } = require("./_lib/flags");
+const crypto = require("crypto");
 const { sendEmail } = require("./_lib/notify");
 const { folioUrl, ATTENTION, OPEN_STATES, CLOSED_STATES } = require("./_lib/folio");
 const S = require("./_lib/staff");
@@ -89,6 +92,7 @@ module.exports = async (req, res) => {
       return send(res, same);
     }
     if (b.action === "redeem") return redeem(req, res, store, b.t);
+    if (b.action === "mfa") return mfaCheck(req, res, store, b);
     return send(res, page("Not allowed", "<p>Unknown action.</p>", 400));
   }
 
@@ -99,9 +103,51 @@ module.exports = async (req, res) => {
   if (!sess) return send(res, loginForm("", q.next));
   return send(res, await inbox(store, sess, String(q.view || "open")));
 };
+// V2 staff MFA (flag STAFF_MFA, off by default and in production): after the email link, the code from the staff
+// member's authenticator app. First time: the secret is shown once to add it to the app and is saved (sealed) only
+// after a correct code. 5 wrong codes end the attempt; a code is accepted once. Local test only: CARE_SIM=1 shows the
+// current code on screen, labelled as simulated. Nothing is ever sent by message.
+const hh = (s) => crypto.createHash("sha256").update(String(s)).digest("hex");
+const MFA_SIM = !process.env.VERCEL && process.env.VERCEL_ENV !== "production" && process.env.CARE_SIM === "1";
+function mfaPage(p, pre, msg) {
+  const enrol = pre.pending ? `<p>First sign-in with two-step verification. Add this key to your authenticator app (Google Authenticator, Microsoft Authenticator, 1Password...), then type the 6-digit code it shows.</p><p><code>${esc(pre.pending.replace(/(.{4})/g, "$1 ").trim())}</code></p><p class="note">The key is shown only now. Do not share it or save it in chats or documents.</p>` : "<p>Type the 6-digit code from your authenticator app.</p>";
+  const sim = MFA_SIM ? `<p class="st bad">SIMULATED (local test only): current code ${TOTP.codeAt(pre.pending || pre.secret, TOTP.stepOf())}</p>` : "";
+  return page("Two-step verification", `<h1>Cabo Walk-In Clinic · team</h1>${msg ? `<p class="st bad">${esc(msg)}</p>` : ""}${enrol}${sim}<form method="post" action="/api/staff"><input type="hidden" name="action" value="mfa"><input type="hidden" name="p" value="${esc(p)}"><label>Code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required></label><button type="submit">Verify</button></form>`);
+}
+async function mfaStart(res, store, o) {
+  const p = require("crypto").randomBytes(24).toString("base64url");
+  const saved = await store.kv.get("staff:mfa:" + hh(o.email)).catch(() => null);
+  const sec = saved ? unseal(store, saved) : null;
+  const pre = { email: o.email, next: o.next, tries: 0, secret: sec && sec.s, pending: sec && sec.s ? "" : TOTP.newSecret() };
+  await store.kv.set("staff:pre:" + hh(p), seal(store, pre), 600);
+  return send(res, mfaPage(p, pre, ""));
+}
+async function mfaCheck(req, res, store, b) {
+  const p = String(b.p || "");
+  if (!/^[A-Za-z0-9_-]{20,80}$/.test(p)) return send(res, loginForm("Sign-in expired. Ask for a new link.", ""));
+  const raw = await store.kv.get("staff:pre:" + hh(p)).catch(() => null);
+  const pre = raw ? unseal(store, raw) : null;
+  if (!pre || !S.isStaff(pre.email)) return send(res, loginForm("Sign-in expired. Ask for a new link.", ""));
+  const step = TOTP.verify(pre.pending || pre.secret, b.code);
+  const lastK = "staff:mfa:last:" + hh(pre.email), last = +(await store.kv.get(lastK).catch(() => 0)) || 0;
+  if (step < 0 || step <= last) {
+    pre.tries++;
+    if (pre.tries >= 5) { await store.kv.del("staff:pre:" + hh(p)).catch(() => {}); return send(res, loginForm("Too many wrong codes. Ask for a new sign-in link.", "")); }
+    await store.kv.set("staff:pre:" + hh(p), seal(store, pre), 600);
+    return send(res, mfaPage(p, pre, step > 0 && step <= last ? "That code was already used. Wait for the next one." : "Wrong code. Try again."));
+  }
+  await store.kv.del("staff:pre:" + hh(p)).catch(() => {});
+  await store.kv.set(lastK, String(step), 3600);
+  if (pre.pending) await store.kv.set("staff:mfa:" + hh(pre.email), seal(store, { s: pre.pending, at: new Date().toISOString() }), 5 * 365 * 86400);
+  return startSession(res, store, pre);
+}
 async function redeem(req, res, store, t) {
   const o = await S.useLoginToken(store, t);
   if (!o) return send(res, loginForm("This link is not valid or was already used. Ask for a new one.", ""));
+  if (flag("STAFF_MFA")) return mfaStart(res, store, o);
+  return startSession(res, store, o);
+}
+async function startSession(res, store, o) {
   const s = await S.createSession(store, o.email);
   res.setHeader("Set-Cookie", s.cookie);
   res.setHeader("Cache-Control", "no-store");

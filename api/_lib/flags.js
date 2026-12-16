@@ -9,6 +9,7 @@ const DEF = {
   PARTNER_QR: [false, true],      // revocable partner QR links (/api/r)
   CAPACITY: [false, true],       // T07 availability/capacity engine in the console (never used by public booking)
   STAY: [false, true],           // V2 hotel stay bar + "where are you staying?" booking step (book.v20.js asks /api/destinations on the production host)
+  STAFF_MFA: [false, false],      // staff second factor (authenticator code) after the email link; test only until approved
   NO_TIP: [false, false],         // variant: no tip line at checkout
   CONFIRM_FIRST: [false, false],  // variant: mobile services confirm availability before any charge
 };

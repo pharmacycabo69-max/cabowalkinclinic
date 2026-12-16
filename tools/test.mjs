@@ -1420,6 +1420,41 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   resetEnv();
 }
 
+// ---------- V2 staff MFA (authenticator code; test only, flag STAFF_MFA off by default and in production) ----------
+{
+  const TO = require('./_lib/totp.js');
+  // RFC 6238 test vector (SHA-1, secret "12345678901234567890", T = 59 s -> 94287082, last 6 digits)
+  const sec = TO.b32encode(Buffer.from('12345678901234567890'));
+  ok(TO.codeAt(sec, TO.stepOf(59000)) === '287082' && TO.verify(sec, '287082', 59000) === 1 && TO.verify(sec, '287083', 59000) === -1, 'V2 MFA: TOTP matches the RFC 6238 test vector');
+  const { flag: fl0 } = require('./_lib/flags.js');
+  const pe = process.env.VERCEL_ENV; process.env.VERCEL_ENV = 'production'; process.env.FLAG_STAFF_MFA = '';
+  ok(fl0('STAFF_MFA') === false, 'V2 MFA: off in production unless the owner turns it on'); process.env.VERCEL_ENV = pe || ''; if (!pe) delete process.env.VERCEL_ENV;
+  resetEnv(); withStore(); Object.assign(process.env, { STAFF_EMAILS: 'team@example.test', FLAG_STAFF_MFA: 'on' });
+  const staff = require('./staff.js'), S = require('./_lib/staff.js'), st = getStore();
+  const sc = async (body) => { const res = mkRes(); await staff({ method: 'POST', body, headers: { cookie: '' } }, res); return res; };
+  const tok = await S.createLoginToken(st, 'team@example.test', '/api/staff');
+  let r = await sc({ action: 'redeem', t: tok });
+  const p = (r.body.match(/name="p" value="([^"]+)"/) || [])[1], key = ((r.body.match(/<code>([A-Z2-7 ]+)<\/code>/) || [])[1] || '').replace(/ /g, '');
+  ok(r.code === 200 && !r.headers['Set-Cookie'] && !!p && key.length === 32 && /First sign-in with two-step verification/.test(r.body) && !/SIMULATED/.test(r.body), 'V2 MFA: the email link alone gives no session; first time shows the key once (no simulated code outside local CARE_SIM)');
+  r = await sc({ action: 'mfa', p, code: '000000' === TO.codeAt(key, TO.stepOf()) ? '111111' : '000000' });
+  ok(r.code === 200 && /Wrong code/.test(r.body) && !r.headers['Set-Cookie'] && !(await st.kv.get('staff:mfa:' + require('crypto').createHash('sha256').update('team@example.test').digest('hex'))), 'V2 MFA: a wrong code gives no session and enrols nothing');
+  r = await sc({ action: 'mfa', p, code: TO.codeAt(key, TO.stepOf()) });
+  ok(r.code === 303 && /^__Host-cwc_staff=/.test(String(r.headers['Set-Cookie'] || '')), 'V2 MFA: the right code opens the session and enrols the key (sealed)');
+  const saved = await st.kv.get('staff:mfa:' + require('crypto').createHash('sha256').update('team@example.test').digest('hex'));
+  ok(!!saved && !saved.includes(key), 'V2 MFA: the key is stored sealed, never in clear');
+  const tok2 = await S.createLoginToken(st, 'team@example.test', '/api/staff');
+  r = await sc({ action: 'redeem', t: tok2 });
+  const p2 = (r.body.match(/name="p" value="([^"]+)"/) || [])[1];
+  ok(!/<code>/.test(r.body) && /Type the 6-digit code/.test(r.body), 'V2 MFA: once enrolled the key is never shown again');
+  r = await sc({ action: 'mfa', p: p2, code: TO.codeAt(key, TO.stepOf()) });
+  ok(r.code === 200 && /already used/.test(r.body) && !r.headers['Set-Cookie'], 'V2 MFA: the same code cannot be used twice');
+  for (let i = 0; i < 4; i++) r = await sc({ action: 'mfa', p: p2, code: '12345' + i === TO.codeAt(key, TO.stepOf()) ? '999999' : '12345' + i });
+  ok(/Too many wrong codes/.test(r.body), 'V2 MFA: 5 wrong codes end the attempt');
+  r = await sc({ action: 'mfa', p: p2, code: TO.codeAt(key, TO.stepOf() + 1) });
+  ok(/Sign-in expired/.test(r.body) && !r.headers['Set-Cookie'], 'V2 MFA: after the lockout even a valid code needs a new email link');
+  delete process.env.STAFF_EMAILS; delete process.env.FLAG_STAFF_MFA; resetEnv();
+}
+
 // ---------- 12. 410 page ----------
 const gone = require('./gone.js'); r = mkRes(); gone({}, r);
 ok(r.statusCode === 410 && /no longer offered/.test(r.body), 'gone: answers 410 with a helpful page');
