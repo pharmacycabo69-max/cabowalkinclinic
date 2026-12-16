@@ -7,6 +7,7 @@ const DEF = {
   CARE_ANSWER: [false, true],     // Clara answers "which hospital do you work with?" by name
   B2B_CRM: [false, true],         // partner form -> CRM task with owner and dedupe
   PARTNER_QR: [false, true],      // revocable partner QR links (/api/r)
+  CAPACITY: [false, true],       // T07 availability/capacity engine in the console (never used by public booking)
   NO_TIP: [false, false],         // variant: no tip line at checkout
   CONFIRM_FIRST: [false, false],  // variant: mobile services confirm availability before any charge
 };

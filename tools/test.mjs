@@ -1220,6 +1220,56 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   resetEnv(); delete process.env.VERCEL_ENV;
 }
 
+// ---------- V2 T07: availability and capacity engine (development; never used by public booking) ----------
+{
+  resetEnv(); withStore();
+  const CAP = require('./_lib/capacity.js'); const { getStore: gs } = require('./_lib/store.js');
+  let clock = Date.parse('2026-12-20T15:00:00Z');
+  const E = CAP.engine(gs(), { now: () => clock });
+  const D = '2026-12-21'; // a Monday
+  let h1 = await E.hold(D, '10:00', 'home-doctor', { zone: 'Médano' });
+  let h2 = await E.hold(D, '10:00', 'home-doctor', { zone: 'Médano' });
+  let h3 = await E.hold(D, '10:00', 'home-doctor', { zone: 'Médano' });
+  ok(h1.ok && h2.ok && h1.booking.staff[0] !== h2.booking.staff[0] && !h3.ok && /no doctor free/.test(h3.why), 'V2 T07: two doctors -> two house calls at 10:00, the third is refused (no overbooking)');
+  const ivAt10 = await E.hold(D, '10:00', 'iv-hydration', { place: 'clinic' });
+  ok(ivAt10.ok && /^rn/.test(ivAt10.booking.staff[0]), 'V2 T07: doctors busy does not block the clinic: an IV with a nurse at 10:00 still fits');
+  ok(!(await E.hold(D, '10:00', 'clinic-consult', { place: 'clinic' })).ok, 'V2 T07: a clinic consult needs a free doctor');
+  ok(h1.booking.a === 9 * 60 + 45 && h1.booking.b === 10 * 60 + 45 + 15 && !(await E.availability(D, 'clinic-consult', { place: 'clinic' })).includes('10:30'), 'V2 T07: travel out and back is blocked around a house call (09:45–11:00 with 15 min each way)');
+  ok((await E.availability(D, 'clinic-consult', { place: 'clinic' })).includes('11:00'), 'V2 T07: the doctor is free again after travel back');
+  // holds expire; confirmed bookings stay
+  await E.confirm(D, h1.booking.id);
+  clock += (CAP.HOLD_MIN + 1) * 60e3;
+  const after = await E.hold(D, '10:00', 'home-doctor', { zone: 'Médano' });
+  ok(after.ok && after.booking.staff[0] === h2.booking.staff[0], 'V2 T07: an expired hold frees its doctor; the confirmed one stays booked');
+  // concurrency: 3 simultaneous holds for 2 free doctors at 15:00 -> exactly 2 win
+  const race = await Promise.all([1, 2, 3].map(() => E.hold(D, '15:00', 'home-doctor', { zone: 'San José del Cabo' })));
+  ok(race.filter((x) => x.ok).length === 2, 'V2 T07: simultaneous requests for the last places cannot both win (per-day lock)');
+  // group IV: nurses by group size
+  const g = await E.hold(D, '18:00', 'iv-group', { people: 10, zone: 'Médano' });
+  ok(!g.ok && /no nurse free/.test(g.why), 'V2 T07: a group of 10 needs 3 nurses; with 2 it is refused');
+  const cfg = await E.config(); const cfg2 = JSON.parse(JSON.stringify(cfg)); cfg2.staff.push({ id: 'rn3', role: 'nurse', label: 'Nurse 3' });
+  ok((await E.setConfig(cfg2, 'admin')).ok && (await E.hold(D, '18:00', 'iv-group', { people: 10, zone: 'Médano' })).ok, 'V2 T07: after the admin adds a nurse, the group fits');
+  // configurable hours, validation
+  const cfg3 = JSON.parse(JSON.stringify(cfg2)); cfg3.hours.dr1 = { 1: [['09:00', '15:00']] };
+  await E.setConfig(cfg3, 'admin');
+  const late = await E.hold(D, '17:00', 'clinic-consult', { place: 'clinic' });
+  ok(late.ok && late.booking.staff[0] === 'dr2', 'V2 T07: per-person hours are respected (Doctor 1 leaves at 15:00)');
+  ok(!(await E.setConfig({ staff: [{ id: 'X Y', role: 'chef' }], hours: { '*': { 1: [['10:00', '09:00']] } }, services: {}, step: 1 }, 'admin')).ok, 'V2 T07: invalid settings are rejected');
+  ok((await E.availability('2026-12-22', 'home-doctor', { zone: 'Médano' }))[0] === '09:15', 'V2 T07: first house call leaves room for travel inside working hours');
+  // console: admin only edits; capacity off in production; public booking untouched
+  process.env.STAFF_EMAILS = 'adm@example.test,coord@example.test'; process.env.STAFF_ROLES = 'adm@example.test:admin,coord@example.test:coordination';
+  const SS = require('./_lib/staff.js'); const careC = require('./care.js'); const st1 = gs();
+  const sx = async (em) => { const s = await SS.createSession(st1, em); const ck = s.cookie.split(';')[0]; return { ck, csrf: (await SS.getSession({ headers: { cookie: ck } }, st1)).csrf }; };
+  const co2 = await sx('coord@example.test');
+  r = mkRes(); await careC({ method: 'POST', query: { m: 'console' }, body: { action: 'cap_cfg', cfg: JSON.stringify(cfg2), csrf: co2.csrf }, headers: { cookie: co2.ck } }, r);
+  ok(r.code === 403, 'V2 T07: only an administrator changes capacity settings');
+  r = mkRes(); await careC({ method: 'GET', query: { m: 'console', v: 'cap', date: D, s: 'home-doctor' }, body: {}, headers: { cookie: co2.ck } }, r);
+  ok(r.code === 200 && /Free start times/.test(r.body) && /Not connected to public booking/.test(r.body), 'V2 T07: capacity view in the console (development)');
+  process.env.VERCEL_ENV = 'production'; ok(!require('./_lib/flags.js').flag('CAPACITY'), 'V2 T07: capacity is off in production'); delete process.env.VERCEL_ENV;
+  ok(!/_lib\/capacity|cap:day/.test(readFileSync(join(root, 'assets/book/book.v19.js'), 'utf8') + readFileSync(join(root, 'api/checkout.js'), 'utf8') + readFileSync(join(root, 'api/request.js'), 'utf8')), 'V2 T07: public booking keeps preferred times confirmed by the team');
+  delete process.env.STAFF_EMAILS; delete process.env.STAFF_ROLES;
+}
+
 // ---------- 12. 410 page ----------
 const gone = require('./gone.js'); r = mkRes(); gone({}, r);
 ok(r.statusCode === 410 && /no longer offered/.test(r.body), 'gone: answers 410 with a helpful page');
