@@ -27,7 +27,7 @@ const KEVIN = '/images/dr-kevin-adame-portrait.jpg', MYRIAM = '/images/dra-myria
 const T = {
   en: {
     file: 'home-doctor/index.html', bookPage: '/book/', cred: '/about/#team',
-    desc: `An English-speaking doctor visits your hotel, villa or home in Los Cabos for ${P.home} USD, tax included. Choose a date online; we confirm hotel access and the time.`,
+    desc: `Doctor house calls in Cabo San Lucas: an English-speaking doctor at your hotel, villa, vacation rental or home. ${P.home} USD, tax included; we confirm access and the time.`,
     eye: 'English-speaking &middot; Los Cabos',
     h1: 'Home &amp; Hotel Doctor <em>in Cabo San Lucas</em>',
     lead: 'Need a home doctor or a doctor at your hotel in Cabo San Lucas? We visit hotels, villas and homes across Los Cabos, from Cabo San Lucas to San Jos&eacute; del Cabo.',
