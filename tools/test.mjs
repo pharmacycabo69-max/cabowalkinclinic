@@ -1209,6 +1209,11 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   const riu = fd('riu');
   ok(riu.filter((x) => !x.z && /^Riu /.test(x.d.n)).length === 3 && !(riu[0] || {}).z, 'V2 T38: "RIU" lists the three RIU properties first so the guest picks one');
   ok(fd('grand velas').slice(0, 2).some((x) => x.d.id === 'cwc-056') && fd('grand velas los cabos')[0].d.id === 'cwc-056' && fd('hyatt ziva')[0].d.id === 'cwc-075', 'V2 T39/T40: Grand Velas Los Cabos and Hyatt Ziva are found as their own properties');
+  // V2 directory: a free entry (private home, condo, a street) never matches a hotel by accident; the guest then picks a
+  // zone (card only where the zone has a fixed price) or "Somewhere else", which is always a quote
+  ok(['Casa Tortuga calle Morelos 12', 'villa privada en el tezal', 'condo cerca de costco'].every((q) => fd(q).length === 0), 'V2 directory: free entries match no hotel (no wrong property, no wrong price)');
+  ok(/data-wzone="x"><b>' \+ W\.other/.test(wz) && /z\.q \? '<span>' \+ T2\.byQuote/.test(wz) && /dest_out: S\.areaOut \? '1' : ''/.test(wz), 'V2 directory: free entry -> zone chooser with quote-only zones marked, "Somewhere else" sends dest_out (server quotes)');
+  ok(DIR.hotels.length >= 100 && DIR.hotels.every((h) => h.active === false || h.verifiedAt) && new Set(DIR.hotels.map((h) => h.id)).size === DIR.hotels.length, `V2 directory: ${DIR.hotels.length} properties, unique ids, none marked active without verification`);
   // stay context: tab only, TTL, no room, no analytics, cleared after payment, QR stripped
   ok(/sessionStorage\.setItem\(STAY_K, JSON\.stringify\(\{ id: d\.id \|\| '', n: d\.n \|\| '', a: d\.a \|\| '', q: d\.q \? 1 : 0, src: src \|\| 'search', ts: Date\.now\(\) \}\)\)/.test(wz), 'V2 T43: the stay keeps only the place id, name and area (no room, name, phone or health)');
   ok(/STAY_TTL = 6 \* 3600 \* 1000/.test(wz) && /sessionStorage\.removeItem\(STAY_K\); sessionStorage\.removeItem\('cwc_draft'\)/.test(wz), 'V2 T42: the stay expires (6 h, this tab) and is cleared after a paid booking');
