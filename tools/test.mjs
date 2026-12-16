@@ -1305,6 +1305,44 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   failHosts = new Set();
 }
 
+// ---------- V2 T32: brand isolation on a shared Upstash (every key namespaced; other brands' keys, sessions and links rejected) ----------
+{
+  resetEnv();
+  const R = new Map(); const keys = [];
+  const redis = (cmd) => { const [op, k, ...a] = cmd; keys.push(k); const now = Date.now(); const live = (x) => x && (!x.exp || x.exp > now) ? x : null;
+    switch (op) {
+      case 'GET': return (live(R.get(k)) || {}).v ?? null;
+      case 'SET': { if (a.includes('NX') && live(R.get(k))) return null; const ex = a.indexOf('EX'); R.set(k, { v: a[0], exp: ex >= 0 ? now + a[ex + 1] * 1000 : 0 }); return 'OK'; }
+      case 'INCR': { const x = live(R.get(k)); const n = (x ? +x.v : 0) + 1; R.set(k, { v: String(n), exp: x ? x.exp : 0 }); return n; }
+      case 'EXPIRE': { const x = R.get(k); if (x) x.exp = now + a[0] * 1000; return 1; }
+      case 'LPUSH': { const x = R.get(k) || { v: [], exp: 0 }; x.v.unshift(a[0]); R.set(k, x); return x.v.length; }
+      case 'LTRIM': { const x = R.get(k); if (x) x.v = x.v.slice(+a[0], +a[1] + 1); return 'OK'; }
+      case 'LRANGE': { const x = R.get(k); return x ? x.v.slice(+a[0], +a[1] + 1) : []; }
+      case 'GETDEL': { const x = live(R.get(k)); R.delete(k); return x ? x.v : null; }
+      case 'DEL': R.delete(k); return 1;
+    } return null; };
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, opt = {}) => { if (String(url).startsWith('https://kv.example.test')) return { ok: true, status: 200, json: async () => ({ result: redis(JSON.parse(opt.body)) }) }; return realFetch(url, opt); };
+  Object.assign(process.env, { KV_REST_API_URL: 'https://kv.example.test', KV_REST_API_TOKEN: 't', REQUEST_ENCRYPTION_KEY: 'brand-cwc-key-0123456789abcdef0123456789', VERCEL_ENV: 'production', STRIPE_SECRET_KEY: 'sk_test_mock_only', STAFF_EMAILS: 'team@example.test' });
+  // another brand on the same Upstash wrote its own keys (its own prefix)
+  R.set('cvu:staff:sess:abc', { v: JSON.stringify({ email: 'team@example.test' }), exp: 0 }); R.set('cvu:req:CWC-OTHR-AAAA', { v: '{}', exp: 0 });
+  const STb = require('./_lib/store.js'), SSb = require('./_lib/staff.js'), Fb = require('./_lib/folio.js'), CAb = require('./_lib/care.js');
+  const stb = STb.getStore();
+  r = mkRes(); await require('./checkout.js')({ method: 'POST', body: { option: 'home-doctor', name: 'Iso', phone: '1', location: 'L', date: plus(3), time: '10:00' } }, r);
+  const sb = await SSb.createSession(stb, 'team@example.test'); await CAb.repo(stb).saveCase(CAb.newCase({ patientId: 'p', service: 'home-doctor' }));
+  ok(keys.length > 5 && keys.every((k) => /^cwc:/.test(k) && !/^cwc:preview:/.test(k)), `V2 T32: every key this site writes or reads is namespaced "cwc:" (${keys.length} commands)`);
+  ok(await STb.loadRecord(stb, 'CWC-OTHR-AAAA') === null, 'V2 T32: another brand\'s folio on the same database is invisible here');
+  ok(await SSb.getSession({ headers: { cookie: '__Host-cwc_staff=abc' } }, stb) === null, 'V2 T32: a staff session of another brand is not valid here (even for the same person)');
+  const otherSig = crypto.createHmac('sha256', crypto.createHash('sha256').update('another-brand-key-0123456789abcdef0123').digest()).update('fol|CWC-OTHR-AAAA').digest('hex').slice(0, 32);
+  ok(!Fb.verifyFolioSig(stb, 'CWC-OTHR-AAAA', otherSig), 'V2 T32: a signed team link from another brand (other key) is rejected');
+  ok(/; Path=\/; HttpOnly; Secure; SameSite=Lax/.test(sb.cookie) && /^__Host-/.test(sb.cookie), 'V2 T32: staff cookie is __Host- (bound to this domain, never sent to another brand)');
+  process.env.VERCEL_ENV = 'preview'; keys.length = 0; delete require.cache[require.resolve('./_lib/store.js')];
+  const STp = require('./_lib/store.js'); await STp.loadRecord(STp.getStore(), 'CWC-AAAA-BBBB');
+  ok(keys.every((k) => /^cwc:preview:/.test(k)), 'V2 T32: preview uses its own namespace (never production data)');
+  delete require.cache[require.resolve('./_lib/store.js')]; require('./_lib/store.js');
+  globalThis.fetch = realFetch; resetEnv(); delete process.env.VERCEL_ENV; delete process.env.STAFF_EMAILS;
+}
+
 // ---------- 12. 410 page ----------
 const gone = require('./gone.js'); r = mkRes(); gone({}, r);
 ok(r.statusCode === 410 && /no longer offered/.test(r.body), 'gone: answers 410 with a helpful page');
