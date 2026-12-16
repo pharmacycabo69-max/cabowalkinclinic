@@ -49,6 +49,13 @@ const T = {
     trust: [['shield', 'Licensed doctors', 'C&eacute;dula you can verify', '/about/#team'], ['tag', 'Clear USD prices', 'Tax included', '#services'], ['card', 'US &amp; Canada insurance', 'Subject to verification', '#insurance']],
     reviews: 'Google reviews', open: 'Open daily 9 AM &ndash; 11 PM', addr: 'Francisco I. Madero S/N, Centro, Cabo San Lucas', dir: 'Get directions',
     learn: [['/home-doctor/', 'Hotel doctor &amp; house calls'], ['/walk-in-clinic-doctor-cabo-san-lucas/', 'Walk-in clinic'], ['/iv-therapy/', 'Mobile IV therapy'], ['/english-speaking-doctor-san-jose-del-cabo/', 'Doctor in San Jos&eacute; del Cabo'], ['/video-doctor-consultation/', 'Video doctor']], learnT: 'More about',
+    // V2 variant B (first screen): three main options with the server price, secondary options one tap away
+    pk: { lead: 'English-speaking doctors at our clinic in downtown Cabo San Lucas, or at your hotel, villa or home in Los Cabos.', h2: 'What do you need?',
+      opts: [['home-doctor', 'hotel', 'Doctor at my hotel', 'Exam and treatment plan in your room, villa or home. Paid at booking.'],
+        ['clinic-consult', 'clinic', 'Visit the clinic', 'Walk in 9 AM &ndash; 11 PM and pay there, or book online.'],
+        ['iv', 'iv', 'IV therapy', 'Given by a nurse after a medical screening.']],
+      more: 'More', video: 'Video visit', xray: 'X&#8209;ray', lab: 'Lab tests', ins: 'Insurance', quote: 'Get a quote', check: 'Verify',
+      note: 'USD, tax included. Medicines, tests and imaging are not included. Paying does not confirm the time: a person confirms it with you.' },
     bar: ['Quick contact', 'Call', 'WhatsApp', 'Book Now', 'Clara', 'Clara, booking help'], find: ['Find my hotel or villa', 'Doctor visits at your hotel, villa or home'], wa: 'Hi! I have a question for Cabo Walk-In Clinic.',
     why: ['Why choose Cabo Walk-In Clinic?', [
       ['shield', 'Doctors you can verify', 'Each doctor is named, with a c&eacute;dula profesional you can check in Mexico&rsquo;s public registry.'],
@@ -68,6 +75,12 @@ const T = {
     doc: ['Dr. Kevin Gonz&aacute;lez Adame, m&eacute;dico de Cabo Walk-In Clinic', 'M&eacute;dico &middot; C&eacute;dula 14796516'],
     choose: 'Elige tu servicio', il: 'Ilustraci&oacute;n', from: 'Desde',
     cards: [['home-doctor', 'hotel', 'M&eacute;dico en mi hotel o casa', 'Reservar m&eacute;dico', '/images/home/card-hotel-visit-414.webp', '', 'Reservar'], ['clinic-consult', 'clinic', 'Consulta en la cl&iacute;nica', 'Reservar consulta', '/images/home/card-clinic-640.webp', 'Centro de Cabo San Lucas', 'Reservar'], ['iv', 'iv', 'Sueros IV', 'Ver sueros IV', '/images/iv/photo/brand/hydration-480.webp', '', 'Ver sueros'], ['video-consult', 'video', 'Videoconsulta', 'Solicitar videoconsulta', '/images/home/card-video-414.webp', '', 'Solicitar']],
+    pk: { lead: 'M&eacute;dicos que hablan ingl&eacute;s y espa&ntilde;ol en nuestra cl&iacute;nica del centro de Cabo San Lucas, o en tu hotel, villa o casa en Los Cabos.', h2: '&iquest;Qu&eacute; necesitas?',
+      opts: [['home-doctor', 'hotel', 'M&eacute;dico en mi hotel', 'Revisi&oacute;n y plan de tratamiento en tu habitaci&oacute;n, villa o casa. Se paga al reservar.'],
+        ['clinic-consult', 'clinic', 'Ir a la cl&iacute;nica', 'Llega sin cita de 9 AM a 11 PM y paga ah&iacute;, o reserva en l&iacute;nea.'],
+        ['iv', 'iv', 'Sueros IV', 'Los aplica una enfermera despu&eacute;s de una valoraci&oacute;n m&eacute;dica.']],
+      more: 'M&aacute;s', video: 'Videoconsulta', xray: 'Rayos&nbsp;X', lab: 'Laboratorio', ins: 'Seguro', quote: 'Cotizar', check: 'Verificar',
+      note: 'USD, impuestos incluidos. Medicinas, estudios e imagen no est&aacute;n incluidos. Pagar no confirma la hora: una persona la confirma contigo.' },
     ivUrl: '/es/sueros-iv-cabo/#iv-menu', xray: 'Cotizar rayos&nbsp;X', lab: 'Cotizar laboratorio', video: ['/es/videoconsulta-medica/', 'Videoconsulta m&eacute;dica'],
     trust: [['shield', 'M&eacute;dicos con c&eacute;dula', 'Verificable en el registro', '#equipo'], ['tag', 'Precios en USD', 'Impuestos incluidos', '#precios'], ['card', 'Seguros de EE.&nbsp;UU. y Canad&aacute;', 'Sujeto a verificaci&oacute;n', '#seguros']],
     reviews: 'rese&ntilde;as en Google', open: 'Todos los d&iacute;as, 9 AM &ndash; 11 PM', addr: 'Francisco I. Madero S/N, Centro, Cabo San Lucas', dir: 'C&oacute;mo llegar',
@@ -89,7 +102,28 @@ const ivFromTxt = (t) => `${t.from} $${IVMIN} USD`;
 const wa = (t) => `https://wa.me/5216242261023?text=${encodeURIComponent(t.wa)}`;
 const TEL = 'tel:+526242261023';
 
-export const hero = (lang) => { const t = T[lang];
+// V2: HOME_VARIANT=A rebuilds the previous first screen (photo cards); B (default) is the compact chooser.
+export const VARIANT = process.env.HOME_VARIANT === 'A' ? 'A' : 'B';
+export const hero = (lang) => (VARIANT === 'A' ? heroA(lang) : heroB(lang));
+const heroB = (lang) => { const t = T[lang], k = t.pk, ins = lang === 'es' ? '/es/seguros-medicos-internacionales-cabo/' : '/insurance-billing-cabo/';
+  const opt = ([key, ic, name, sub]) => { const iv = key === 'iv', href = iv ? t.ivUrl : `${t.book}?service=${key}`;
+    return `<a class="hsb-o" href="${href}" data-book="${iv ? '@iv' : key}"><span class="hsb-i">${IC[ic]}</span><span class="hsb-n"><b>${name}</b><small>${sub}</small></span><span class="hsb-p">${iv ? `<i>${t.from}</i>$${IVMIN}` : '$' + S[key].price}</span>${IC.go}</a>`; };
+  return `<section class="hs hsb" aria-labelledby="h1">
+<div class="hsb-top"><picture class="hs-bg"><source media="(min-width:701px)" srcset="/images/home/arch-1600.webp" width="1600" height="1067"><img src="/images/home/arch-900.webp" alt="" width="900" height="600" fetchpriority="high" decoding="async"></picture>
+<div class="wrap hsb-tw"><div class="hsb-txt"><h1 id="h1">${t.h1[0]} <span>${t.h1[1]}</span></h1><p class="hsb-lead">${k.lead}</p></div>
+<figure class="hsb-doc"><img srcset="/images/team/dr-kevin-cutout-300.webp 300w, /images/team/dr-kevin-cutout-600.webp 600w" sizes="(max-width:700px) 120px, 220px" src="/images/team/dr-kevin-cutout-300.webp" alt="${t.doc[0]}" width="600" height="800" fetchpriority="high" decoding="async"><figcaption><b>Dr. Kevin Gonz&aacute;lez Adame</b><span>${t.doc[1]}</span></figcaption></figure></div></div>
+<div class="wrap hsb-pick"><h2 class="hsb-h2" id="svc-c">${k.h2}</h2>
+<nav class="hsb-opts" aria-labelledby="svc-c">${k.opts.map(opt).join('')}</nav>
+<ul class="hsb-more" aria-label="${k.more}"><li><a href="${t.book}?service=video-consult" data-book="video-consult"><b>${k.video}</b><span>$${S['video-consult'].price}</span></a></li><li><a href="${t.book}?service=xray" data-book="xray"><b>${k.xray}</b><span>${k.quote}</span></a></li><li><a href="${t.book}?service=lab" data-book="lab"><b>${k.lab}</b><span>${k.quote}</span></a></li><li><a href="${ins}"><b>${k.ins}</b><span>${k.check}</span></a></li></ul>
+<p class="hsb-note">${k.note}</p>
+<a class="hs-find" href="${lang === 'es' ? '/es/medico-a-domicilio-cabo-san-lucas/#find' : '/home-doctor/#find'}" data-clara="hotel">${IC.pin}<span><b>${t.find[0]}</b><small>${t.find[1]}</small></span>${IC.go}</a>
+<ul class="hs-trust">${t.trust.map(([ic, b, s2, u]) => `<li><a href="${u}">${IC[ic]}<span><b>${b}</b><small>${s2}</small></span></a></li>`).join('')}</ul>
+<div class="hs-meta"><a class="hs-rate" href="${REVIEWS_URL}" target="_blank" rel="noopener">${IC.g}<b>${RATING}</b><span class="hs-stars" aria-hidden="true"><i style="width:${Math.round(+RATING / 5 * 100)}%"></i></span><span>${t.reviews}</span>${IC.go}</a>
+<p class="hs-loc">${IC.pin}<span>${t.addr} &middot; <span data-open-status><span class="open-dot" aria-hidden="true"></span><span class="st">${t.open}</span></span></span><a href="${MAPS}" target="_blank" rel="noopener">${t.dir}</a></p></div>
+<p class="hs-learn">${t.learnT}: ${t.learn.map(([u, n]) => `<a href="${u}">${n}</a>`).join(' &middot; ')}</p></div>
+<nav class="hs-bar" aria-label="${t.bar[0]}"><a href="${TEL}">${IC.phone}<span>${t.bar[1]}</span></a><a href="${wa(t)}" target="_blank" rel="noopener">${IC.wa}<span>${t.bar[2]}</span></a><button class="hs-bar-c" type="button" data-clara aria-label="${t.bar[5]}">${CLARA_IC}<span>${t.bar[4]}</span></button><a class="hs-bar-b" href="${t.book}" data-book="">${IC.cal}<span>${t.bar[3]}</span></a></nav>
+</section>`; };
+const heroA = (lang) => { const t = T[lang];
   const card = ([k, ic, name, cta, img, tag, short]) => { const iv = k === 'iv', href = iv ? t.ivUrl : `${t.book}?service=${k}`, il = iv || /-414\.webp$/.test(img), w = /-414\.webp$/.test(img) ? 414 : iv ? 480 : 640, h = w === 414 ? 414 : 480;
     return `<a class="hs-card${iv ? ' hs-card--iv' : ''}${k === 'video-consult' ? ' hs-card--video' : ''}" href="${href}" data-book="${iv ? '@iv' : k}"><span class="hs-ph"><img src="${img}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async">${il ? `<i class="hs-il" aria-hidden="true">${t.il}</i>` : ''}${tag ? `<i class="hs-tag">${tag}</i>` : ''}</span><span class="hs-ic">${IC[ic]}</span><b class="hs-cn">${name}</b><small class="hs-cp">${iv ? ivFromTxt(t) : usd(k)}</small><span class="hs-cta"><span class="hs-ct">${cta}</span><span class="hs-cs" aria-hidden="true">${short}</span>${IC.go}</span></a>`; };
   return `<section class="hs" aria-labelledby="h1">
@@ -130,7 +164,7 @@ const contact = (t) => { const [h, addr, hrs, call, listing] = t.contact;
 const ORDER = { en: ['hs', 'services', 'team', 'why', 'iv-list', 'hotel-care', 'insurance', 'areas', 'reviews', 'faq', 'more', 'location'],
   es: ['hs', 'precios', 'equipo', 'why', 'iv-list', 'hotel-care', 'seguros', 'pasos', 'reviews', 'faq', 'location'] };
 const kind = (s) => { const o = s.slice(0, s.indexOf('>') + 1), id = (o.match(/ id="([^"]+)"/) || [])[1], h2 = (s.match(/<h2[^>]*>([^<]*)/) || [])[1] || '';
-  if (/class="hs"/.test(o)) return 'hs'; if (id) return id;
+  if (/class="hs[ "]/.test(o)) return 'hs'; if (id) return id;
   if (/aria-labelledby="ar-t"/.test(o)) return 'areas'; if (/aria-labelledby="mo-t"/.test(o)) return 'more';
   if (/^(Frequently asked|Preguntas frecuentes)/.test(h2)) return 'faq'; if (/^Seguros/.test(h2)) return 'seguros'; if (/^Tres pasos/.test(h2)) return 'pasos';
   throw new Error('unknown section: ' + o + ' ' + h2); };
