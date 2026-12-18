@@ -968,8 +968,26 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
 
 // ---------- V29 local SEO: one clinic identity (tools/entity.mjs) on every live page ----------
 {
-  const { checkEntity } = await import('./entity.mjs');
+  const { checkEntity, missingSitemapPages } = await import('./entity.mjs');
   for (const { p, h } of live) { const b = checkEntity(h); ok(!b.length, p + ': clinic identity equals tools/entity.mjs (' + b.join('; ') + ')'); }
+  const dec = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&(?:[a-z]+|#\d+);/g, '_');
+  for (const { p, h } of live) { if (/name="robots" content="[^"]*noindex/.test(h)) continue; const d = (h.match(/<meta name="description" content="([^"]*)"/) || [, ''])[1]; ok(d && [...dec(d)].length <= 160, p + ': meta description 1-160 characters as read (' + [...dec(d)].length + ')'); }
+  const sm = missingSitemapPages(root);
+  ok(sm.paths.length >= 40 && !sm.missing.length, 'V30: every sitemap URL has a page file (' + sm.missing.join(', ') + ')');
+  // negative tests: the checker must catch each kind of identity drift (V30, kept on purpose)
+  const base = readFileSync(join(root, 'contact/index.html'), 'utf8');
+  const svc = readFileSync(join(root, 'home-doctor/index.html'), 'utf8');
+  for (const [what, page, a, b] of [
+    ['phone', base, '"telephone": "+526242261023"', '"telephone": "+526244095065"'],
+    ['postal code', base, '"postalCode": "23450"', '"postalCode": "23400"'],
+    ['hours', base, 'Mo-Su 09:00-23:00', 'Mo-Su 00:00-23:59'],
+    ['pin', base, '-109.9133287', '-109.91'],
+    ['tel link', base, 'href="tel:+526242261023"', 'href="tel:+526244095065"'],
+    ['WhatsApp link', base, 'https://wa.me/5216242261023', 'https://wa.me/5216244095065'],
+    ['other business', base, '</body>', 'RMC Pharmacy</body>'],
+    ['self rating', base, '"priceRange"', '"aggregateRating": {"ratingValue": 5}, "priceRange"'],
+    ['Service without provider', svc, '"provider":{"@id":"https://www.cabowalkinclinic.com/#clinic"},', ''],
+  ]) { ok(page.includes(a) && checkEntity(page.replace(a, () => b)).length > 0, 'V30 negative test: the identity check catches a changed ' + what); }
   for (const f of ['index.html', 'es/index.html']) ok(/"@type":"WebSite","@id":"https:\/\/www\.cabowalkinclinic\.com\/#website","url":"https:\/\/www\.cabowalkinclinic\.com\/","name":"Cabo Walk-In Clinic"[^<]*"publisher":\{"@id":"https:\/\/www\.cabowalkinclinic\.com\/#clinic"\}/.test(readFileSync(join(root, f), 'utf8')), f + ': WebSite node (site name) published by #clinic');
 }
 

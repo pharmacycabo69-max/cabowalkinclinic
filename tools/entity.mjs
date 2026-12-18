@@ -26,11 +26,20 @@ const blocks = (h) => [...h.matchAll(/<script type="application\/ld\+json">([\s\
 const nodes = (o, out = []) => { if (Array.isArray(o)) o.forEach((x) => nodes(x, out)); else if (o && typeof o === 'object') { out.push(o); Object.values(o).forEach((x) => nodes(x, out)); } return out; };
 const types = (n) => [].concat(n['@type'] || []);
 
+// Sitemap paths whose page file does not exist (a listed URL that would answer 404).
+export function missingSitemapPages(root) {
+  const paths = [...readFileSync(join(root, 'sitemap.xml'), 'utf8').matchAll(/<loc>https:\/\/www\.cabowalkinclinic\.com([^<]*)<\/loc>/g)].map((m) => m[1]);
+  return { paths, missing: paths.filter((p) => !existsSync(join(root, p, 'index.html'))) };
+}
+
 // Returns a list of problems for one page (empty = consistent).
 export function checkEntity(html) {
   const bad = [];
   const all = [];
-  for (const b of blocks(html)) { try { all.push(...nodes(JSON.parse(b))); } catch { bad.push('JSON-LD does not parse'); } }
+  const roots = []; // top-level nodes of each block (and of an @graph): these need their own provider
+  for (const b of blocks(html)) { try { const j = JSON.parse(b); all.push(...nodes(j)); for (const r of [].concat(j)) roots.push(...(r && r['@graph'] ? [].concat(r['@graph']) : [r])); } catch { bad.push('JSON-LD does not parse'); } }
+  // V30: a Service published on its own must name the clinic as provider (nested ones inside the clinic's catalog inherit it)
+  for (const r of roots) if (types(r).includes('Service') && !(r.provider && r.provider['@id'])) bad.push('Service "' + (r.name || '?') + '" without provider');
   const clinics = all.filter((n) => types(n).includes('MedicalClinic'));
   if (clinics.length !== 1) bad.push('expected one MedicalClinic node, found ' + clinics.length);
   for (const c of clinics) {
@@ -57,9 +66,10 @@ export function checkEntity(html) {
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
   const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-  const paths = [...readFileSync(join(root, 'sitemap.xml'), 'utf8').matchAll(/<loc>https:\/\/www\.cabowalkinclinic\.com([^<]*)<\/loc>/g)].map((m) => m[1]);
+  const { paths, missing } = missingSitemapPages(root);
   let n = 0;
-  for (const p of paths) { const f = join(root, p, 'index.html'); if (!existsSync(f)) continue; const b = checkEntity(readFileSync(f, 'utf8')); if (b.length) { n++; console.log(p, '\n  ' + b.join('\n  ')); } }
-  console.log(paths.length + ' sitemap pages, ' + n + ' with entity problems');
+  for (const p of missing) { n++; console.log(p, '\n  listed in sitemap.xml but there is no page file'); }
+  for (const p of paths) { if (missing.includes(p)) continue; const b = checkEntity(readFileSync(join(root, p, 'index.html'), 'utf8')); if (b.length) { n++; console.log(p, '\n  ' + b.join('\n  ')); } }
+  console.log(paths.length + ' sitemap pages, ' + n + ' with entity problems (' + missing.length + ' missing)');
   process.exit(n ? 1 : 0);
 }

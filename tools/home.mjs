@@ -170,8 +170,8 @@ const kind = (s) => { const o = s.slice(0, s.indexOf('>') + 1), id = (o.match(/ 
   if (/^(Frequently asked|Preguntas frecuentes)/.test(h2)) return 'faq'; if (/^Seguros/.test(h2)) return 'seguros'; if (/^Tres pasos/.test(h2)) return 'pasos';
   throw new Error('unknown section: ' + o + ' ' + h2); };
 const TITLE = { en: 'Cabo Walk-In Clinic | Doctors &amp; IV Therapy in Cabo San Lucas', es: 'Clínica médica en Cabo San Lucas | Cabo Walk-In Clinic' };
-const DESC = { en: `English-speaking doctors in Los Cabos: hotel &amp; home visits ${P('home-doctor')}, walk-in clinic ${P('clinic-consult')}, mobile IV from $${IVMIN}, X-ray and lab quotes. Cabo San Lucas &amp; San José del Cabo.`,
-  es: `Clínica médica sin cita en el centro de Cabo San Lucas, 9 AM a 11 PM. Consulta ${P('clinic-consult')} USD, médico a domicilio ${P('home-doctor')} y sueros IV desde $${IVMIN} en Cabo San Lucas y San José del Cabo.` };
+const DESC = { en: `English-speaking doctors: hotel &amp; home visits ${P('home-doctor')}, walk-in clinic ${P('clinic-consult')}, mobile IV from $${IVMIN}, X-ray and lab quotes. Cabo San Lucas &amp; San José del Cabo.`,
+  es: `Clínica médica sin cita en el centro de Cabo San Lucas, 9 AM a 11 PM. Consulta ${P('clinic-consult')} USD, médico a domicilio ${P('home-doctor')} y sueros IV desde $${IVMIN} en Los Cabos.` };
 const LD = { en: 'English-speaking doctors in Los Cabos: walk-in clinic in downtown Cabo San Lucas, hotel and home doctor visits, mobile IV therapy, and X-ray and lab coordination in Cabo San Lucas and San José del Cabo.',
   es: 'Médicos que hablan inglés y español en Los Cabos: clínica sin cita en el centro de Cabo San Lucas, médico a domicilio, sueros IV y coordinación de rayos X y laboratorio en Cabo San Lucas y San José del Cabo.' };
 const CSS = readFileSync(join(root, 'tools/home.css'), 'utf8').trim();

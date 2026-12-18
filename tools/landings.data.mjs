@@ -45,7 +45,7 @@ export const PAGES = [
   {
     path: '/urgent-care-near-me-cabo-san-lucas/', svc: 'clinic-consult', bookLabel: 'Book a clinic visit &middot; $99', stickyLabel: 'Book clinic visit &middot; $99',
     title: 'Urgent Care in Cabo San Lucas | Walk-In Clinic Visit $99',
-    desc: 'Urgent care near you in downtown Cabo San Lucas, open 9 AM to 11 PM every day. Walk in without an appointment for $99 USD, or a doctor visits your hotel for $189.',
+    desc: 'Urgent care near you in downtown Cabo San Lucas, open 9 AM–11 PM daily. Walk in without an appointment for $99 USD, or a doctor visits your hotel for $189.',
     eyebrow: 'Urgent care for non-emergencies',
     h1: 'Urgent care in Cabo San Lucas, <em>no appointment needed</em>',
     lead: 'Not a 911 emergency, but you would rather see a doctor than wait until you fly home? Walk in to our downtown clinic from 9 AM to 11 PM, or have an English-speaking doctor visit your hotel, villa or home.',
