@@ -8,6 +8,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reviews } from './reviews.mjs';
 import { FICHAS } from './drips.data.mjs';
+import { ENTITY } from './entity.mjs'; // V29: one clinic identity
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const S = JSON.parse(readFileSync(join(root, 'api/_catalog.json'), 'utf8')).services;
 const usd = (k) => `$${S[k].price} USD`;
@@ -174,6 +175,8 @@ const DESC = { en: `English-speaking doctors in Los Cabos: hotel &amp; home visi
 const LD = { en: 'English-speaking doctors in Los Cabos: walk-in clinic in downtown Cabo San Lucas, hotel and home doctor visits, mobile IV therapy, and X-ray and lab coordination in Cabo San Lucas and San José del Cabo.',
   es: 'Médicos que hablan inglés y español en Los Cabos: clínica sin cita en el centro de Cabo San Lucas, médico a domicilio, sueros IV y coordinación de rayos X y laboratorio en Cabo San Lucas y San José del Cabo.' };
 const CSS = readFileSync(join(root, 'tools/home.css'), 'utf8').trim();
+// V29: WebSite node (site name in Google), published by the one clinic entity. No SearchAction: the site has no search.
+const WEBSITE = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', '@id': ENTITY.websiteId, url: ENTITY.url, name: ENTITY.name, inLanguage: ['en', 'es'], publisher: { '@id': ENTITY.id } });
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) for (const [lang, f] of [['en', 'index.html'], ['es', 'es/index.html']]) {
   const t = T[lang]; let h = readFileSync(join(root, f), 'utf8').replace(/\r\n/g, '\n');
@@ -190,6 +193,8 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     .replace(/(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*/g, (_, x) => x + DESC[lang])
     .replace(/<title>[^<]*<\/title>/, () => `<title>${TITLE[lang]}</title>`).replace(/(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*/g, (_, x) => x + TITLE[lang])
     .replace(/("@type": \["MedicalClinic", "LocalBusiness"\], "@id": "https:\/\/www\.cabowalkinclinic\.com\/#clinic",[^\n]*?"description": ")[^"]*/, (_, x) => x + LD[lang])
+    .replace(/<script type="application\/ld\+json">\{"@context": ?"https:\/\/schema\.org", ?"@type": ?"WebSite"[^<]*<\/script>\n?/g, '')
+    .replace(/<script type="application\/ld\+json">\{"@context": "https:\/\/schema\.org", "@type": \["MedicalClinic"[^<]*<\/script>\n?/, (m) => m + (m.endsWith('\n') ? '' : '\n') + '<script type="application/ld+json">' + WEBSITE + '</script>\n')
     .replace(/<style id="hs-css">[\s\S]*?<\/style>\n?/, '').replace('</head>', () => `<style id="hs-css">\n${CSS}\n</style>\n</head>`)
     .replace(/<link rel="preload" as="image"[^>]*(arch-\d+|dr-kevin)[^>]*>\n?/g, '')
     .replace('</head>', () => '<link rel="preload" as="image" href="/images/home/arch-900.webp" media="(max-width:700px)" fetchpriority="high">\n<link rel="preload" as="image" href="/images/home/arch-1600.webp" media="(min-width:701px)" fetchpriority="high">\n</head>');

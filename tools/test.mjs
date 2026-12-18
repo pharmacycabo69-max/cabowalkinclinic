@@ -966,6 +966,13 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   ok(GQ.parseItems({ 'iv-hydration': 41 }).error && !GQ.quote({ 'iv-hydration': 30, 'iv-glow': 11 }).valid && GQ.parseItems({ 'iv-hydration': -1 }).error, 'V5 math: 41 people and negative quantities are rejected');
 }
 
+// ---------- V29 local SEO: one clinic identity (tools/entity.mjs) on every live page ----------
+{
+  const { checkEntity } = await import('./entity.mjs');
+  for (const { p, h } of live) { const b = checkEntity(h); ok(!b.length, p + ': clinic identity equals tools/entity.mjs (' + b.join('; ') + ')'); }
+  for (const f of ['index.html', 'es/index.html']) ok(/"@type":"WebSite","@id":"https:\/\/www\.cabowalkinclinic\.com\/#website","url":"https:\/\/www\.cabowalkinclinic\.com\/","name":"Cabo Walk-In Clinic"[^<]*"publisher":\{"@id":"https:\/\/www\.cabowalkinclinic\.com\/#clinic"\}/.test(readFileSync(join(root, f), 'utf8')), f + ': WebSite node (site name) published by #clinic');
+}
+
 // ---------- 12. 410 page ----------
 const gone = require('./gone.js'); r = mkRes(); gone({}, r);
 ok(r.statusCode === 410 && /no longer offered/.test(r.body), 'gone: answers 410 with a helpful page');
