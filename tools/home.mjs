@@ -36,7 +36,7 @@ const IC = {
 };
 const P = (k) => `$${S[k].price}`;
 const DRIPS = Object.keys(S).filter((k) => /^iv-/.test(k) && k !== 'iv-group' && S[k].payment === 'deposit' && FICHAS[k]);
-const REVIEWS_URL = 'https://maps.app.goo.gl/6KLir6R7JC4PyAMd6', RATING = '4.8', COUNT = 46; // public Maps listing, checked 2026-12-10 (test 1a2 guards it)
+const REVIEWS_URL = 'https://maps.app.goo.gl/6KLir6R7JC4PyAMd6', RATING = '4.8', COUNT = 47; // public Maps listing, checked 2026-12-18 (test 1a2 guards it)
 const IVMIN = Math.min(...DRIPS.map((k) => S[k].price));
 const T = {
   en: {

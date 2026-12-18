@@ -69,7 +69,7 @@ for (const { p, h } of live) {
 
 // ---------- 1a2. V13 Google rating = public Maps listing; FAQ structured data = visible FAQs ----------
 {
-  const RATING = '4.8', COUNT = 46; // public Google Maps listing, checked 2026-12-10: update both when the listing changes
+  const RATING = '4.8', COUNT = 47; // public Google Maps listing, checked 2026-12-18: update both when the listing changes
   for (const { p, h } of pages) {
     for (const m of h.matchAll(/<b>(\d\.\d)(?: &#9733;)?(?: Google)?<\/b>(?:<span>|<span><span[^>]*>[^<]*<\/span><small>)?(\d+) (?:Google reviews|reviews on Google|reviews from patients|rese(?:ñ|&ntilde;)as)/g))
       ok(m[1] === RATING && +m[2] === COUNT, `${p}: Google rating ${m[1]}/${m[2]} matches the public listing (${RATING}/${COUNT})`);

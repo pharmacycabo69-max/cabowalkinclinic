@@ -2,7 +2,7 @@
 // Only reviews read on the public Maps listing on 2026-12-10, all 5 stars. No dates: the listing only shows approximate ones.
 // Spanish pages show Google's own translation and say so. Excerpts are shortened with an ellipsis, never reworded.
 import { readFileSync } from 'node:fs';
-const MAPS = 'https://maps.app.goo.gl/6KLir6R7JC4PyAMd6', RATING = '4.8', COUNT = 46; // test.mjs checks both
+const MAPS = 'https://maps.app.goo.gl/6KLir6R7JC4PyAMd6', RATING = '4.8', COUNT = 47; // test.mjs checks both
 const R = {
   rachael: { who: 'Rachael R.', en: ['House call', 'Saw Dr. Kevin in our home (for a reasonable price). What a great experience! Was incredibly kind, helpful and patient!'], es: ['Visita a domicilio', 'El Dr. Kevin nos visitó en casa (a un precio razonable). ¡Fue una experiencia fantástica! Fue increíblemente amable, atento y paciente.'] },
   estefany: { who: 'Estefany N.', en: ['Clinic visit', 'The medical team was kind, attentive, and thorough throughout my visit. They made me feel comfortable, explained everything clearly&hellip;'], es: ['Consulta en clínica', 'El equipo médico fue amable, atento y minucioso durante toda mi visita. Me hicieron sentir cómoda, me explicaron todo con claridad&hellip;'] },
