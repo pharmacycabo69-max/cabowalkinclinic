@@ -2737,6 +2737,21 @@
       "permanent": true
     },
     {
+      "source": "/iv-therapy-at-my-resort-cabo-mobile-medical/",
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/iv-drip-walk-in-clinic-cabo-san-lucas/",
+      "destination": "/iv-therapy/",
+      "permanent": true
+    },
+    {
+      "source": "/ear-infection-treatment-cabo-san-lucas/",
+      "destination": "/sinus-infection-treatment-cabo/",
+      "permanent": true
+    },
+    {
       "source": "/iv-therapy/flu-rescue/",
       "destination": "/iv-therapy/",
       "permanent": true

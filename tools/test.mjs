@@ -972,6 +972,16 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   for (const { p, h } of live) { const b = checkEntity(h); ok(!b.length, p + ': clinic identity equals tools/entity.mjs (' + b.join('; ') + ')'); }
   const dec = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&(?:[a-z]+|#\d+);/g, '_');
   for (const { p, h } of live) { if (/name="robots" content="[^"]*noindex/.test(h)) continue; const d = (h.match(/<meta name="description" content="([^"]*)"/) || [, ''])[1]; ok(d && [...dec(d)].length <= 160, p + ': meta description 1-160 characters as read (' + [...dec(d)].length + ')'); }
+  // V30 migration: one hop from a legacy www URL to a live page; legacy URLs found answering 404 in production (2026-12-18)
+  const rsrc = new Set(vercel.redirects.filter((r) => !r.has).map((r) => r.source));
+  const gone = new Set((vercel.rewrites || []).filter((r) => r.destination === '/api/gone').map((r) => r.source));
+  for (const r of vercel.redirects.filter((r) => !r.has)) {
+    const d = r.destination.split(/[?#]/)[0];
+    if (/^https?:/.test(d)) continue;
+    ok(!rsrc.has(d) && !gone.has(d), 'V30: ' + r.source + ' redirects in one hop (not to another redirect or a 410)');
+    if (d.endsWith('/') && !/[:*]/.test(d)) ok(existsSync(join(root, d, 'index.html')), 'V30: ' + r.source + ' redirects to a page that exists (' + d + ')');
+  }
+  for (const [s, d] of [['/iv-therapy-at-my-resort-cabo-mobile-medical/', '/iv-therapy/'], ['/iv-drip-walk-in-clinic-cabo-san-lucas/', '/iv-therapy/'], ['/ear-infection-treatment-cabo-san-lucas/', '/sinus-infection-treatment-cabo/']]) ok(vercel.redirects.some((r) => r.source === s && r.destination === d && r.permanent === true), 'V30: legacy ' + s + ' → ' + d + ' (308)');
   const sm = missingSitemapPages(root);
   ok(sm.paths.length >= 40 && !sm.missing.length, 'V30: every sitemap URL has a page file (' + sm.missing.join(', ') + ')');
   // negative tests: the checker must catch each kind of identity drift (V30, kept on purpose)
