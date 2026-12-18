@@ -282,3 +282,12 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Home EN/ES carry a `WebSite` node (`#website`, publisher `#clinic`) from `home.mjs`; no SearchAction (the site has no search).
 - Windows checkouts: `site.v3.css` must keep the line endings it had when the bundle name was computed. With `core.autocrlf` false, `chrome.mjs` renames the bundle (same content, other hash). If only the bundle name changes, revert it.
 - Strategy deliverables (keyword map, GBP, hotels, competitors, authority, 90 days) live in `.private/v29-local-seo/`. They are proposals; nothing there is approved copy.
+
+## V30 (2026-12-18) — local search, Maps, AI visibility (branch `dev/v30-growth`, stacked on V29 c450229)
+- Meta descriptions: at most 160 characters (decoded) on every indexable page; test guard. Fix them in the generators too (`home.mjs`, `doctor.mjs`, `landings.data.mjs`, data in `es.mjs`; never run `es.mjs`).
+- `entity.mjs` also reports sitemap pages that are missing and root `Service` nodes without `provider` (`#clinic`); negative identity tests in `test.mjs` must keep failing on bad fixtures.
+- Redirects: every non-`has` redirect is one hop to an existing page (test guard). Legacy 404s with an equivalent page get a direct 308; 410s stay.
+- Contextual links: `/urgent-care-near-me-cabo-san-lucas/` from 8+ pages and `/tourist-medical-clinic-cabo-san-lucas/` from 4+ (test guard). Urgent-care copy says illness and minor injuries; never present the clinic as a hospital.
+- GSC: "iv therapy cabo" position ~2 was apex-home data from 17 Sep–13 Oct 2026 only (zero since). The 17 Oct–28 Nov hole is the site-wide removal; clean 28-vs-28 comparisons start 2027-01-05. Never quote a GSC position as a Maps position or move it between keywords.
+- Google rating on the public listing 2026-12-18: 4.8 from 47 reviews (`COUNT` in `home.mjs`, `reviews.mjs`, `test.mjs`; text in `doctor.mjs`, `landing.mjs`, and by hand in `/about/`, `/book/`, `/es/reservar/`).
+- Report and working files (keywords, legacy URLs, local grid, AI visibility, authority, GBP second audit): `.private/v30-growth/V30-SEO-MAPS-AI-PATIENT-GROWTH.md`.
