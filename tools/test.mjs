@@ -3,6 +3,7 @@
 // not that the external services are configured (see docs/V6_TEST_RESULTS.md).
 // usage: node tools/test.mjs
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
+const ADS = await import('./adsprivacy.mjs');
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -184,7 +185,7 @@ ok(vercel.redirects.some(r => r.source === '/x-ray-imaging-cabo/' && r.destinati
 }
 
 // ---------- 5. tracking + tags ----------
-const track = readFileSync(join(root, 'assets/shared/track.v6.js'), 'utf8');
+const track = readFileSync(join(root, 'assets/shared/track.v7.js'), 'utf8');
 ok(/link_url:h\.split\('\?'\)\[0\]/.test(track), 'track.v4 strips WhatsApp ?text= from analytics');
 ok(/delete extra\.service/.test(track) && /ev\('booking_start',\{\}\)/.test(track), 'track.v4 never sends the service (study/treatment) to analytics or ads');
 ok(/'organic\/google'/.test(track) && /'ai\/'\+rh/.test(track) && /new URL\(document\.referrer\)\.hostname/.test(track) && /!Object\.keys\(got\)\.length&&!old\.t/.test(track) && !/document\.referrer\.slice|ref:document\.referrer/.test(track), 'track.v5 keeps only the referrer class (organic / ai / referral host), never the full referrer URL, and never overrides UTMs');
@@ -192,7 +193,7 @@ ok(existsSync(join(root, 'assets/shared/track.v4.js')), 'track.v4 kept for cache
 ok(/var e = \{\}; if \(extra && extra\.value\)/.test(wiz) && !/bot_answer_' \+/.test(wiz), 'wizard and bot send no service or topic to analytics');
 for (const { p, h } of live) {
   ok(/AW-16881895258/.test(h), `${p}: Google Ads tag present`);
-  ok(/\/assets\/shared\/track.v6.js/.test(h), `${p}: conversion tracking script present`);
+  ok(/\/assets\/shared\/track.v7.js/.test(h), `${p}: conversion tracking script present`);
   ok(!/track\.v[23]\.js|book\.v([89]|1[0-6])\.js|site\.v[2-4]\.js/.test(h), `${p}: no stale asset versions`);
   if (/data-book/.test(h)) ok(/\/assets\/book\/book.v18.js/.test(h), `${p}: booking wizard v18 loaded`);
   ok(!/\b5 PM\b|5:00 PM|09:00-17:00|9:00 a 17:00/.test(h), `${p}: hours are 9:00-23:00 (owner 2026-11-29)`);
@@ -726,11 +727,16 @@ for (const { p, h } of live) {
   const t = text(main(h));
   const bad = t.match(/(?<!guarantee\s+access\s+to\s+)\bany\s+hotel\b|\bevery hotel\b|all hotels in|deliver (it|them|your \w+) to your hotel|our (ground )?ambulances?\b|we dispatch (a |the )?ground ambulance|arrival window, even at|triage instantly|Online bookings take a 50%|Reserve with a 50% deposit|50% deposit online|booked online take a 50%|held with a 50% card deposit|pay deposit\b|apartarse con un anticipo|o paga el anticipo/i);
   ok(!bad, `${p}: V14 forbidden wording "${bad && bad[0]}"`);
-  ok(/gtag\('set',\{page_location:cwcU\(location\.href\),page_referrer:cwcU\(document\.referrer\)\}\);gtag\('config','AW-16881895258'\)/.test(h) && !/gtag\('config','AW-16881895258'\);[\s\S]*gtag\('set',\{page_location/.test(h), `${p}: Ads tag gets a sanitized page URL (no folio, service or other query values)`);
+  ok(h.includes(ADS.SNIPPET) && !/gtag\('config','AW-16881895258'\);[\s\S]*gtag\('set',\{/.test(h), `${p}: Ads tag is the V30.1 snippet (constant title, filtered path and query) set before config`);
 }
 {
-  const cw = (live.find(x => x.p === '/').h.match(/function cwcU[\s\S]*?\}catch\(e\)\{return ''\}\}/) || [''])[0];
-  const cwcU = new Function(cw + '; return cwcU;')();
+  const cw = (live.find(x => x.p === '/').h.match(/function cwcP[\s\S]*?\}catch\(e\)\{return ''\}\}/) || [''])[0];
+  const cwcU = new Function(cw + '; return cwcU;')(), cwcP = new Function(cw + '; return cwcP;')();
+  // V30.1: symptom/condition pages never reach Google Ads by path or title; commercial pages keep their path
+  ok(['/uti-treatment-cabo-san-lucas/', '/fever-treatment-cabo-san-lucas/', '/food-poisoning-doctor-cabo/', '/sinus-infection-treatment-cabo/', '/sunburn-heat-exhaustion-treatment-cabo/', '/geriatric-care/', '/nurse-care/', '/post-op-nursing-care-cabo/', '/lab-tests/', '/radiology-x-ray-cabo-san-lucas/', '/insurance-billing-cabo/', '/conditions/', '/es/sintomas/', '/hangover-iv-drip-cabo-san-lucas/', '/iv-therapy/nad-plus/', '/new-page/'].every((x) => cwcP(x) === '/'), 'V30.1 Ads privacy: symptom, condition, nursing, diagnostics, insurance, drip-detail and unknown pages report "/"');
+  ok(['/', '/es/', '/home-doctor/', '/iv-therapy/', '/walk-in-clinic-doctor-cabo-san-lucas/', '/urgent-care-near-me-cabo-san-lucas/', '/book/', '/thanks/', '/es/sueros-iv-cabo/', '/es/reservar/'].every((x) => cwcP(x) === x), 'V30.1 Ads privacy: commercial pages keep their path (landing attribution still works)');
+  ok(cwcU('https://www.cabowalkinclinic.com/uti-treatment-cabo-san-lucas/?gclid=G1') === 'https://www.cabowalkinclinic.com/?gclid=G1' && cwcU('https://www.google.com/search?q=uti+cabo') === 'https://www.google.com/' && cwcU('https://cabowalkinclinic-git-dev-x.vercel.app/fever-treatment-cabo-san-lucas/') === 'https://cabowalkinclinic-git-dev-x.vercel.app/', 'V30.1 Ads privacy: the click id survives; other sites keep only their origin; previews filtered too');
+  ok(/page_title:'Cabo Walk-In Clinic'/.test(ADS.SNIPPET) && /cwcP\(location\.pathname\)/.test(track) && !/fbq|facebook/.test(track.replace(/\/\*[\s\S]*?\*\//g, '')), 'V30.1 Ads privacy: constant page title; events use the filtered path; no Meta pixel call');
   ok(cwcU('https://www.cabowalkinclinic.com/thanks/?ref=CWC-ABC123&gclid=G1') === 'https://www.cabowalkinclinic.com/thanks/?gclid=G1', 'gtag URL filter drops the folio and keeps the click id');
   ok(cwcU('https://www.cabowalkinclinic.com/book/?service=lab&utm_source=x') === 'https://www.cabowalkinclinic.com/book/?utm_source=x', 'gtag URL filter drops the service');
 }
@@ -947,7 +953,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   else ok((home.match(/class="hs-card[ "]/g) || []).length === 4 && /hs-cards\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(home), 'V28: home shows 4 service cards in a 2×2 grid on phones');
   if (!/class="hs hsb"/.test(home)) ok(/class="hs-card hs-card--video"[^>]*><span class="hs-ph"><img src="\/images\/home\/card-video-414\.webp"[^>]*><i class="hs-il"[^>]*>Illustration<\/i>/.test(home) && /<img src="\/images\/home\/card-hotel-visit-414\.webp"[^>]*><i class="hs-il"[^>]*>Illustration<\/i>/.test(home), 'V28.1: illustrative photos with people (hotel visit, video) carry the Illustration label');
   // /thanks/ verified by the server; track v6 QA switch; success_url carries the session id
-  const th = rd('thanks'), tk = readFileSync(join(root, 'assets/shared/track.v6.js'), 'utf8');
+  const th = rd('thanks'), tk = readFileSync(join(root, 'assets/shared/track.v7.js'), 'utf8');
   ok(/\/api\/pay-status\?ref=/.test(th) && ['checking', 'paid', 'pending', 'none'].every((s) => th.includes('data-st="' + s + '"')) && /cwc_paid_refs/.test(th), '/thanks/: shows "paid" only after /api/pay-status confirms it, once per folio');
   ok(/cwc_qa=1/.test(tk) && /location\.hostname!=='www\.cabowalkinclinic\.com'/.test(tk) && !/thanks/.test(tk.replace(/\/\*[\s\S]*?\*\//g, '')), 'track.v6: QA mode off production, no route-based booking_paid');
   for (const f of ['api/checkout.js', 'api/group-deposit.js']) ok(/&sid=\{CHECKOUT_SESSION_ID\}/.test(readFileSync(join(root, f), 'utf8')), f + ': success_url carries the Stripe session id for /thanks/');
