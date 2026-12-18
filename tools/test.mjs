@@ -982,6 +982,12 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
     if (d.endsWith('/') && !/[:*]/.test(d)) ok(existsSync(join(root, d, 'index.html')), 'V30: ' + r.source + ' redirects to a page that exists (' + d + ')');
   }
   for (const [s, d] of [['/iv-therapy-at-my-resort-cabo-mobile-medical/', '/iv-therapy/'], ['/iv-drip-walk-in-clinic-cabo-san-lucas/', '/iv-therapy/'], ['/ear-infection-treatment-cabo-san-lucas/', '/sinus-infection-treatment-cabo/']]) ok(vercel.redirects.some((r) => r.source === s && r.destination === d && r.permanent === true), 'V30: legacy ' + s + ' → ' + d + ' (308)');
+  // V30 contextual links (from the content, not the menu or footer)
+  for (const [t, min] of [['/urgent-care-near-me-cabo-san-lucas/', 8], ['/tourist-medical-clinic-cabo-san-lucas/', 4]]) {
+    const from = live.filter(({ p, h }) => p !== t && main(h).includes('href="' + t + '"')).length;
+    ok(from >= min, 'V30: ' + t + ' is linked from the content of ' + from + ' pages (min ' + min + ')');
+  }
+  ok(!/We dispatch throughout/.test(readFileSync(join(root, 'after-hours-weekend-doctor-cabo/index.html'), 'utf8')), 'V30: after-hours page says we visit, not "we dispatch"');
   const sm = missingSitemapPages(root);
   ok(sm.paths.length >= 40 && !sm.missing.length, 'V30: every sitemap URL has a page file (' + sm.missing.join(', ') + ')');
   // negative tests: the checker must catch each kind of identity drift (V30, kept on purpose)
