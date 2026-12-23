@@ -1013,6 +1013,32 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   for (const f of ['index.html', 'es/index.html']) ok(/"@type":"WebSite","@id":"https:\/\/www\.cabowalkinclinic\.com\/#website","url":"https:\/\/www\.cabowalkinclinic\.com\/","name":"Cabo Walk-In Clinic"[^<]*"publisher":\{"@id":"https:\/\/www\.cabowalkinclinic\.com\/#clinic"\}/.test(readFileSync(join(root, f), 'utf8')), f + ': WebSite node (site name) published by #clinic');
 }
 
+// ---------- 11b. V32: safe wording, Service schema, links to pages Google has not indexed, guide drafts ----------
+{
+  const { SERVICES, CRUMBS, serviceLd } = await import('./schema.mjs');
+  for (const p of Object.keys(SERVICES)) ok(readFileSync(join(root, p, 'index.html'), 'utf8').includes('<script type="application/ld+json">' + serviceLd(p) + '</script>'), 'V32: ' + p + ' Service schema equals the catalog (node tools/schema.mjs)');
+  for (const [p, n] of Object.entries(CRUMBS)) ok(readFileSync(join(root, p, 'index.html'), 'utf8').includes('"position": 2, "name": "' + n + '"'), 'V32: ' + p + ' breadcrumb name');
+  const BAD = /notoriously expensive|eye-watering|fraction of that|we(?:'|\u2019|&#8217;)ll prioritize|before you (?:even )?reach land|We arrange ambulance|repatriation coordination|We transport you|we will coordinate everything|\$25,000|\$250,000|We handle the flight logistics|severe dehydration: IV therapy|with (?:medical )?codes|fit-to-fly sign-off|costs you a day, not|Insurance Accepted in Cabo|we reply right away|Every clinician is bilingual/i;
+  for (const { p, h } of live) ok(!BAD.test(h), 'V32: ' + p + ' no unverified transport, price-comparison, coverage or speed claims' + (BAD.test(h) ? ' (' + h.match(BAD)[0] + ')' : ''));
+  const amb = readFileSync(join(root, 'ambulance-medical-transport-cabo/index.html'), 'utf8');
+  ok(/href="tel:911"/.test(main(amb)) && /Do you have your own ambulances\?<\/summary><p>No\./.test(amb) && !/0C1597E6/.test(amb), 'V32: transport page sends emergencies to 911, says we have no ambulances, no AI facade photo');
+  ok(/<div class="ctas"[^>]*><a class="btn btn--call"[^>]*href="tel:911"/.test(readFileSync(join(root, 'emergency-care-cabo/index.html'), 'utf8')), 'V32: the first button on the emergency page calls 911');
+  // These pages keep links from the content of other pages.
+  for (const [t, min] of [['/video-doctor-consultation/', 10], ['/fever-treatment-cabo-san-lucas/', 7], ['/sinus-infection-treatment-cabo/', 6], ['/uti-treatment-cabo-san-lucas/', 6], ['/sunburn-heat-exhaustion-treatment-cabo/', 6], ['/iv-therapy/glow/', 8], ['/iv-therapy/athletic-recovery/', 8], ['/iv-therapy/total-wellness/', 8], ['/immune-boost-iv-drip-los-cabos/', 8], ['/contact/', 2]]) {
+    const from = live.filter(({ p, h }) => p !== t && main(h).includes('href="' + t + '"')).length;
+    ok(from >= min, 'V32: ' + t + ' is linked from the content of ' + from + ' pages (min ' + min + ')');
+  }
+  // guide drafts: built from the catalog, noindex, marked as pending review, never served
+  const { guides } = await import('./guides.data.mjs'); const { render, GUIDE_PRICES, REVIEW } = await import('./guides.mjs');
+  const shell = readFileSync(join(root, 'medical-concierge-cabo/index.html'), 'utf8');
+  for (const g of guides(GUIDE_PRICES)) {
+    const d = render(g, shell);
+    ok(/noindex, nofollow/.test(d) && (REVIEW[g.slug] || (/Medical review: pending/.test(d) && !/reviewedBy/.test(d))) && g.title.length <= 60 && g.desc.length <= 160, 'V32 draft ' + g.slug + ': noindex, no invented reviewer, title and description length');
+    ok(!existsSync(join(root, 'guides', g.slug)) || !!REVIEW[g.slug], 'V32 draft ' + g.slug + ': not served without a named medical review');
+    for (const u of [...main(d).matchAll(/href="(\/[^"#?]*)/g)].map((m) => m[1])) ok(existsSync(join(root, u, 'index.html')), 'V32 draft ' + g.slug + ': link ' + u + ' exists');
+  }
+}
+
 // ---------- 12. 410 page ----------
 const gone = require('./gone.js'); r = mkRes(); gone({}, r);
 ok(r.statusCode === 410 && /no longer offered/.test(r.body), 'gone: answers 410 with a helpful page');

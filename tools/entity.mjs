@@ -58,7 +58,7 @@ export function checkEntity(html) {
   }
   for (const n of all) if (n.provider && n.provider['@id'] && n.provider['@id'] !== ENTITY.id) bad.push('Service provider ' + n.provider['@id']);
   for (const n of all.filter((x) => types(x).includes('WebSite'))) if (n['@id'] !== ENTITY.websiteId || n.url !== ENTITY.url || n.name !== ENTITY.name || (n.publisher || {})['@id'] !== ENTITY.id) bad.push('WebSite node differs from the entity');
-  for (const m of html.matchAll(/href="tel:([^"]*)"/g)) if (m[1] !== ENTITY.telephone) bad.push('tel link ' + m[1]);
+  for (const m of html.matchAll(/href="tel:([^"]*)"/g)) if (m[1] !== ENTITY.telephone && m[1] !== '911') bad.push('tel link ' + m[1]);
   for (const m of html.matchAll(/href="https:\/\/(?:wa\.me|api\.whatsapp\.com\/send\?phone=)\/?(\d+)/g)) if (m[1] !== ENTITY.whatsapp) bad.push('WhatsApp link ' + m[1]);
   if (OTHER_BRANDS.test(html)) bad.push('names another business (' + html.match(OTHER_BRANDS)[0] + ')');
   return bad;
