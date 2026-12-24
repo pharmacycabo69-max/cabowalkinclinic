@@ -298,7 +298,7 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Home (EN/ES): the hero lead names mobile IV therapy and the IV card says "At your hotel, villa or our clinic". Card order unchanged (doctor, clinic, IV).
 
 ## V32 (2026-12-22) — medical SEO: safe wording, schema, links, guide drafts (branch `dev/v32-seo`, on top of `dev/v30.1`)
-- `main` was still V28.1 on this date: V2 home B, V29, V30, V30.1 and V32 wait for the owner's approval.
+- Published 2026-12-24 with the owner's approval, together with V2 SEO, V29, V30 and V30.1 (restore tag `pre-v32` = c9ce467). The home keeps the photo cards: `home.mjs` builds variant A by default; the compact chooser (B) is not approved.
 - **Generator order:** `landing` → `doctor` → `iv` → `home` → `schema` → `chrome` → `sitemap` → `test`. `tools/schema.mjs` owns the Service JSON-LD of walk-in, urgent care, English-speaking doctor and video, and six breadcrumb names. On Linux `chrome.mjs` renames the CSS bundle (same bytes): revert the name.
 - `/emergency-care-cabo/` answers "911, hospital or clinic?"; urgent care keeps the "urgent care" searches. `/ambulance-medical-transport-cabo/` is information only: we have no ambulances and sell no flights, no transport prices or coverage amounts. `tel:911` is allowed by `entity.mjs`.
 - Cruise, airport, after-hours and food-poisoning pages lost promises (ship price comparisons, priority, fit-to-fly sign-off, quick recovery). No new clinical advice was added. Fit-to-fly documents need the owner's confirmation. Test section 11b.

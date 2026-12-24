@@ -103,8 +103,8 @@ const ivFromTxt = (t) => `${t.from} $${IVMIN} USD`;
 const wa = (t) => `https://wa.me/5216242261023?text=${encodeURIComponent(t.wa)}`;
 const TEL = 'tel:+526242261023';
 
-// V2: HOME_VARIANT=A rebuilds the previous first screen (photo cards); B (default) is the compact chooser.
-export const VARIANT = process.env.HOME_VARIANT === 'A' ? 'A' : 'B';
+// The owner chose to keep the photo cards (A, 2026-12-24). HOME_VARIANT=B rebuilds the compact chooser of V2, which is not approved.
+export const VARIANT = process.env.HOME_VARIANT === 'B' ? 'B' : 'A';
 export const hero = (lang) => (VARIANT === 'A' ? heroA(lang) : heroB(lang));
 const heroB = (lang) => { const t = T[lang], k = t.pk, ins = lang === 'es' ? '/es/seguros-medicos-internacionales-cabo/' : '/insurance-billing-cabo/';
   const opt = ([key, ic, name, sub]) => { const iv = key === 'iv', href = iv ? t.ivUrl : `${t.book}?service=${key}`;
