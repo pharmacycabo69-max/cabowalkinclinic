@@ -1,5 +1,5 @@
-// V32: Medical Travel Guide, five DRAFTS. Nothing here is published: tools/guides.mjs writes _drafts/guides/, which is
-// never deployed. A guide may go live only after a named physician reviews it and the owner approves it.
+// Medical Travel Guide. tools/guides.mjs publishes a guide only when a named physician is in its REVIEW list; the rest go to
+// _drafts/guides/, which is never deployed. Any change to the clinical text needs a new review.
 // p = prices from api/_catalog.json (never type a price here). Sources are official pages; "checked" is when they were read.
 export const CHECKED = '2026-12-22';
 const SRC = {
@@ -58,11 +58,11 @@ export const guides = (p) => [
   },
   {
     slug: 'doctor-visit-cost-cabo', keyword: 'how much does a doctor cost in Cabo', review: 'light',
-    title: 'How Much Does a Doctor Cost in Cabo? 2026 USD Prices', h1: 'How much does a doctor cost in Cabo?',
+    title: 'How Much Does a Doctor Cost in Cabo? Prices in USD', h1: 'How much does a doctor cost in Cabo?',
     desc: `Doctor prices at our Cabo San Lucas clinic in USD, tax included: video $${p.video}, clinic $${p.clinic}, hotel visit $${p.home}. What is included, what is extra, how to pay.`,
     lead: `At Cabo Walk-In Clinic, a doctor costs $${p.clinic} at the clinic, $${p.home} at your hotel or home, and $${p.video} by video. All prices are in US dollars with tax included. Other providers set their own prices.`,
     sections: [
-      ['Our prices', `<table class="gd-t"><thead><tr><th>Visit</th><th>Price</th><th>How you pay</th></tr></thead><tbody><tr><td><a href="/walk-in-clinic-doctor-cabo-san-lucas/">Walk-in clinic</a></td><td>$${p.clinic}</td><td>At the clinic, or by card if you book online</td></tr><tr><td>${HOME}Hotel, villa or home${END}</td><td>$${p.home}</td><td>By card when you book online</td></tr><tr><td><a href="/video-doctor-consultation/">Video</a></td><td>$${p.video}</td><td>Never charged online; the team tells you how to pay</td></tr></tbody></table><p>The price of a hotel visit is the same in Cabo San Lucas, the Tourist Corridor and San Jos&eacute; del Cabo.</p>`],
+      ['Our prices', `<table class="gd-t"><thead><tr><th>Visit</th><th>Price</th><th>How you pay</th></tr></thead><tbody><tr><td><a href="/walk-in-clinic-doctor-cabo-san-lucas/">Walk-in clinic</a></td><td>$${p.clinic}</td><td>At the clinic, or by card if you book online</td></tr><tr><td>${HOME}Hotel, villa or home${END}</td><td>$${p.home}</td><td>By card when you book online</td></tr><tr><td><a href="/video-doctor-consultation/">Video</a></td><td>$${p.video}</td><td>Never charged online; the team tells you how to pay</td></tr></tbody></table>`],
       ['What the price includes', '<ul><li>The doctor&rsquo;s consultation</li><li>An exam, for visits in person</li><li>The plan explained in English or Spanish</li><li>A prescription, if the doctor considers it necessary</li><li>An itemized invoice</li></ul>'],
       ['What costs extra', '<p>Medicines, supplies, lab tests, X-rays and nursing care are not included. We quote them before doing anything. Specialists, hospitals and ambulances are independent and send their own bills.</p>'],
       ['Three examples', `<ul><li><b>Two people, both seen at the clinic:</b> 2 &times; $${p.clinic} = $${2 * p.clinic}.</li><li><b>One person seen at a resort:</b> $${p.home}, if the resort lets the doctor in.</li><li><b>A video visit first, then the clinic:</b> $${p.video} + $${p.clinic} = $${p.video + p.clinic}. If you already think you need an exam, go straight to the clinic.</li></ul>`],
@@ -72,11 +72,10 @@ export const guides = (p) => [
     faqs: [
       ['Is a tip expected?', 'No. When you pay by card online, a tip is offered as an option and you can choose zero.'],
       ['Will my insurance pay?', 'US and Canada insurance is subject to verification. You get an itemized invoice to send to your insurer, which decides whether to reimburse you.'],
-      ['Do you charge more at night?', 'OWNER TO CONFIRM: the published house-call price does not mention a night surcharge.'],
     ],
     links: [['Insurance and billing', '/insurance-billing-cabo/'], ['IV therapy prices', '/iv-therapy/']],
     sources: ['cdcIns'],
-    check: ['Owner: night price', 'Owner: two people seen in the same hotel visit, one price or two?', 'Update the year in the title when prices are reviewed'],
+    check: ['Owner: night price (not published)', 'Owner: two people seen in the same hotel visit, one price or two? (not published)'],
   },
   {
     slug: 'iv-hydration-cabo-hotel-or-clinic', keyword: 'where to get IV hydration in Cabo', review: 'full',

@@ -938,7 +938,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
     ok(!miss.length, 'V28.1: every page has the menu panel (4 bookable services at catalog prices, hotel finder, Clara, Book Now, open status) and keeps every previous menu link' + (miss.length ? ': ' + miss.slice(0, 4).join(', ') : ''));
     const linked = new Set(); for (const { h } of live) for (const m of h.matchAll(/href="(\/[^"#?]*)/g)) linked.add(m[1]);
     const orphan = live.map(({ p }) => p).filter((p) => p !== '/thanks/' && !linked.has(p)); ok(!orphan.length, 'V28.1: every live page is linked from some page (' + orphan.join(', ') + ')');
-    const enMenu = (rd('').match(/<div class="mm" id="mm"[\s\S]*?<\/header>/) || [''])[0]; const notInMenu = live.map(({ p }) => p).filter((p) => !/^\/es\//.test(p) && !['/thanks/', '/privacy-policy/', '/terms-of-service/', '/medical-disclaimer/', '/book/', '/'].includes(p) && !enMenu.includes('href="' + p + '"') && !enMenu.includes('href="' + p + '#'));
+    const enMenu = (rd('').match(/<div class="mm" id="mm"[\s\S]*?<\/header>/) || [''])[0]; const notInMenu = live.map(({ p }) => p).filter((p) => !/^\/(es|guides)\//.test(p) && !['/thanks/', '/privacy-policy/', '/terms-of-service/', '/medical-disclaimer/', '/book/', '/'].includes(p) && !enMenu.includes('href="' + p + '"') && !enMenu.includes('href="' + p + '#'));
     ok(!notInMenu.length, 'V28.1: the English menu reaches every English service and guide page (' + notInMenu.join(', ') + ')'); }
   ok(/var qOnly = !!\(S\.quote && o\.m\), cardOk = !qOnly/.test(wz) && /if \(qOnly\) \{\n\s+b = '<button class="cwcb-bt cwcb-p" type="button" data-req'/.test(wz), 'V28: a quote-first place sends a request, never a card payment');
   ok(/QUOTE FIRST \(travel, price, time, access\)/.test(wz), 'V28: the team sees QUOTE FIRST in the location of a quote-first request');
@@ -1028,13 +1028,15 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
     const from = live.filter(({ p, h }) => p !== t && main(h).includes('href="' + t + '"')).length;
     ok(from >= min, 'V32: ' + t + ' is linked from the content of ' + from + ' pages (min ' + min + ')');
   }
-  // guide drafts: built from the catalog, noindex, marked as pending review, never served
-  const { guides } = await import('./guides.data.mjs'); const { render, GUIDE_PRICES, REVIEW } = await import('./guides.mjs');
+  // guides: built from the catalog; published only with a named medical review, otherwise a noindex draft
+  const { guides } = await import('./guides.data.mjs'); const { render, GUIDE_PRICES, REVIEW, LINKS } = await import('./guides.mjs');
   const shell = readFileSync(join(root, 'medical-concierge-cabo/index.html'), 'utf8');
   for (const g of guides(GUIDE_PRICES)) {
     const d = render(g, shell);
-    ok(/noindex, nofollow/.test(d) && (REVIEW[g.slug] || (/Medical review: pending/.test(d) && !/reviewedBy/.test(d))) && g.title.length <= 60 && g.desc.length <= 160, 'V32 draft ' + g.slug + ': noindex, no invented reviewer, title and description length');
-    ok(!existsSync(join(root, 'guides', g.slug)) || !!REVIEW[g.slug], 'V32 draft ' + g.slug + ': not served without a named medical review');
+    const rv = REVIEW[g.slug];
+    ok((rv ? /index, follow/.test(d) && !/noindex|DRAFT|review: pending|OWNER/.test(d) && d.includes('Medically reviewed by ' + rv.name) && readFileSync(join(root, 'about/index.html'), 'utf8').includes(rv.cedula) : /noindex, nofollow/.test(d) && /Medical review: pending/.test(d) && !/reviewedBy/.test(d)) && g.title.length <= 60 && g.desc.length <= 160, 'V32 guide ' + g.slug + ': named reviewer with a published licence, or noindex draft; title and description length');
+    ok(existsSync(join(root, 'guides', g.slug)) === !!rv, 'V32 guide ' + g.slug + ': served only with a named medical review');
+    if (rv) ok(main(readFileSync(join(root, 'guides', g.slug, 'index.html'), 'utf8')) === main(d) && Object.entries(LINKS).some(([p, s]) => s.includes(g.slug) && main(readFileSync(join(root, p, 'index.html'), 'utf8')).includes('href="/guides/' + g.slug + '/"')), 'V32 guide ' + g.slug + ': published text equals the reviewed text and a service page links to it');
     for (const u of [...main(d).matchAll(/href="(\/[^"#?]*)/g)].map((m) => m[1])) ok(existsSync(join(root, u, 'index.html')), 'V32 draft ' + g.slug + ': link ' + u + ' exists');
   }
 }
