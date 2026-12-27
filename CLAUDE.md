@@ -312,3 +312,10 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - `GET`/`HEAD /api/checkout` (reload or back after Stripe) 303 to `/book/` or `/es/reservar/` (with `?service=` only for a catalog service); nothing is created. Other methods still 405.
 - 12 serverless functions in `api/`; the Vercel team is on Pro (checked 2026-12-26).
 - Windows dev worktree: working files must have the LF endings git stores; CRLF copies made the guide test fail (`main()` compare) and `chrome.mjs` produced a CSS bundle with a new name but the same bytes. Revert such renames.
+
+## V31 Gate C (2026-12-26) — medical guide A–Z, branch `dev/v31-guide` (draft, not approved)
+- Hub `/medical-guide/` and `/es/guia-medica/`, built by `node tools/medguide.mjs` from `tools/medguide.data.mjs` (versioned catalog). It lists only topics whose destination page exists, is indexable and names the topic in its visible text (`proof` regex, checked by the generator and the tests). Backlog topics have no page and no link. Never add a topic by pointing it at a page that does not mention it.
+- `noindex, follow`, out of the sitemap and linked from no page while `HUB_APPROVED` is false; "medical review pending" note while `MAPPING_REVIEW` is null. When the owner approves, set `HUB_APPROVED` and add the hub to the menu (the menu test then requires it).
+- Search filters the static list in the browser only (word-start match; no request, storage, URL change or analytics); the Ads tag reports "/" for the hub. No symptom links to an IV page. Emergency topics carry a 911 call link; 911 comes before booking.
+- **Generator order:** … → `chrome` → `medguide` → `sitemap` → `test` (`chrome.mjs` skips noindex pages, so the hub is rebuilt from its shells after it; a test fails if it is stale).
+- `--csv` writes `.private/v31/AZ-CATALOG-V31.csv`; `--template` writes the topic-page design reference to `.private/v31/az/ficha-template.html` (placeholders only). Topic pages need GSC demand data, a written page and a named physician review before any URL exists.

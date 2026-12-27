@@ -1078,6 +1078,36 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   resetEnv();
 }
 
+// ---------- V31 Gate C: medical guide A–Z hub (noindex draft until the owner approves) ----------
+{
+  const MG = await import('./medguide.mjs'), MD = await import('./medguide.data.mjs');
+  const hubs = Object.entries(MG.PATHS).map(([L, p]) => ({ L, p, h: readFileSync(join(root, p.slice(1), 'index.html'), 'utf8') }));
+  ok(hubs.every(x => x.h.replace(/\r\n/g, '\n') === MG.renderHub(x.L).replace(/\r\n/g, '\n')), 'V31 guide: hub pages are up to date with tools/medguide.mjs (run it after chrome.mjs)');
+  ok(MG.checkTopics().length === 0, 'V31 guide: every listed topic points to a live, indexable page that names it (' + MG.checkTopics().join('; ') + ')');
+  const listed = MD.TOPICS.filter(t => t.listed), backlog = MD.TOPICS.filter(t => !t.listed);
+  ok(new Set(MD.TOPICS.map(t => t.id)).size === MD.TOPICS.length && ['en', 'es'].every(L => new Set(MD.TOPICS.map(t => t[L])).size === MD.TOPICS.length), 'V31 guide: topic ids and titles are unique in both languages');
+  for (const x of hubs) {
+    const m = main(x.h), items = m.match(/<li data-cat/g) || [];
+    ok(items.length === listed.length && backlog.every(t => !m.includes('>' + t[x.L].replace(/&/g, '&amp;').replace(/'/g, '&#39;') + '<')), `V31 guide ${x.p}: lists only topics with a page (${listed.length}), no backlog topic`);
+    if (!MD.HUB_APPROVED) {
+      ok(/<meta name="robots" content="noindex, follow"\/>/.test(x.h) && !readFileSync(join(root, 'sitemap.xml'), 'utf8').includes(x.p), `V31 guide ${x.p}: noindex and outside the sitemap until the owner approves it`);
+      ok(!pages.some(o => !MG.PATHS.en.startsWith(o.p) && o.p !== MG.PATHS.en.slice(0, -1) && !Object.values(MG.PATHS).includes(o.p.endsWith('/') ? o.p : o.p + '/') && o.h.includes('href="' + x.p + '"')), `V31 guide ${x.p}: no other page links to the draft hub`);
+    }
+    if (!MD.MAPPING_REVIEW) ok(/(DRAFT|BORRADOR)[^<]*(Medical review|Revisión médica)[^<]*(pending|pendiente)/.test(m), `V31 guide ${x.p}: says the medical review is pending`);
+    const js = (x.h.match(/<\/main>\s*<script>([\s\S]*?)<\/script>/) || ['', ''])[1];
+    ok(js.includes('#gz-list') && !/fetch|XMLHttpRequest|sendBeacon|Storage|cwcTrack|gtag|dataLayer|history\.|location\./.test(js) && !/<form/.test(m), `V31 guide ${x.p}: the search stays in the page (no request, storage, URL change, analytics or form)`);
+    ok(m.indexOf('href="tel:911"') > -1 && m.indexOf('href="tel:911"') < m.indexOf('data-book') && m.indexOf('href="tel:911"') < m.indexOf('id="gz-list"'), `V31 guide ${x.p}: 911 comes before booking and before the list`);
+    ok(listed.filter(t => t.scope === 'er').every(t => new RegExp('class="er"><a href="[^"]+"[^>]*>' + t[x.L].replace(/[()]/g, '\\$&') + '</a>(?: <span class="gz-en"[^>]*>EN</span>)? <a class="gz-911" href="tel:911">').test(m)), `V31 guide ${x.p}: every emergency topic carries a 911 call link`);
+    ok(!/href="\/(es\/sueros-iv|iv-therapy|group-iv|immune-boost|jet-lag)/.test(m), `V31 guide ${x.p}: no symptom leads to an IV page`);
+    ok(m.includes(`$${CAT.services['clinic-consult'].price} USD`) && m.includes(`$${CAT.services['home-doctor'].price} USD`) && m.includes(`$${CAT.services['video-consult'].price} USD`), `V31 guide ${x.p}: prices from the catalog`);
+    ok(!/\b(diagnose[sd]?|cure[sd]?|immediate|24\/7|any hotel|guarantee)\b/i.test(m.replace(/does not give a diagnosis|no da un diagn[oó]stico/g, '')), `V31 guide ${x.p}: no diagnosis, cure, immediacy, 24/7 or hotel promises`);
+  }
+  const cw = (live.find(x => x.p === '/').h.match(/function cwcP[\s\S]*?\}catch\(e\)\{return ''\}\}/) || [''])[0];
+  const cwcP2 = new Function(cw + '; return cwcP;')();
+  ok(Object.values(MG.PATHS).every(p => cwcP2(p) === '/'), 'V31 guide: Ads tag reports "/" for the hub (symptom browsing never reaches ad platforms)');
+  ok(/,"cold","Cold","Resfriado"|"cold","Cold"/.test(MG.csv()) && MG.csv().split('\n').length === MD.TOPICS.length + 2, 'V31 guide: catalog CSV exports every topic');
+}
+
 // ---------- 12. 410 page ----------
 const gone = require('./gone.js'); r = mkRes(); gone({}, r);
 ok(r.statusCode === 410 && /no longer offered/.test(r.body), 'gone: answers 410 with a helpful page');
