@@ -1098,6 +1098,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
     ok(js.includes('#gz-list') && !/fetch|XMLHttpRequest|sendBeacon|Storage|cwcTrack|gtag|dataLayer|history\.|location\./.test(js) && !/<form/.test(m), `V31 guide ${x.p}: the search stays in the page (no request, storage, URL change, analytics or form)`);
     ok(m.indexOf('href="tel:911"') > -1 && m.indexOf('href="tel:911"') < m.indexOf('data-book') && m.indexOf('href="tel:911"') < m.indexOf('id="gz-list"'), `V31 guide ${x.p}: 911 comes before booking and before the list`);
     ok(listed.filter(t => t.scope === 'er').every(t => new RegExp('class="er"><a href="[^"]+"[^>]*>' + t[x.L].replace(/[()]/g, '\\$&') + '</a>(?: <span class="gz-en"[^>]*>EN</span>)? <a class="gz-911" href="tel:911">').test(m)), `V31 guide ${x.p}: every emergency topic carries a 911 call link`);
+    ok(!/aria-current/.test(x.h), `V31 guide ${x.p}: no menu item is marked as the current page`);
     ok(!/href="\/(es\/sueros-iv|iv-therapy|group-iv|immune-boost|jet-lag)/.test(m), `V31 guide ${x.p}: no symptom leads to an IV page`);
     ok(m.includes(`$${CAT.services['clinic-consult'].price} USD`) && m.includes(`$${CAT.services['home-doctor'].price} USD`) && m.includes(`$${CAT.services['video-consult'].price} USD`), `V31 guide ${x.p}: prices from the catalog`);
     ok(!/\b(diagnose[sd]?|cure[sd]?|immediate|24\/7|any hotel|guarantee)\b/i.test(m.replace(/does not give a diagnosis|no da un diagn[oó]stico/g, '')), `V31 guide ${x.p}: no diagnosis, cure, immediacy, 24/7 or hotel promises`);

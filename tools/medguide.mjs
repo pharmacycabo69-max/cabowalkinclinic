@@ -169,6 +169,7 @@ export function renderHub(L) {
     // only the clinic entity stays; no page-specific structured data or styles from the shell
     .replace(/<script type="application\/ld\+json">\{"@context":\s*"https:\/\/schema\.org",\s*"@type":\s*"(?!\[?"?MedicalClinic)[\s\S]*?<\/script>\n?/g, '')
     .replace(/<style>[\s\S]*?<\/style>\n?/g, '')
+    .replace(/ aria-current="page"/g, '') // the shell page is not this page
     .replace(/(<a class="(?:ub|mm)-lang" href=")[^"]*(" hreflang=")/g, (_, a, b) => a + PATHS[L === 'en' ? 'es' : 'en'] + b);
   h = h.replace('</head>', () => `<link rel="alternate" hreflang="en" href="${SITE}${PATHS.en}">\n<link rel="alternate" hreflang="es" href="${SITE}${PATHS.es}">\n<link rel="alternate" hreflang="x-default" href="${SITE}${PATHS.en}">\n${CSS}\n</head>`)
     .replace('</main>', () => '</main>\n' + JS);
