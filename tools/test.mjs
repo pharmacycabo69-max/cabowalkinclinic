@@ -246,7 +246,10 @@ const stripeCall = () => calls.find(c => /stripe/.test(c.host)) || { headers: {}
 // ---------- 8. checkout (Stripe mocked) ----------
 resetEnv();
 const checkout = require('./checkout.js');
-let r = mkRes(); await checkout({ method: 'GET', body: {} }, r); ok(r.code === 405, 'checkout: GET -> 405');
+let r = mkRes(); await checkout({ method: 'GET', body: {} }, r); ok(r.code === 303 && r.loc === 'https://www.cabowalkinclinic.com/book/', 'checkout: GET (reload/back after Stripe) -> back to booking, not a 405 page');
+r = mkRes(); await checkout({ method: 'GET', query: { option: 'home-doctor', lang: 'es' } }, r); ok(r.code === 303 && r.loc === 'https://www.cabowalkinclinic.com/es/reservar/?service=home-doctor' && !calls.some(c => /stripe/.test(c.host)), 'checkout: GET keeps the service and language, creates nothing');
+r = mkRes(); await checkout({ method: 'GET', query: { option: '<x>' } }, r); ok(r.code === 303 && r.loc === 'https://www.cabowalkinclinic.com/book/', 'checkout: GET with an unknown option goes to plain booking');
+r = mkRes(); await checkout({ method: 'PUT', body: {} }, r); ok(r.code === 405, 'checkout: other methods -> 405');
 r = mkRes(); await checkout({ method: 'POST', body: { option: 'nope' } }, r); ok(r.code === 400, 'checkout: unknown option -> 400');
 r = mkRes(); await checkout({ method: 'POST', body: { option: 'clinic-consult' } }, r); ok(r.code === 303 && /wa\.me/.test(r.loc), 'checkout: no secret -> WhatsApp fallback');
 process.env.STRIPE_SECRET_KEY = 'sk_test_mock_only';
