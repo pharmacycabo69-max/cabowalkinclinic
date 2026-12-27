@@ -304,6 +304,15 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Cruise, airport, after-hours and food-poisoning pages lost promises (ship price comparisons, priority, fit-to-fly sign-off, quick recovery). No new clinical advice was added. Fit-to-fly documents need the owner's confirmation. Test section 11b.
 - **Guides** (published 2026-12-24 at `/guides/<slug>/`; the owner confirmed Dr. Kevin's approval): text in `tools/guides.data.mjs`, built by `node tools/guides.mjs` between `home` and `schema`. A guide goes live only with a physician in `REVIEW`; changing clinical text needs a new review. `LINKS` adds "Guides for visitors" to nine service pages; guides are not in the menu. Unconfirmed and left out: night price, two people in one hotel visit, refund when the IV screening says no. "Doctor to your hotel" and "Can a doctor visit my resort" have no guide: `/home-doctor/` and `/medical-concierge-cabo/` answer them.
 
+## V31 (2026-12-26) — measurement, branch `dev/v31-growth` (unpublished)
+- Gate A diagnosis and keyword map: `.private/v31/GATE_A_DIAGNOSTICO.md`, `.private/v31/KEYWORD-URL-V31.csv`. Sales KPIs come from the signed register and Stripe reconciliation, never from the funnel counters.
+- **First-party funnel** (`api/funnel.js`, `api/_lib/funnel.js`): daily counters `funnel:<Mazatlán day>:<event>:<value>:<lang>`, 120-day TTL. Allowlist only: `open` page|modal, `step` 1–4, `error` name|phone|email|location (never the value), `submit` pay|request|whatsapp. No IP, cookie, folio, service or text; other origins and crawlers ignored. **Off unless env `FUNNEL=on`** (owner decision D1). Never add a field that names a service, symptom, hotel or person. The wizard skips beacons in QA mode (`cwc_qa`).
+- Daily summary shows the funnel for 1/7/28 days next to register requests/payments only when `FUNNEL=on`. The "> 2 h not attended" list and the WhatsApp channel check already existed.
+- Wizard `assets/book/book.v19.js` (v18 kept) and `assets/shared/track.v8.js` (v7 kept): Google Ads gets the event name, the filtered path and only `link_url`/`form`; no value, currency, service or method.
+- `GET`/`HEAD /api/checkout` (reload or back after Stripe) 303 to `/book/` or `/es/reservar/` (with `?service=` only for a catalog service); nothing is created. Other methods still 405.
+- 12 serverless functions in `api/`; the Vercel team is on Pro (checked 2026-12-26).
+- Windows dev worktree: working files must have the LF endings git stores; CRLF copies made the guide test fail (`main()` compare) and `chrome.mjs` produced a CSS bundle with a new name but the same bytes. Revert such renames.
+
 ## Phones (owner, 2026-12-26)
 - Clinic line, calls and WhatsApp: **+52 624 318 6477**. "Emergencies and complaints" (every footer): **+52 624 226 1023**, the line with the bot. 911 stays for life-threatening emergencies. Older notes above that name +52 624 226 1023 as the clinic phone are superseded. The Google profile was not changed.
-- Current assets after the change: `book.v19.js`, `iv.v9.js`, `1e71168b135c.v3.js`, `2705a408f3a5.v2.js`, `4a15f7b17cd5.v2.js`, `69aff2ad6de4.v2.js`.
+- Current assets after the change: `book.v20.js`, `iv.v9.js`, `1e71168b135c.v3.js`, `2705a408f3a5.v2.js`, `4a15f7b17cd5.v2.js`, `69aff2ad6de4.v2.js`.

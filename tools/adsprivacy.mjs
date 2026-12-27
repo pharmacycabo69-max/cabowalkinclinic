@@ -23,9 +23,9 @@ const walk = (d, rel = '') => readdirSync(d, { withFileTypes: true }).flatMap((e
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   let n = 0, t = 0;
   for (const f of walk(root)) {
-    const p = join(root, f); const h = readFileSync(p, 'utf8'); if (!/\/assets\/shared\/track\.v[67]\.js/.test(h)) continue; // served pages only (legacy files redirect)
+    const p = join(root, f); const h = readFileSync(p, 'utf8'); if (!/\/assets\/shared\/track\.v[678]\.js/.test(h)) continue; // served pages only (legacy files redirect)
     let o = h.replace(OLD, () => SNIPPET);
-    o = o.replace(/\/assets\/shared\/track\.v6\.js/g, '/assets/shared/track.v7.js');
+    o = o.replace(/\/assets\/shared\/track\.v[67]\.js/g, '/assets/shared/track.v8.js');
     if (o !== h) { writeFileSync(p, o); n++; if (o.includes(SNIPPET)) t++; }
   }
   console.log(`adsprivacy: ${n} files updated (${t} with the new snippet)`);

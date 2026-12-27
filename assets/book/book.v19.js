@@ -1,4 +1,4 @@
-/* Cabo Walk-In Clinic booking wizard v18 (V28: Clara guide in the bottom bar, one-tap booking from a hotel/zone, quote-first zones; V19: selected service always visible, place for IV drips; pay in full at booking, optional tip; owner 2026-12-07) (vanilla JS, EN/ES). Mounts as a modal on [data-book] clicks, or inline in #cwcb-inline.
+/* Cabo Walk-In Clinic booking wizard v19 (V31: first-party funnel counters to /api/funnel — event, step and language only; the price is no longer sent to Google Ads) · v18 (V28: Clara guide in the bottom bar, one-tap booking from a hotel/zone, quote-first zones; V19: selected service always visible, place for IV drips; pay in full at booking, optional tip; owner 2026-12-07) (vanilla JS, EN/ES). Mounts as a modal on [data-book] clicks, or inline in #cwcb-inline.
    The service list between the SV markers is generated from api/_catalog.json by tools/catalog.mjs (do not edit by hand).
    Prices are for display only: /api/checkout and /api/request read the catalog on the server.
    Flow (2026-12-07): services the catalog marks "deposit" are paid in full by card when booked (100% refund if we cannot
@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var TZ = 'America/Mazatlan';
-  var WA = '5216243186477';
+  var WA = '5216242261023';
   /*IVC*/var IVC = {"iv-hydration":{"img":"/images/iv/photo/brand/hydration-480.webp","en":"Sun, heat or a long beach day","es":"Sol, calor o un día largo de playa","u":"/iv-therapy/hydration/"},"iv-recovery":{"img":"/images/iv/photo/brand/recovery-480.webp","en":"The morning after a celebration","es":"La mañana después de una celebración","u":"/hangover-iv-drip-cabo-san-lucas/"},"iv-immune":{"img":"/images/iv/photo/brand/immune-480.webp","en":"Feeling run-down on your trip","es":"Si te sientes cansado durante el viaje","u":"/immune-boost-iv-drip-los-cabos/"},"iv-postflight":{"img":"/images/iv/photo/brand/post-flight-480.webp","en":"Arriving after a long flight","es":"Al llegar de un vuelo largo","u":"/jet-lag-post-flight-iv-los-cabos/"},"iv-glow":{"img":"/images/iv/photo/brand/glow-480.webp","en":"Spa and self-care days","es":"Días de spa y descanso","u":"/iv-therapy/glow/"},"iv-athletic":{"img":"/images/iv/photo/brand/athletic-480.webp","en":"After golf, hiking or a workout","es":"Después de golf, caminata o ejercicio","u":"/iv-therapy/athletic-recovery/"},"iv-total-wellness":{"img":"/images/iv/photo/brand/total-wellness-480.webp","en":"A general wellness drip","es":"Un suero de bienestar general","u":"/iv-therapy/total-wellness/"},"iv-nad":{"img":"/images/iv/photo/brand/nad-480.webp","en":"After a medical screening","es":"Tras valoración médica","u":"/iv-therapy/nad-plus/"}};/*/IVC*/
   /*ZN*/var ZN = [{"a":"Médano","q":0,"al":["medano beach","playa el medano","el medano"],"pr":99},{"a":"Cabo San Lucas · RIU","q":0,"al":["riu"],"pr":99},{"a":"Marina · Centro","q":0,"al":["downtown","cabo san lucas","marina cabo san lucas"],"pr":99},{"a":"Pedregal · Land’s End","q":0,"al":["lands end","el pedregal"],"pr":99},{"a":"Pacífico · Quivira","q":0,"al":["pacific side","quivira"],"pr":99},{"a":"Pacífico · Diamante","q":0,"al":["diamante"],"pr":99},{"a":"Corredor · Cabo del Sol","q":0,"al":["tourist corridor","corredor turistico","cabo del sol"],"pr":12},{"a":"Corredor · Santa María y Chileno","q":0,"al":["santa maria","chileno"],"pr":12},{"a":"Corredor · El Tule y El Dorado","q":0,"al":["el tule","el dorado","cabo real"],"pr":12},{"a":"Palmilla · Costa Azul","q":0,"al":["palmilla","costa azul"],"pr":99},{"a":"San José del Cabo","q":0,"al":["sjd","san jose","zona hotelera san jose"],"pr":99},{"a":"Puerto Los Cabos","q":0,"al":["la playita"],"pr":11},{"a":"Costa Palmas · La Ribera","q":1,"al":["east cape","la ribera","costa palmas"],"pr":99},{"a":"Los Cerritos · El Pescadero","q":1,"al":["cerritos","pescadero"],"pr":99}];/*/ZN*/
   /*SV*/var SV = [{"k":"clinic-consult","n":{"en":"Walk-in clinic visit","es":"Consulta en clínica"},"p":99,"g":"doctor","m":false,"pay":"deposit"},{"k":"home-doctor","n":{"en":"Doctor house call","es":"Médico a domicilio"},"p":189,"g":"doctor","m":true,"pay":"deposit"},{"k":"video-consult","n":{"en":"Video doctor consultation","es":"Videoconsulta médica"},"p":59,"g":"doctor","m":false,"pay":"request"},{"k":"iv-hydration","n":{"en":"IV Hydration Drip","es":"Suero de hidratación"},"p":159,"g":"iv","m":true,"pay":"deposit"},{"k":"iv-recovery","n":{"en":"IV Recovery Drip","es":"Suero de recuperación"},"p":159,"g":"iv","m":true,"pay":"deposit"},{"k":"iv-immune","n":{"en":"IV Immune Support","es":"Suero de apoyo inmune"},"p":169,"g":"iv","m":true,"pay":"deposit"},{"k":"iv-postflight","n":{"en":"IV Post-Flight Reset","es":"Suero post-vuelo"},"p":169,"g":"iv","m":true,"pay":"deposit"},{"k":"iv-glow","n":{"en":"IV Glow Drip","es":"Suero Glow"},"p":169,"g":"iv","m":true,"pay":"deposit"},{"k":"iv-athletic","n":{"en":"IV Athletic Recovery","es":"Suero de recuperación deportiva"},"p":169,"g":"iv","m":true,"pay":"deposit"},{"k":"iv-nad","n":{"en":"NAD+ IV","es":"Suero NAD+"},"p":279,"g":"iv","m":true,"pay":"deposit"},{"k":"iv-total-wellness","n":{"en":"Total Wellness IV","es":"Suero Total Wellness"},"p":189,"g":"iv","m":true,"pay":"deposit"},{"k":"iv-group","n":{"en":"Group IV (6+ people)","es":"Sueros para grupos (6+)"},"p":119,"g":"iv","m":true,"pay":"group"},{"k":"nursing","n":{"en":"Nursing care","es":"Enfermería"},"p":null,"g":"care","m":true,"pay":"quote"},{"k":"lab","n":{"en":"Laboratory tests","es":"Estudios de laboratorio"},"p":null,"g":"care","m":false,"pay":"quote"},{"k":"xray","n":{"en":"X-ray (with radiology partners)","es":"Rayos X (con radiólogos colaboradores)"},"p":null,"g":"care","m":false,"pay":"quote"},{"k":"insurance-check","n":{"en":"Insurance verification","es":"Verificación de seguro"},"p":0,"g":"care","m":false,"pay":"request"},{"k":"partner","n":{"en":"Hotel / concierge partnership","es":"Convenio con hotel o concierge"},"p":null,"g":"b2b","m":false,"pay":"quote","hidden":true},{"k":"test-pago","n":{"en":"Test payment (internal)","es":"Pago de prueba (interno)"},"p":2,"g":"test","m":false,"pay":"deposit","hidden":true}];/*SV-END*/
@@ -34,8 +34,8 @@
       walkIn: 'You can also walk in without a booking, 9 AM&ndash;11 PM daily.', emergency: 'Not for emergencies &mdash; call 911 or go to the nearest hospital.',
       sending: 'Sending&hellip;', okT: 'Request received', okLead: 'Your folio', okStatus: 'Status: received, pending confirmation. It is not confirmed yet and nothing has been charged.',
       okNext: 'We will contact you by WhatsApp or phone. Keep your folio for any question.', okWa: 'Message us on WhatsApp',
-      failT: 'We could not register your request', failLead: 'Please send it on WhatsApp or call +52 624 318 6477 so it is not lost.', failWa: 'Send on WhatsApp',
-      waDone: 'Send the WhatsApp message to complete your request.', waDoneFine: 'If WhatsApp did not open, use the button below or call +52 (624) 318 6477.', openWa: 'Open WhatsApp',
+      failT: 'We could not register your request', failLead: 'Please send it on WhatsApp or call +52 624 226 1023 so it is not lost.', failWa: 'Send on WhatsApp',
+      waDone: 'Send the WhatsApp message to complete your request.', waDoneFine: 'If WhatsApp did not open, use the button below or call +52 (624) 226 1023.', openWa: 'Open WhatsApp',
       eName: 'Please enter your name.', ePhone: 'Please enter a valid WhatsApp / phone number.', eEmail: 'That email does not look right.', eLoc: 'Please tell us your hotel / villa and room, or address.',
       waHi: 'Hi! I would like to request: ', waOn: ' on ', waCabo: ' (Cabo time).', waName: 'Name: ', waPhone: 'Phone: ', waEmail: 'Email: ', waLoc: 'Location: ', waNotes: 'Access notes: ',
       tipT: 'Tip for the care team (optional)', tipNone: 'No tip', tipOther: 'Other', tipAmt: 'Tip amount in USD', tipRow: 'Tip', nowRow: 'Charged now (card)',
@@ -63,8 +63,8 @@
       walkIn: 'También puedes venir sin cita, de 9:00 a 23:00 todos los días.', emergency: 'No es un servicio de emergencias &mdash; llama al 911 o acude al hospital más cercano.',
       sending: 'Enviando&hellip;', okT: 'Solicitud recibida', okLead: 'Tu folio', okStatus: 'Estado: recibida, pendiente de confirmación. Todavía no está confirmada y no se ha cobrado nada.',
       okNext: 'Te contactaremos por WhatsApp o teléfono. Guarda tu folio para cualquier duda.', okWa: 'Escríbenos por WhatsApp',
-      failT: 'No pudimos registrar tu solicitud', failLead: 'Envíala por WhatsApp o llama al +52 624 318 6477 para que no se pierda.', failWa: 'Enviar por WhatsApp',
-      waDone: 'Envía el mensaje de WhatsApp para completar tu solicitud.', waDoneFine: 'Si WhatsApp no se abrió, usa el botón o llama al +52 (624) 318 6477.', openWa: 'Abrir WhatsApp',
+      failT: 'No pudimos registrar tu solicitud', failLead: 'Envíala por WhatsApp o llama al +52 624 226 1023 para que no se pierda.', failWa: 'Enviar por WhatsApp',
+      waDone: 'Envía el mensaje de WhatsApp para completar tu solicitud.', waDoneFine: 'Si WhatsApp no se abrió, usa el botón o llama al +52 (624) 226 1023.', openWa: 'Abrir WhatsApp',
       eName: 'Escribe tu nombre.', ePhone: 'Escribe un WhatsApp / teléfono válido.', eEmail: 'Ese correo no parece correcto.', eLoc: 'Indica tu hotel / villa y habitación, o domicilio.',
       waHi: '¡Hola! Quiero solicitar: ', waOn: ' el ', waCabo: ' (hora de Cabo).', waName: 'Nombre: ', waPhone: 'Teléfono: ', waEmail: 'Correo: ', waLoc: 'Ubicación: ', waNotes: 'Indicaciones de acceso: ',
       tipT: 'Propina para el equipo (opcional)', tipNone: 'Sin propina', tipOther: 'Otra', tipAmt: 'Monto de la propina en USD', tipRow: 'Propina', nowRow: 'Se cobra ahora (tarjeta)',
@@ -116,13 +116,16 @@
   }
   function tlabel(t) { return t === 'ASAP' ? T.asap : hlabel(+t.split(':')[0]); }
   /* V6 §21: never send the service (it can reveal a study or treatment) to analytics or ad platforms */
-  function track(name, extra) { try { var e = {}; if (extra && extra.value) { e.value = extra.value; e.currency = 'USD'; } if (window.cwcTrack) window.cwcTrack(name, e); } catch (x) {} }
+  function track(name) { try { if (window.cwcTrack) window.cwcTrack(name, {}); } catch (x) {} } /* V31: no price either (it reveals the service) */
+  /* V31 first-party funnel: fixed event names, step number and language only. No service, no text, no ids. Server ignores it unless FUNNEL=on. */
+  function fn(e, s) { try { if (sessionStorage.getItem('cwc_qa') === '1') return; var b = JSON.stringify({ e: e, s: String(s), l: L }); if (navigator.sendBeacon && navigator.sendBeacon('/api/funnel', new Blob([b], { type: 'application/json' }))) return; fetch('/api/funnel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: b, keepalive: true, credentials: 'omit' }).catch(function () {}); } catch (x) {} }
   function attr() { var d = {}; try { var at = JSON.parse(localStorage.getItem('cwc_attr') || '{}'); ['utm_source', 'utm_campaign'].forEach(function (k) { if (at[k]) d[k] = String(at[k]).slice(0, 120); }); d.entry = sessionStorage.getItem('cwc_entry') || ''; } catch (x) {} return d; }
 
   function Wizard(root, opts) {
     var now = cabo();
     var S = { step: opts.k && svc(opts.k) && !svc(opts.k).hidden && svc(opts.k).pay !== 'group' ? 2 : 1, k: opts.k || '', date: '', time: '', name: '', phone: '', email: '', loc: '', place: 'stay', notes: '', insurer: '', people: '3', err: '', cy: now.y, cm: now.m, done: '', ref: '', busy: false, tip: '15', tipC: '' };
     var inline = !!opts.inline, lastStep = 0;
+    fn('open', inline ? 'page' : 'modal');
     try { if (/^iv-/.test(S.k) && JSON.parse(sessionStorage.getItem('cwc_iv') || '{}').place === 'clinic') S.place = 'clinic'; } catch (e) {}
     S.dest = ''; S.area = ''; S.quote = false; S.ivOnly = !!opts.ivOnly;
     if (opts.dest) { S.dest = opts.dest.n || ''; S.area = opts.dest.a || ''; S.quote = !!opts.dest.q; S.loc = S.dest; }
@@ -272,7 +275,7 @@
     function sFail() {
       return frame(T.failT,
         '<div class="cwcb-er" role="alert">' + T.failLead + '</div>' +
-        '<div class="cwcb-vs"><a class="cwcb-bt cwcb-w" data-wa href="' + waLink() + '" target="_blank" rel="noopener">' + T.failWa + '</a><a class="cwcb-bt cwcb-bk" href="tel:+526243186477">+52 624 318 6477</a></div>');
+        '<div class="cwcb-vs"><a class="cwcb-bt cwcb-w" data-wa href="' + waLink() + '" target="_blank" rel="noopener">' + T.failWa + '</a><a class="cwcb-bt cwcb-bk" href="tel:+526242261023">+52 624 226 1023</a></div>');
     }
     function sWa() {
       return frame(T.openWa,
@@ -288,6 +291,7 @@
         if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} }
       }
       if (S.step !== lastStep && !inline) { root.scrollTop = 0; if (root.parentNode) root.parentNode.scrollTop = 0; }
+      if (!S.done && S.step !== lastStep) fn('step', S.step);
       lastStep = S.step; opts.focus = true;
     }
 
@@ -297,6 +301,7 @@
       else if (S.phone.replace(/\D/g, '').length < 7) S.err = T.ePhone;
       else if (S.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.email)) S.err = T.eEmail;
       else if (o.m && !locTxt(o).trim()) S.err = T.eLoc;
+      if (S.err) fn('error', S.err === T.eName ? 'name' : S.err === T.ePhone ? 'phone' : S.err === T.eEmail ? 'email' : 'location');
       return !S.err;
     }
     function payload(intent) {
@@ -310,23 +315,23 @@
         .then(function (r) { return r.json().catch(function () { return { ok: false }; }); });
     }
     function request() {
-      if (S.busy) return; S.busy = true; render();
+      if (S.busy) return; S.busy = true; render(); fn('submit', 'request');
       var o = svc(S.k);
       post('request').then(function (j) {
         S.busy = false;
-        if (j && j.ok && j.ref) { S.ref = j.ref; S.done = 'ok'; track('booking_request', { service: o.k }); }
+        if (j && j.ok && j.ref) { S.ref = j.ref; S.done = 'ok'; track('booking_request'); }
         else S.done = 'fail';
         render();
       }, function () { S.busy = false; S.done = 'fail'; render(); });
     }
     function pay() {
-      if (S.busy) return; S.busy = true; render();
+      if (S.busy) return; S.busy = true; render(); fn('submit', 'pay');
       var o = svc(S.k);
       var gone = false;
       function go() {
         if (gone) return; gone = true;
         try { sessionStorage.setItem('cwcb_pay', JSON.stringify({ k: S.k, date: S.date, time: S.time, name: S.name, phone: S.phone, email: S.email, loc: S.loc, place: S.place, notes: S.notes, tip: S.tip, tipC: S.tipC, ref: S.ref })); } catch (e) {}
-        track('booking_submit', { service: o.k, value: o.p, currency: 'USD' }); /* tip not sent to analytics */
+        track('booking_submit'); /* V31: no service, price or tip to analytics */
         var f = document.createElement('form'); f.method = 'POST'; f.action = '/api/checkout'; f.style.display = 'none';
         var d = { option: o.k, ref: S.ref, lang: L, tip: S.tip === 'c' ? '' : S.tip, tip_usd: S.tip === 'c' ? String(tipUsd(o, S)) : '', date: S.date, time: S.time, name: S.name, phone: S.phone, email: S.email, location: locTxt(o) };
         Object.keys(d).forEach(function (k) { var i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = d[k] || ''; f.appendChild(i); });
@@ -355,7 +360,7 @@
       if (t.dataset.tip) { S.tip = t.dataset.tip; return render(); }
       if (t.hasAttribute('data-pay')) return pay();
       if (t.hasAttribute('data-req')) return request();
-      if (t.hasAttribute('data-wa')) { track('booking_submit', { method: 'whatsapp', service: S.k }); if (!S.done || S.done === 'fail') setTimeout(function () { S.done = 'wa'; render(); }, 50); }
+      if (t.hasAttribute('data-wa')) { track('booking_submit'); fn('submit', 'whatsapp'); if (!S.done || S.done === 'fail') setTimeout(function () { S.done = 'wa'; render(); }, 50); }
     });
     root.addEventListener('input', function (e) { var f = e.target.getAttribute && e.target.getAttribute('data-f'); if (f) S[f] = e.target.value; });
     root.addEventListener('input', function (e) { if (e.target.hasAttribute && e.target.hasAttribute('data-tipc')) S.tipC = e.target.value; });
@@ -542,7 +547,7 @@
     } else if (cv === 'ins') {
       b = back() + '<p class="cl-say">' + CL.insT + '</p><div class="cl-os cl-os1"><a class="cl-o cl-pri" href="' + wa + '" target="_blank" rel="noopener"><span>' + CL.wa + '</span></a></div>';
     } else if (cv === 'team') {
-      b = back() + '<p class="cl-say">' + CL.teamT + '</p><div class="cl-os cl-os1"><a class="cl-o cl-pri" href="' + wa + '" target="_blank" rel="noopener"><span>' + CL.wa + '</span></a><a class="cl-o" href="tel:+526243186477"><span>' + CL.call + ' &middot; +52 624 318 6477</span></a></div>';
+      b = back() + '<p class="cl-say">' + CL.teamT + '</p><div class="cl-os cl-os1"><a class="cl-o cl-pri" href="' + wa + '" target="_blank" rel="noopener"><span>' + CL.wa + '</span></a><a class="cl-o" href="tel:+526242261023"><span>' + CL.call + ' &middot; +52 624 226 1023</span></a></div>';
     } else if (cv === 'emg') {
       b = back() + '<p class="cl-say cl-warn" role="alert">' + CL.emgT + '</p><div class="cl-os cl-os1"><a class="cl-o cl-911b" href="tel:911"><span>' + CL.call911 + '</span></a></div>';
     }
@@ -569,7 +574,7 @@
     if (!ov) {
       ov = document.createElement('div'); ov.className = 'cl-ov'; ov.hidden = true;
       ov.innerHTML = '<div class="cl" role="dialog" aria-modal="true" aria-labelledby="cl-t"><div class="cl-h"><span class="cl-av" aria-hidden="true">C</span><div><b id="cl-t">Clara</b><small>' + CL.sub + '</small></div><button class="cl-x" type="button" data-clx aria-label="' + CL.close + '">&times;</button></div>' +
-        '<div class="cl-b" aria-live="polite"></div><div class="cl-f"><a href="tel:+526243186477">' + CL.call + '</a><a href="https://wa.me/' + WA + '?text=' + encodeURIComponent(CL.waMsg) + '" target="_blank" rel="noopener">' + CL.wa + '</a><a class="cl-911" href="tel:911">911</a></div></div>';
+        '<div class="cl-b" aria-live="polite"></div><div class="cl-f"><a href="tel:+526242261023">' + CL.call + '</a><a href="https://wa.me/' + WA + '?text=' + encodeURIComponent(CL.waMsg) + '" target="_blank" rel="noopener">' + CL.wa + '</a><a class="cl-911" href="tel:911">911</a></div></div>';
       document.body.appendChild(ov);
       ov.addEventListener('mousedown', function (e) { if (e.target === ov) clClose(); });
       ov.addEventListener('click', clClick);

@@ -9,6 +9,7 @@ const { emailTeam, channelHealth, emailEvent, apiBase } = require("./_lib/notify
 const { folioUrl } = require("./_lib/folio");
 const CATALOG = require("./_catalog.json");
 const { kpis, kpiText, compareText, isTest } = require("./_lib/kpi");
+const funnel = require("./_lib/funnel");
 
 const DAY = 24 * 3600 * 1000;
 const HOUR = 3600 * 1000;
@@ -109,9 +110,19 @@ module.exports = async (req, res) => {
     if (rec && !seen.has(ref)) { seen.add(ref); all.push({ rec, name: "" }); }
   }
   const k1 = kpis(all, now, 1), k30 = kpis(all, now, 30);
+  // V31 booking funnel: first-party daily counters (no personal data), shown only when FUNNEL=on
+  const funnelLines = [];
+  if (funnel.on()) {
+    try {
+      funnelLines.push("", "— Booking funnel (first-party counters: event, step and language only) —");
+      for (const d of [1, 7, 28]) funnelLines.push(funnel.text(await funnel.totals(store, now, d), d, kpis(all, now, d)));
+      funnelLines.push("Counts are button presses and screens shown, not people; requests and payments come from the register.");
+    } catch { funnelLines.push("Booking funnel: counters not readable today."); }
+  }
   const lines = [
     kpiText(k1), "", kpiText(k30), "", compareText(all, now, 7), "", compareText(all, now, 30),
     "Response time and completed services count only folios the team marks in the team inbox.",
+    ...funnelLines,
     "",
     "— Channels (read-only check, nothing sent) —",
     `WhatsApp (UltraMsg): ${health.whatsapp ? [health.whatsapp.state, health.whatsapp.http ? "http " + health.whatsapp.http : "", health.whatsapp.reason || ""].filter(Boolean).join(" · ") : "-"}`,

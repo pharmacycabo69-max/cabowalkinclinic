@@ -31,7 +31,7 @@ ok(live.length >= 40, 'expected >=40 live pages, got ' + live.length);
 // ---------- 1. master catalog: one source for checkout, request API and wizard ----------
 const CAT = require('./_catalog.json');
 const S = CAT.services;
-const wiz = readFileSync(join(root, 'assets/book/book.v19.js'), 'utf8');
+const wiz = readFileSync(join(root, 'assets/book/book.v20.js'), 'utf8');
 const SVm = wiz.match(/\/\*SV\*\/var SV = (\[[\s\S]*?\]);\/\*SV-END\*\//);
 const SV = SVm ? JSON.parse(SVm[1]) : [];
 ok(SV.length === Object.keys(S).length, 'wizard catalog generated from api/_catalog.json (run node tools/catalog.mjs)');
@@ -185,20 +185,20 @@ ok(vercel.redirects.some(r => r.source === '/x-ray-imaging-cabo/' && r.destinati
 }
 
 // ---------- 5. tracking + tags ----------
-const track = readFileSync(join(root, 'assets/shared/track.v7.js'), 'utf8');
+const track = readFileSync(join(root, 'assets/shared/track.v8.js'), 'utf8');
 ok(/link_url:h\.split\('\?'\)\[0\]/.test(track), 'track.v4 strips WhatsApp ?text= from analytics');
-ok(/delete extra\.service/.test(track) && /ev\('booking_start',\{\}\)/.test(track), 'track.v4 never sends the service (study/treatment) to analytics or ads');
+ok(/var x=extra\|\|\{\};extra=\{\};\['link_url','form'\]/.test(track) && /ev\('booking_start',\{\}\)/.test(track), 'track never sends the service, price or any field outside link_url/form to analytics or ads (V31 allowlist)');
 ok(/'organic\/google'/.test(track) && /'ai\/'\+rh/.test(track) && /new URL\(document\.referrer\)\.hostname/.test(track) && /!Object\.keys\(got\)\.length&&!old\.t/.test(track) && !/document\.referrer\.slice|ref:document\.referrer/.test(track), 'track.v5 keeps only the referrer class (organic / ai / referral host), never the full referrer URL, and never overrides UTMs');
 ok(existsSync(join(root, 'assets/shared/track.v4.js')), 'track.v4 kept for cached pages');
-ok(/var e = \{\}; if \(extra && extra\.value\)/.test(wiz) && !/bot_answer_' \+/.test(wiz), 'wizard and bot send no service or topic to analytics');
+ok(/function track\(name\) \{ try \{ if \(window\.cwcTrack\) window\.cwcTrack\(name, \{\}\)/.test(wiz) && !/bot_answer_' \+/.test(wiz), 'wizard and bot send no service, price or topic to analytics');
 for (const { p, h } of live) {
   ok(/AW-16881895258/.test(h), `${p}: Google Ads tag present`);
-  ok(/\/assets\/shared\/track.v7.js/.test(h), `${p}: conversion tracking script present`);
+  ok(/\/assets\/shared\/track.v8.js/.test(h), `${p}: conversion tracking script present`);
   ok(!/track\.v[23]\.js|book\.v([89]|1[0-6])\.js|site\.v[2-4]\.js/.test(h), `${p}: no stale asset versions`);
-  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v19.js/.test(h), `${p}: booking wizard v19 loaded`);
+  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v20.js/.test(h), `${p}: booking wizard v20 loaded`);
   ok(!/\b5 PM\b|5:00 PM|09:00-17:00|9:00 a 17:00/.test(h), `${p}: hours are 9:00-23:00 (owner 2026-11-29)`);
   const sb = (h.match(/<div class="stickybar">[\s\S]*?<\/div>/) || [''])[0];
-  if (sb) ok(/tel:\+526243186477/.test(sb) && /<button class="sb-ic sb-clara" type="button" data-clara aria-label="Clara, [^"]+">/.test(sb) && /wa\.me/.test(sb) && !/maps\.app\.goo\.gl/.test(sb) && /\/assets\/book\/book\.v19\.js/.test(h), `${p}: V28 mobile bar has call, Clara (booking script loaded) and WhatsApp`);
+  if (sb) ok(/tel:\+526243186477/.test(sb) && /<button class="sb-ic sb-clara" type="button" data-clara aria-label="Clara, [^"]+">/.test(sb) && /wa\.me/.test(sb) && !/maps\.app\.goo\.gl/.test(sb) && /\/assets\/book\/book\.v20\.js/.test(h), `${p}: V28 mobile bar has call, Clara (booking script loaded) and WhatsApp`);
 }
 ok(!/gclid|gbraid|wbraid/.test(readFileSync(join(root, 'api/checkout.js'), 'utf8').replace(/\/\/.*$/gm, '')), 'no ad click identifiers sent to Stripe');
 
@@ -246,7 +246,10 @@ const stripeCall = () => calls.find(c => /stripe/.test(c.host)) || { headers: {}
 // ---------- 8. checkout (Stripe mocked) ----------
 resetEnv();
 const checkout = require('./checkout.js');
-let r = mkRes(); await checkout({ method: 'GET', body: {} }, r); ok(r.code === 405, 'checkout: GET -> 405');
+let r = mkRes(); await checkout({ method: 'GET', body: {} }, r); ok(r.code === 303 && r.loc === 'https://www.cabowalkinclinic.com/book/', 'checkout: GET (reload/back after Stripe) -> back to booking, not a 405 page');
+r = mkRes(); await checkout({ method: 'GET', query: { option: 'home-doctor', lang: 'es' } }, r); ok(r.code === 303 && r.loc === 'https://www.cabowalkinclinic.com/es/reservar/?service=home-doctor' && !calls.some(c => /stripe/.test(c.host)), 'checkout: GET keeps the service and language, creates nothing');
+r = mkRes(); await checkout({ method: 'GET', query: { option: '<x>' } }, r); ok(r.code === 303 && r.loc === 'https://www.cabowalkinclinic.com/book/', 'checkout: GET with an unknown option goes to plain booking');
+r = mkRes(); await checkout({ method: 'PUT', body: {} }, r); ok(r.code === 405, 'checkout: other methods -> 405');
 r = mkRes(); await checkout({ method: 'POST', body: { option: 'nope' } }, r); ok(r.code === 400, 'checkout: unknown option -> 400');
 r = mkRes(); await checkout({ method: 'POST', body: { option: 'clinic-consult' } }, r); ok(r.code === 303 && /wa\.me/.test(r.loc), 'checkout: no secret -> WhatsApp fallback');
 process.env.STRIPE_SECRET_KEY = 'sk_test_mock_only';
@@ -362,7 +365,11 @@ failHosts = new Set(); delete process.env.REQUEST_WEBHOOK_URL;
 const reconcile = require('./reconcile.js');
 r = mkRes(); await reconcile({ headers: {} }, r); ok(r.code === 401, 'reconcile: requires CRON_SECRET');
 process.env.CRON_SECRET = 'cron-test';
+process.env.FUNNEL = 'on';
+{ const fl = require('./_lib/funnel.js'); const { getStore: gs } = require('./_lib/store.js'); const stf = gs(); for (const x of [{ e: 'open', s: 'page', l: 'en' }, { e: 'step', s: '2', l: 'en' }, { e: 'step', s: '4', l: 'es' }, { e: 'submit', s: 'pay', l: 'en' }]) await fl.record(stf, x); }
 calls = []; r = mkRes(); await reconcile({ headers: { authorization: 'Bearer cron-test' } }, r);
+ok(calls.some(c => /daily summary/.test(c.body) && /Booking funnel/.test(c.body) && /booking opened 1 \(page 1/.test(c.body) && /step 4 review 1/.test(c.body) && /pressed: pay 1/.test(c.body)), 'V31 reconcile: daily summary shows the booking funnel when FUNNEL=on');
+delete process.env.FUNNEL;
 ok(r.code === 200 && r.body.retried >= 1 && calls.some(c => /resend/.test(c.host) && /\(retry\)/.test(c.body)), 'reconcile: failed notices re-sent from the persistent queue');
 ok(r.body.digestSent === true && calls.some(c => /daily summary/.test(c.body)) && !calls.some(c => /daily summary/.test(c.body) && /Ana Test|555/.test(c.body)), 'reconcile: daily summary sent every day, folios and counts only');
 ok(r.body.kpi && r.body.kpi.month && typeof r.body.kpi.month.requests === 'number', 'reconcile: KPIs returned');
@@ -890,7 +897,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
 // ---------- V28 (owner V6): measurement, Maps by intent, Clara, directory, quote-first zones, group math ----------
 {
   const rd = (p) => readFileSync(join(root, p, 'index.html'), 'utf8');
-  const wz = readFileSync(join(root, 'assets/book/book.v19.js'), 'utf8');
+  const wz = readFileSync(join(root, 'assets/book/book.v20.js'), 'utf8');
   const fb = wz.match(/\/\*FIND\*\/([\s\S]*?)\/\*\/FIND\*\//);
   ok(!!fb, 'V28: wizard carries the FIND block');
   const { findDest, fold } = new Function(fb[1] + '\nreturn { findDest, fold };')();
@@ -953,7 +960,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   else ok((home.match(/class="hs-card[ "]/g) || []).length === 4 && /hs-cards\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(home), 'V28: home shows 4 service cards in a 2×2 grid on phones');
   if (!/class="hs hsb"/.test(home)) ok(/class="hs-card hs-card--video"[^>]*><span class="hs-ph"><img src="\/images\/home\/card-video-414\.webp"[^>]*><i class="hs-il"[^>]*>Illustration<\/i>/.test(home) && /<img src="\/images\/home\/card-hotel-visit-414\.webp"[^>]*><i class="hs-il"[^>]*>Illustration<\/i>/.test(home), 'V28.1: illustrative photos with people (hotel visit, video) carry the Illustration label');
   // /thanks/ verified by the server; track v6 QA switch; success_url carries the session id
-  const th = rd('thanks'), tk = readFileSync(join(root, 'assets/shared/track.v7.js'), 'utf8');
+  const th = rd('thanks'), tk = readFileSync(join(root, 'assets/shared/track.v8.js'), 'utf8');
   ok(/\/api\/pay-status\?ref=/.test(th) && ['checking', 'paid', 'pending', 'none'].every((s) => th.includes('data-st="' + s + '"')) && /cwc_paid_refs/.test(th), '/thanks/: shows "paid" only after /api/pay-status confirms it, once per folio');
   ok(/cwc_qa=1/.test(tk) && /location\.hostname!=='www\.cabowalkinclinic\.com'/.test(tk) && !/thanks/.test(tk.replace(/\/\*[\s\S]*?\*\//g, '')), 'track.v6: QA mode off production, no route-based booking_paid');
   for (const f of ['api/checkout.js', 'api/group-deposit.js']) ok(/&sid=\{CHECKOUT_SESSION_ID\}/.test(readFileSync(join(root, f), 'utf8')), f + ': success_url carries the Stripe session id for /thanks/');
@@ -1039,6 +1046,36 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
     if (rv) ok(main(readFileSync(join(root, 'guides', g.slug, 'index.html'), 'utf8')) === main(d) && Object.entries(LINKS).some(([p, s]) => s.includes(g.slug) && main(readFileSync(join(root, p, 'index.html'), 'utf8')).includes('href="/guides/' + g.slug + '/"')), 'V32 guide ' + g.slug + ': published text equals the reviewed text and a service page links to it');
     for (const u of [...main(d).matchAll(/href="(\/[^"#?]*)/g)].map((m) => m[1])) ok(existsSync(join(root, u, 'index.html')), 'V32 draft ' + g.slug + ': link ' + u + ' exists');
   }
+}
+
+// ---------- V31: first-party booking funnel, no price to Ads, GET checkout ----------
+{
+  resetEnv(); withStore();
+  const fh = require('./funnel.js'), fl = require('./_lib/funnel.js'), { getStore: gs } = require('./_lib/store.js');
+  const post = async (body, headers = {}) => { const res = mkRes(); await fh({ method: 'POST', body, headers: { origin: 'https://www.cabowalkinclinic.com', 'user-agent': 'Mozilla/5.0 (iPhone)', ...headers } }, res); return res; };
+  const keys = () => [...globalThis.__cwcMem.keys()].filter(k => /funnel:/.test(k));
+  let x = await post({ e: 'step', s: '2', l: 'en' }); ok(x.code === 204 && keys().length === 0, 'V31 funnel: off by default (FUNNEL unset) -> 204, nothing stored');
+  process.env.FUNNEL = 'on';
+  x = await post({ e: 'step', s: '2', l: 'en', service: 'nad-plus', name: 'Ana', phone: '555', notes: 'fever' }); const k1 = keys();
+  ok(x.code === 204 && k1.length === 1 && /^(cwc:)?funnel:\d{4}-\d{2}-\d{2}:step:2:en$/.test(k1[0]), 'V31 funnel: stores one daily counter keyed by day, event, step and language only');
+  ok(!JSON.stringify([...globalThis.__cwcMem.entries()]).match(/nad-plus|Ana|555|fever/), 'V31 funnel: service, name, phone and notes in the body are never stored');
+  await post({ e: 'step', s: '2', l: 'en' }); ok(globalThis.__cwcMem.get(k1[0]).v === '2', 'V31 funnel: counter increments');
+  for (const bad of [{ e: 'step', s: '9', l: 'en' }, { e: 'buy', s: '1', l: 'en' }, { e: 'step', s: '2', l: 'fr' }, { e: 'error', s: 'fever', l: 'en' }, 'x'.repeat(400)]) await post(bad);
+  ok(keys().length === 1, 'V31 funnel: unknown events, steps, languages, error codes and long bodies are ignored');
+  await post({ e: 'open', s: 'page', l: 'en' }, { origin: 'https://evil.example' }); await post({ e: 'open', s: 'page', l: 'en' }, { 'user-agent': 'Googlebot/2.1' });
+  ok(keys().length === 1, 'V31 funnel: other sites and crawlers are ignored');
+  await post(JSON.stringify({ e: 'open', s: 'modal', l: 'es' })); ok(keys().length === 2, 'V31 funnel: sendBeacon text body accepted');
+  x = mkRes(); await fh({ method: 'GET', headers: {} }, x); ok(x.code === 405, 'V31 funnel: GET -> 405');
+  const t = await fl.totals(gs(), Date.now(), 7); ok(t['step:2'] === 2 && t['open:modal'] === 1 && t.byLang.es === 1, 'V31 funnel: totals add up by event and language');
+  ok(/booking opened 1/.test(fl.text(t, 7, { requests: 3, paid: 1 })) && /3 request\(s\) · 1 paid/.test(fl.text(t, 7, { requests: 3, paid: 1 })), 'V31 funnel: summary text shows opened, steps and register counts');
+  ok(fl.day(Date.parse('2026-12-27T05:00:00Z')) === '2026-12-26', 'V31 funnel: days are Los Cabos calendar days');
+  delete process.env.FUNNEL;
+  const w19 = readFileSync(join(root, 'assets/book/book.v20.js'), 'utf8'), t8 = readFileSync(join(root, 'assets/shared/track.v8.js'), 'utf8');
+  ok(!/track\([^)]*(value|service|method)/.test(w19) && /function track\(name\) \{ try \{ if \(window\.cwcTrack\) window\.cwcTrack\(name, \{\}\)/.test(w19), 'V31 wizard: no price, service or method in analytics events');
+  ok(/JSON\.stringify\(\{ e: e, s: String\(s\), l: L \}\)/.test(w19) && (w19.match(/fn\('/g) || []).length === 6, 'V31 wizard: funnel beacon carries event, step and language only (6 call sites)');
+  ok(/\['link_url','form'\]/.test(t8) && !/value|currency/.test(t8.replace(/\/\*[\s\S]*?\*\//g, '')), 'V31 track.v8: Google Ads gets only link_url/form besides the event name and filtered path');
+  ok(existsSync(join(root, 'assets/book/book.v18.js')) && existsSync(join(root, 'assets/shared/track.v7.js')), 'V31: previous wizard and tracker kept for cached pages');
+  resetEnv();
 }
 
 // ---------- 12. 410 page ----------

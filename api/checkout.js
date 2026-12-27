@@ -45,6 +45,14 @@ function share() {
 }
 
 module.exports = async (req, res) => {
+  if (req.method === "GET" || req.method === "HEAD") {
+    // V31: a reload or "back" after Stripe lands here with GET; send the visitor back to booking (nothing is created or charged)
+    const q = req.query || {};
+    const k = String(q.option || q.service || "").slice(0, 40);
+    const es = String(q.lang || "") === "es";
+    const known = Object.prototype.hasOwnProperty.call(CATALOG.services, k);
+    return res.redirect(303, `${SITE}${es ? "/es/reservar/" : "/book/"}${known ? `?service=${encodeURIComponent(k)}` : ""}`);
+  }
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).send("Method not allowed");

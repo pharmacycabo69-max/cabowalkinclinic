@@ -24,6 +24,7 @@ function upstash(url, token) {
   };
   return {
     get: async (k) => (await call(["GET", P + k])) ?? null,
+    mget: async (ks) => (ks.length ? (await call(["MGET", ...ks.map((k) => P + k)])) || [] : []),
     setIfAbsent: async (k, v, ttl) => (await call(["SET", P + k, v, "NX", "EX", ttl])) === "OK",
     set: async (k, v, ttl) => { await call(["SET", P + k, v, "EX", ttl]); },
     incr: async (k, ttl) => { const n = await call(["INCR", P + k]); if (n === 1) await call(["EXPIRE", P + k, ttl]); return n; },
@@ -40,6 +41,7 @@ function memory() {
   const live = (k) => { const e = m.get(k); if (e && e.exp && e.exp < Date.now()) { m.delete(k); return null; } return e || null; };
   return {
     get: async (k) => (live(k) ? live(k).v : null),
+    mget: async (ks) => ks.map((k) => (live(k) ? live(k).v : null)),
     setIfAbsent: async (k, v, ttl) => { if (live(k)) return false; m.set(k, { v, exp: Date.now() + ttl * 1000 }); return true; },
     set: async (k, v, ttl) => { m.set(k, { v, exp: Date.now() + ttl * 1000 }); },
     incr: async (k, ttl) => { const e = live(k); const n = (e ? +e.v : 0) + 1; m.set(k, { v: String(n), exp: e ? e.exp : Date.now() + ttl * 1000 }); return n; },
