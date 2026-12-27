@@ -100,8 +100,8 @@ const T = {
   },
 };
 const ivFromTxt = (t) => `${t.from} $${IVMIN} USD`;
-const wa = (t) => `https://wa.me/5216242261023?text=${encodeURIComponent(t.wa)}`;
-const TEL = 'tel:+526242261023';
+const wa = (t) => `https://wa.me/5216243186477?text=${encodeURIComponent(t.wa)}`;
+const TEL = 'tel:+526243186477';
 
 // The owner chose to keep the photo cards (A, 2026-12-24). HOME_VARIANT=B rebuilds the compact chooser of V2, which is not approved.
 export const VARIANT = process.env.HOME_VARIANT === 'B' ? 'B' : 'A';
@@ -159,7 +159,7 @@ const hotel = (t) => { const [h, p, cta, links] = t.hotel;
 const contact = (t) => { const [h, addr, hrs, call, listing] = t.contact;
   return `<section class="sec hm7" id="location" aria-labelledby="loc-t"><div class="wrap hm7-two"><div><h2 id="loc-t">${h}</h2><p class="hm7-addr"><b>Cabo Walk-In Clinic</b><br>${addr}</p>
 <dl class="hm7-hrs">${hrs.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div>
-<div class="hm7-cta"><a class="hm7-btn" href="${MAPS}" target="_blank" rel="noopener">${IC.pin}${t.dir}</a><a class="hm7-btn hm7-btn--o" href="${TEL}">${IC.phone}${call} +52 624 226 1023</a><a class="hm7-btn hm7-btn--o" href="${wa(t)}" target="_blank" rel="noopener">${IC.wa}WhatsApp</a><a class="hm7-lk" href="${REVIEWS_URL}" target="_blank" rel="noopener">${listing}</a></div></div></section>`; };
+<div class="hm7-cta"><a class="hm7-btn" href="${MAPS}" target="_blank" rel="noopener">${IC.pin}${t.dir}</a><a class="hm7-btn hm7-btn--o" href="${TEL}">${IC.phone}${call} +52 624 318 6477</a><a class="hm7-btn hm7-btn--o" href="${wa(t)}" target="_blank" rel="noopener">${IC.wa}WhatsApp</a><a class="hm7-lk" href="${REVIEWS_URL}" target="_blank" rel="noopener">${listing}</a></div></div></section>`; };
 
 // Page order under the first screen. Hand-written sections are kept as they are, only moved.
 const ORDER = { en: ['hs', 'services', 'team', 'why', 'iv-list', 'hotel-care', 'insurance', 'areas', 'reviews', 'faq', 'more', 'location'],

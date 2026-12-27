@@ -11,7 +11,7 @@ import { reviews } from './reviews.mjs';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const S = JSON.parse(readFileSync(join(root, 'api/_catalog.json'), 'utf8')).services;
 const P = { home: '$' + S['home-doctor'].price, clinic: '$' + S['clinic-consult'].price, video: '$' + S['video-consult'].price };
-const WA = (t) => `https://wa.me/5216242261023?text=${encodeURIComponent(t)}`;
+const WA = (t) => `https://wa.me/5216243186477?text=${encodeURIComponent(t)}`;
 const SEP = 'https://www.cedulaprofesional.sep.gob.mx/';
 const MAPS = 'https://maps.app.goo.gl/6KLir6R7JC4PyAMd6';
 const IC = {
