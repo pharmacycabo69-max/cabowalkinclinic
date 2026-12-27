@@ -123,7 +123,7 @@ Cotización estimada:
 ${GROUP.summary(d.quote, "es")}
 
 Antes de cobrar confirmamos acceso al lugar, personal, materiales y capacidad. Después te enviamos un enlace seguro para el anticipo del 50%, con el total y el saldo. La valoración médica individual se hace el día del servicio, antes de cada suero; el médico puede decidir que un suero no es adecuado para alguien. No garantizamos el acceso a ningún hotel; si el lugar niega el acceso y no podemos prestar el servicio, se reembolsa lo pagado por el servicio no prestado.
-WhatsApp: +52 624 226 1023 (responde por WhatsApp; este correo no recibe respuestas)
+WhatsApp: +52 624 318 6477 (responde por WhatsApp; este correo no recibe respuestas)
 
 Cabo Walk-In Clinic`
       : `We received your group request ${ref}: ${label}, ${d.quote.people} people, ${d.date}.
@@ -133,13 +133,13 @@ Estimated quote:
 ${GROUP.summary(d.quote, "en")}
 
 Before any charge we confirm venue access, staff, supplies and capacity. Then we send a secure link for the 50% deposit, showing the total and the balance. The individual medical assessment happens on the day of the service, before each IV; the physician may decide an IV is not appropriate for someone. We cannot guarantee access to any hotel; if the venue denies access and we cannot provide the service, the amount paid for the service not provided is refunded.
-WhatsApp: +52 624 226 1023 (please reply on WhatsApp; this email address does not receive replies)
+WhatsApp: +52 624 318 6477 (please reply on WhatsApp; this email address does not receive replies)
 
 Cabo Walk-In Clinic`);
   }
   return d.lang === "es"
-    ? `Recibimos tu solicitud ${ref}: ${label}.\nEstado: recibida, pendiente de confirmación. Todavía no está confirmada ni se ha cobrado nada.\nTe contactaremos por WhatsApp o teléfono para confirmar disponibilidad.\nWhatsApp: +52 624 226 1023 (responde por WhatsApp; este correo no recibe respuestas)\nSi es una emergencia, llama al 911.\n\nCabo Walk-In Clinic`
-    : `We received your request ${ref}: ${label}.\nStatus: received, pending confirmation. It is not confirmed yet and nothing has been charged.\nWe will contact you by WhatsApp or phone to confirm availability.\nWhatsApp: +52 624 226 1023 (please reply on WhatsApp; this email address does not receive replies)\nIf this is an emergency, call 911.\n\nCabo Walk-In Clinic`;
+    ? `Recibimos tu solicitud ${ref}: ${label}.\nEstado: recibida, pendiente de confirmación. Todavía no está confirmada ni se ha cobrado nada.\nTe contactaremos por WhatsApp o teléfono para confirmar disponibilidad.\nWhatsApp: +52 624 318 6477 (responde por WhatsApp; este correo no recibe respuestas)\nSi es una emergencia, llama al 911.\n\nCabo Walk-In Clinic`
+    : `We received your request ${ref}: ${label}.\nStatus: received, pending confirmation. It is not confirmed yet and nothing has been charged.\nWe will contact you by WhatsApp or phone to confirm availability.\nWhatsApp: +52 624 318 6477 (please reply on WhatsApp; this email address does not receive replies)\nIf this is an emergency, call 911.\n\nCabo Walk-In Clinic`;
 }
 
 async function handler(req, res) {

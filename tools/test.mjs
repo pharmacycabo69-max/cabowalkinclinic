@@ -31,7 +31,7 @@ ok(live.length >= 40, 'expected >=40 live pages, got ' + live.length);
 // ---------- 1. master catalog: one source for checkout, request API and wizard ----------
 const CAT = require('./_catalog.json');
 const S = CAT.services;
-const wiz = readFileSync(join(root, 'assets/book/book.v19.js'), 'utf8');
+const wiz = readFileSync(join(root, 'assets/book/book.v20.js'), 'utf8');
 const SVm = wiz.match(/\/\*SV\*\/var SV = (\[[\s\S]*?\]);\/\*SV-END\*\//);
 const SV = SVm ? JSON.parse(SVm[1]) : [];
 ok(SV.length === Object.keys(S).length, 'wizard catalog generated from api/_catalog.json (run node tools/catalog.mjs)');
@@ -122,7 +122,7 @@ for (const { p, h } of live) {
   ok(!/gtag\([^)]*items|cwcTrack\([^)]*(items|drip|k\b)/.test(js), 'IV widget: drip choices never passed to analytics');
   for (const p of ['iv-therapy', 'group-iv-therapy-los-cabos', 'es/sueros-iv-cabo', 'es/sueros-iv-para-grupos-cabo']) {
     const h = readFileSync(join(root, p, 'index.html'), 'utf8');
-    ok(h.includes('/assets/iv/iv.v8.js') && h.includes('/assets/iv/iv.v5.css'), `/${p}/: IV widget assets loaded`);
+    ok(h.includes('/assets/iv/iv.v9.js') && h.includes('/assets/iv/iv.v5.css'), `/${p}/: IV widget assets loaded`);
     ok(!/images\/iv\/(?!photo\/)/.test(h) && !/beauty-glow/.test(h + js), `/${p}/: no AI pictures of drips or people`);
   }
 }
@@ -195,10 +195,10 @@ for (const { p, h } of live) {
   ok(/AW-16881895258/.test(h), `${p}: Google Ads tag present`);
   ok(/\/assets\/shared\/track.v8.js/.test(h), `${p}: conversion tracking script present`);
   ok(!/track\.v[23]\.js|book\.v([89]|1[0-6])\.js|site\.v[2-4]\.js/.test(h), `${p}: no stale asset versions`);
-  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v19.js/.test(h), `${p}: booking wizard v19 loaded`);
+  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v20.js/.test(h), `${p}: booking wizard v20 loaded`);
   ok(!/\b5 PM\b|5:00 PM|09:00-17:00|9:00 a 17:00/.test(h), `${p}: hours are 9:00-23:00 (owner 2026-11-29)`);
   const sb = (h.match(/<div class="stickybar">[\s\S]*?<\/div>/) || [''])[0];
-  if (sb) ok(/tel:\+526242261023/.test(sb) && /<button class="sb-ic sb-clara" type="button" data-clara aria-label="Clara, [^"]+">/.test(sb) && /wa\.me/.test(sb) && !/maps\.app\.goo\.gl/.test(sb) && /\/assets\/book\/book\.v19\.js/.test(h), `${p}: V28 mobile bar has call, Clara (booking script loaded) and WhatsApp`);
+  if (sb) ok(/tel:\+526243186477/.test(sb) && /<button class="sb-ic sb-clara" type="button" data-clara aria-label="Clara, [^"]+">/.test(sb) && /wa\.me/.test(sb) && !/maps\.app\.goo\.gl/.test(sb) && /\/assets\/book\/book\.v20\.js/.test(h), `${p}: V28 mobile bar has call, Clara (booking script loaded) and WhatsApp`);
 }
 ok(!/gclid|gbraid|wbraid/.test(readFileSync(join(root, 'api/checkout.js'), 'utf8').replace(/\/\/.*$/gm, '')), 'no ad click identifiers sent to Stripe');
 
@@ -845,7 +845,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   }
   // V19: one clinic entity, one booking bar, refund and confirmation wording
   for (const { p, h } of live) {
-    ok(!/"telephone":\s*"\+5216242261023"/.test(h) && !/"streetAddress":\s*"Francisco I\. Madero, Centro"/.test(h), p + ': structured data has the visible phone and address');
+    ok(!/"telephone":\s*"\+5216243186477"/.test(h) && !/"streetAddress":\s*"Francisco I\. Madero, Centro"/.test(h), p + ': structured data has the visible phone and address');
     ok(!/og-cabo\.jpg/.test(h), p + ': share image without old prices');
     ok(/\/assets\/shared\/site\.v6\.js/.test(h), p + ': shared script v6 (menu panel, booking bar)');
   }
@@ -874,7 +874,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
       else ok(/hs-card--iv"[^>]*><span class="hs-ph"><img [^>]*><i class="hs-il"[^>]*>(Illustration|Ilustraci&oacute;n)<\/i>/.test(b), n + ': IV card picture carries the Illustration label');
       if (HB) ok(/(Paying does not confirm the time|Pagar no confirma la hora)/.test(b) && /(Walk in 9 AM|Llega sin cita)/.test(b), n + ': V2 B: walk-in differs from online booking; a payment is not a confirmed time');
       ok(!/same-day|mismo d[ií]a|fast response|60.{1,9}90|insurance accepted|aceptamos seguros|500\+|4\.9\b|immediate|inmediat/i.test(b.replace(/<[^>]+>/g, ' ')), n + ': first block makes no arrival-time, same-day, insurance-accepted or invented-rating claims');
-      ok(/(Subject to verification|Sujeto a verificaci&oacute;n)/.test(b) && new RegExp('class="hs-bar"[\\s\\S]*href="tel:\\+526242261023"[\\s\\S]*wa\\.me/5216242261023[\\s\\S]*href="' + bk + '" data-book=""').test(b), n + ': insurance subject to verification; phone bar has call, WhatsApp and booking');
+      ok(/(Subject to verification|Sujeto a verificaci&oacute;n)/.test(b) && new RegExp('class="hs-bar"[\\s\\S]*href="tel:\\+526243186477"[\\s\\S]*wa\\.me/5216243186477[\\s\\S]*href="' + bk + '" data-book=""').test(b), n + ': insurance subject to verification; phone bar has call, WhatsApp and booking');
     } }
   // V25: branded IV illustrations are labelled; a price in an IV page title equals the catalog price
   { const { FICHAS } = await import('./drips.data.mjs'); const cat = JSON.parse(readFileSync(join(root, 'api/_catalog.json'), 'utf8')).services;
@@ -897,7 +897,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
 // ---------- V28 (owner V6): measurement, Maps by intent, Clara, directory, quote-first zones, group math ----------
 {
   const rd = (p) => readFileSync(join(root, p, 'index.html'), 'utf8');
-  const wz = readFileSync(join(root, 'assets/book/book.v19.js'), 'utf8');
+  const wz = readFileSync(join(root, 'assets/book/book.v20.js'), 'utf8');
   const fb = wz.match(/\/\*FIND\*\/([\s\S]*?)\/\*\/FIND\*\//);
   ok(!!fb, 'V28: wizard carries the FIND block');
   const { findDest, fold } = new Function(fb[1] + '\nreturn { findDest, fold };')();
@@ -967,7 +967,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   // Maps links by intent; one phone in JSON-LD
   for (const { p, h } of live) {
     ok(!/<a [^>]*href="https:\/\/maps\.app\.goo\.gl/.test(h), p + ': no Maps short link (directions / listing / review by intent)');
-    ok(!/"telephone":\s*"\+5216242261023"/.test(h), p + ': JSON-LD phone is +526242261023');
+    ok(!/"telephone":\s*"\+5216243186477"/.test(h), p + ': JSON-LD phone is +526243186477');
   }
   // V5 group math (server quote)
   const GQ = require('./_lib/group.js');
@@ -1007,12 +1007,12 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   const base = readFileSync(join(root, 'contact/index.html'), 'utf8');
   const svc = readFileSync(join(root, 'home-doctor/index.html'), 'utf8');
   for (const [what, page, a, b] of [
-    ['phone', base, '"telephone": "+526242261023"', '"telephone": "+526244095065"'],
+    ['phone', base, '"telephone": "+526243186477"', '"telephone": "+526244095065"'],
     ['postal code', base, '"postalCode": "23450"', '"postalCode": "23400"'],
     ['hours', base, 'Mo-Su 09:00-23:00', 'Mo-Su 00:00-23:59'],
     ['pin', base, '-109.9133287', '-109.91'],
-    ['tel link', base, 'href="tel:+526242261023"', 'href="tel:+526244095065"'],
-    ['WhatsApp link', base, 'https://wa.me/5216242261023', 'https://wa.me/5216244095065'],
+    ['tel link', base, 'href="tel:+526243186477"', 'href="tel:+526244095065"'],
+    ['WhatsApp link', base, 'https://wa.me/5216243186477', 'https://wa.me/5216244095065'],
     ['other business', base, '</body>', 'RMC Pharmacy</body>'],
     ['self rating', base, '"priceRange"', '"aggregateRating": {"ratingValue": 5}, "priceRange"'],
     ['Service without provider', svc, '"provider":{"@id":"https://www.cabowalkinclinic.com/#clinic"},', ''],
@@ -1070,7 +1070,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   ok(/booking opened 1/.test(fl.text(t, 7, { requests: 3, paid: 1 })) && /3 request\(s\) · 1 paid/.test(fl.text(t, 7, { requests: 3, paid: 1 })), 'V31 funnel: summary text shows opened, steps and register counts');
   ok(fl.day(Date.parse('2026-12-27T05:00:00Z')) === '2026-12-26', 'V31 funnel: days are Los Cabos calendar days');
   delete process.env.FUNNEL;
-  const w19 = readFileSync(join(root, 'assets/book/book.v19.js'), 'utf8'), t8 = readFileSync(join(root, 'assets/shared/track.v8.js'), 'utf8');
+  const w19 = readFileSync(join(root, 'assets/book/book.v20.js'), 'utf8'), t8 = readFileSync(join(root, 'assets/shared/track.v8.js'), 'utf8');
   ok(!/track\([^)]*(value|service|method)/.test(w19) && /function track\(name\) \{ try \{ if \(window\.cwcTrack\) window\.cwcTrack\(name, \{\}\)/.test(w19), 'V31 wizard: no price, service or method in analytics events');
   ok(/JSON\.stringify\(\{ e: e, s: String\(s\), l: L \}\)/.test(w19) && (w19.match(/fn\('/g) || []).length === 6, 'V31 wizard: funnel beacon carries event, step and language only (6 call sites)');
   ok(/\['link_url','form'\]/.test(t8) && !/value|currency/.test(t8.replace(/\/\*[\s\S]*?\*\//g, '')), 'V31 track.v8: Google Ads gets only link_url/form besides the event name and filtered path');

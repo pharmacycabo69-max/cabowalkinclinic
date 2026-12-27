@@ -11,7 +11,8 @@ import { CLINIC } from './maps.mjs';
 const SITE = 'https://www.cabowalkinclinic.com';
 export const ENTITY = Object.freeze({
   id: SITE + '/#clinic', websiteId: SITE + '/#website', url: SITE + '/',
-  name: CLINIC.name, telephone: CLINIC.phone, whatsapp: '5216242261023',
+  name: CLINIC.name, telephone: CLINIC.phone, whatsapp: '5216243186477',
+  helpline: '+526242261023', // emergencies and complaints, footer only (owner, 2026-12-26)
   address: Object.freeze({ streetAddress: 'Francisco I. Madero S/N, Centro', postalCode: '23450', addressLocality: 'Cabo San Lucas', addressRegion: 'Baja California Sur', addressCountry: 'MX' }),
   lat: CLINIC.lat, lng: CLINIC.lng, openingHours: 'Mo-Su ' + CLINIC.opens + '-' + CLINIC.closes,
   opens: CLINIC.opens, closes: CLINIC.closes, placeId: CLINIC.placeId,
@@ -58,7 +59,7 @@ export function checkEntity(html) {
   }
   for (const n of all) if (n.provider && n.provider['@id'] && n.provider['@id'] !== ENTITY.id) bad.push('Service provider ' + n.provider['@id']);
   for (const n of all.filter((x) => types(x).includes('WebSite'))) if (n['@id'] !== ENTITY.websiteId || n.url !== ENTITY.url || n.name !== ENTITY.name || (n.publisher || {})['@id'] !== ENTITY.id) bad.push('WebSite node differs from the entity');
-  for (const m of html.matchAll(/href="tel:([^"]*)"/g)) if (m[1] !== ENTITY.telephone && m[1] !== '911') bad.push('tel link ' + m[1]);
+  for (const m of html.matchAll(/href="tel:([^"]*)"/g)) if (m[1] !== ENTITY.telephone && m[1] !== ENTITY.helpline && m[1] !== '911') bad.push('tel link ' + m[1]);
   for (const m of html.matchAll(/href="https:\/\/(?:wa\.me|api\.whatsapp\.com\/send\?phone=)\/?(\d+)/g)) if (m[1] !== ENTITY.whatsapp) bad.push('WhatsApp link ' + m[1]);
   if (OTHER_BRANDS.test(html)) bad.push('names another business (' + html.match(OTHER_BRANDS)[0] + ')');
   return bad;

@@ -70,7 +70,7 @@ export function menu(path, lang, other, langLabel, langCode) {
 <div class="mm-cards">${cards}</div>
 <a class="mm-find" href="${m.findHref}" data-clara="hotel">${MI.find}<span><b>${m.find[0]}</b><small>${m.find[1]}</small></span>${MI.go}</a>
 <div class="mm-cols">${groups}</div>
-<div class="mm-quick">${quick}<a href="tel:+526242261023">${MI.phone}<span>+52 624 226 1023</span></a></div>${more}
+<div class="mm-quick">${quick}<a href="tel:+526243186477">${MI.phone}<span>+52 624 318 6477</span></a></div>${more}
 <div class="mm-act"><button class="mm-clara" type="button" data-clara>${CLARA_IC}<span><b>${m.clara}</b><small>${m.claraS}</small></span></button><a class="mm-book" href="${lang === 'es' ? '/es/reservar/' : '/book/'}" data-book="">${MI.cal}<span>${m.book}</span></a></div>
 </div></div>`;
   return { nav, panel, clara: `<button class="hdr-clara" type="button" data-clara aria-label="${m.clara}">${CLARA_IC}<span>Clara</span></button>` };

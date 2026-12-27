@@ -7,7 +7,7 @@
 // place; it is replaced only inside links of this site, never used to rename anything.
 // UTM tags (gbp_web, gbp_book) are for the links typed INTO the Google profile by its administrator, never for internal links.
 export const CLINIC = Object.freeze({
-  name: 'Cabo Walk-In Clinic', placeId: 'ChIJJxfywoZLr4YR04qw_ptwW-A', phone: '+526242261023', timeZone: 'America/Mazatlan',
+  name: 'Cabo Walk-In Clinic', placeId: 'ChIJJxfywoZLr4YR04qw_ptwW-A', phone: '+526243186477', timeZone: 'America/Mazatlan',
   address: 'Francisco I. Madero S/N, Centro, 23450 Cabo San Lucas, B.C.S., México', plusCode: 'V3MP+4M Cabo San Lucas',
   lat: 22.8827602, lng: -109.9133287, opens: '09:00', closes: '23:00',
 });
@@ -33,7 +33,7 @@ export function fixMaps(html) {
     return `<a${a}href="${attr(to)}"${b}>${inner}</a>`;
   });
   out = out.replace(/"hasMap": "https:\/\/maps\.app\.goo\.gl\/6KLir6R7JC4PyAMd6"/g, () => `"hasMap": "${MAPS.listing}"`);
-  out = out.replace(/"telephone": "\+5216242261023"/g, () => `"telephone": "${CLINIC.phone}"`);
+  out = out.replace(/"telephone": "\+5216243186477"/g, () => `"telephone": "${CLINIC.phone}"`);
   return out;
 }
 

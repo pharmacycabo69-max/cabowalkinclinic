@@ -10,7 +10,7 @@ const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const CAT = JSON.parse(readFileSync(join(root, 'api/_catalog.json'), 'utf8'));
 const G = CAT.groupIv;
 const SITE = 'https://www.cabowalkinclinic.com';
-const WA = 'https://wa.me/5216242261023';
+const WA = 'https://wa.me/5216243186477';
 const UPDATED = { en: 'December 10, 2026', es: '10 de diciembre de 2026' };
 
 const P = {
@@ -26,7 +26,7 @@ const P = {
       ['Cancellations', `<p>We refund 100% of what you paid if you cancel at least 24 hours before your visit, if your hotel or venue denies access and we cannot provide the service, or if we cannot attend you.</p><p>If you need to cancel later than that, tell us as soon as possible: if our team has not yet left for your location, we refund 100% of what you paid.</p>`],
       ['Group IV therapy', `<ul><li>Sending a group request is free: you get a folio and a quote, and nothing is charged.</li><li>Before any payment, our team confirms venue access, staff, supplies and capacity. Only then do we send one secure link for a 50% deposit, showing the total, the deposit and the balance due on the day of the service.</li><li>The individual medical assessment happens on the day of the service, before each IV. The doctor may decide that an IV is not appropriate for someone; an IV is never guaranteed for every participant.</li><li>Access to hotels, villas, marinas and yachts is not guaranteed. If the venue denies access and we cannot provide the service, we refund what was paid for the service not provided.</li><li>If the number of participants changes, tell us as soon as possible; the team reviews the quote with you in writing before the service. No charges, penalties or surcharges are ever added automatically.</li></ul>`],
       ['Lab tests and X-ray', `<p>These are coordinated with licensed providers. Before any payment we confirm the study, the provider, availability, preparation and the price.</p>`],
-      ['Service issues', `<p>If you are unhappy with a service, message us on WhatsApp within 48 hours at <a href="${WA}?text=Hi%21%20I%20have%20a%20question%20for%20Cabo%20Walk-In%20Clinic." target="_blank" rel="noopener">+52 (624) 226 1023</a> and we will review your case. Refunds go back to the original card through Stripe.</p>`],
+      ['Service issues', `<p>If you are unhappy with a service, message us on WhatsApp within 48 hours at <a href="${WA}?text=Hi%21%20I%20have%20a%20question%20for%20Cabo%20Walk-In%20Clinic." target="_blank" rel="noopener">+52 (624) 318 6477</a> and we will review your case. Refunds go back to the original card through Stripe.</p>`],
     ],
     other: 'Leer en español',
   },
@@ -42,7 +42,7 @@ const P = {
       ['Cancelaciones', `<p>Te reembolsamos el 100% de lo pagado si cancelas con 24 horas o más de anticipación, si tu hotel o el lugar niega el acceso y no podemos prestar el servicio, o si no podemos atenderte.</p><p>Si necesitas cancelar después, avísanos lo antes posible: si nuestro equipo aún no ha salido hacia tu ubicación, te reembolsamos el 100% de lo pagado.</p>`],
       ['Sueros IV para grupos', `<ul><li>Enviar una solicitud de grupo es gratis: recibes un folio y una cotización, y no se cobra nada.</li><li>Antes de cualquier pago, nuestro equipo confirma el acceso al lugar, el personal, los insumos y la capacidad. Solo entonces enviamos un único enlace seguro para un anticipo del 50%, con el total, el anticipo y el saldo a pagar el día del servicio.</li><li>La valoración médica individual se hace el día del servicio, antes de cada suero. El médico puede decidir que un suero no es adecuado para alguien; nunca se garantiza un suero para cada participante.</li><li>No garantizamos el acceso a hoteles, villas, marinas ni yates. Si el lugar niega el acceso y no podemos prestar el servicio, devolvemos lo pagado por el servicio no prestado.</li><li>Si cambia el número de participantes, avísanos lo antes posible; el equipo revisa la cotización contigo por escrito antes del servicio. Nunca se agregan cargos, penalizaciones ni recargos automáticos.</li></ul>`],
       ['Laboratorio y rayos X', `<p>Se coordinan con proveedores con licencia. Antes de cualquier pago confirmamos el estudio, el proveedor, la disponibilidad, la preparación y el precio.</p>`],
-      ['Problemas con un servicio', `<p>Si no quedaste satisfecho con un servicio, escríbenos por WhatsApp dentro de las 48 horas al <a href="${WA}?text=Hola%2C%20tengo%20una%20pregunta%20para%20Cabo%20Walk-In%20Clinic." target="_blank" rel="noopener">+52 (624) 226 1023</a> y revisaremos tu caso. Los reembolsos se devuelven a la tarjeta original a través de Stripe.</p>`],
+      ['Problemas con un servicio', `<p>Si no quedaste satisfecho con un servicio, escríbenos por WhatsApp dentro de las 48 horas al <a href="${WA}?text=Hola%2C%20tengo%20una%20pregunta%20para%20Cabo%20Walk-In%20Clinic." target="_blank" rel="noopener">+52 (624) 318 6477</a> y revisaremos tu caso. Los reembolsos se devuelven a la tarjeta original a través de Stripe.</p>`],
     ],
     other: 'Read in English',
   },

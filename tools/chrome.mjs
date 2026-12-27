@@ -28,7 +28,7 @@ export const PAIRS = {
 };
 const ES2EN = Object.fromEntries(Object.entries(PAIRS).map(([a, b]) => [b, a]));
 
-const WA = 'https://wa.me/5216242261023';
+const WA = 'https://wa.me/5216243186477';
 const MAPS = 'https://maps.app.goo.gl/6KLir6R7JC4PyAMd6';
 const CROSS = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><g fill="#D32F2F"><rect x="9.5" y="2" width="5" height="20" rx="1"></rect><rect x="2" y="9.5" width="20" height="5" rx="1"></rect></g></svg>';
 const I = {
@@ -102,7 +102,7 @@ export function chrome(path, lang) {
   const t = T[lang];
   const other = lang === 'en' ? (PAIRS[path] || (/^\/iv-therapy\/|iv-drip|-iv-los-cabos/.test(path) ? '/es/sueros-iv-cabo/' : '/es/')) : (ES2EN[path] || '/');
   const cur = (href) => (href === path ? ' aria-current="page"' : '');
-  const util = `<div class="utilbar"><div class="wrap"><span class="ub-st" data-open-status><span class="open-dot" aria-hidden="true"></span><span class="st">${t.status}</span></span><span class="ub-sep" aria-hidden="true">|</span><a class="ub-addr" href="${MAPS}" target="_blank" rel="noopener">${I.pin}${t.addr}</a><a href="tel:+526242261023">${I.phone}+52 624 226 1023</a><a class="ub-lang" href="${other}" hreflang="${t.langCode}" lang="${t.langCode}">${t.lang}</a></div></div>`;
+  const util = `<div class="utilbar"><div class="wrap"><span class="ub-st" data-open-status><span class="open-dot" aria-hidden="true"></span><span class="st">${t.status}</span></span><span class="ub-sep" aria-hidden="true">|</span><a class="ub-addr" href="${MAPS}" target="_blank" rel="noopener">${I.pin}${t.addr}</a><a href="tel:+526243186477">${I.phone}+52 624 318 6477</a><a class="ub-lang" href="${other}" hreflang="${t.langCode}" lang="${t.langCode}">${t.lang}</a></div></div>`;
   const mm = menu(path, lang, other, t.lang, t.langCode);
   const header = `<header class="top"><div class="wrap">
 <a class="brand cwc-logo" href="${lang === 'es' ? '/es/' : '/'}" aria-label="${t.home}"><span>CABO</span><span class="cwc-logo-cross" aria-hidden="true">${CROSS}</span><span>WALK-IN CLINIC</span></a>
@@ -113,7 +113,7 @@ ${mm.nav}<div class="hdr-actions">${path === '/' || path === '/es/' ? `<a class=
   const footer = `<footer class="site"><div class="wrap">
 <div class="cols">
 <div><p class="ft-brand">CABO <span style="color:#e57373">+</span> WALK-IN CLINIC</p><p>${f.tag}</p><div class="ft-badges">${f.badges.map(b => `<span>${b}</span>`).join('')}</div></div>
-<div><h2 class="ft-h">${f.visit}</h2><p>${f.addr}<br><a href="${MAPS}" target="_blank" rel="noopener">${f.maps}</a></p><p>${f.hours}</p><p>${f.wa}: <a href="${WA}" target="_blank" rel="noopener">+52 624 226 1023</a></p></div>
+<div><h2 class="ft-h">${f.visit}</h2><p>${f.addr}<br><a href="${MAPS}" target="_blank" rel="noopener">${f.maps}</a></p><p>${f.hours}</p><p>${f.wa}: <a href="${WA}" target="_blank" rel="noopener">+52 624 318 6477</a><br>${lang === 'es' ? 'Emergencias y quejas' : 'Emergencies and complaints'}: <a href="tel:+526242261023">+52 624 226 1023</a></p></div>
 ${col(f.care, f.careLinks)}
 ${col(f.company, f.coLinks)}
 </div>
@@ -150,9 +150,9 @@ export function applyChrome(html, path) {
   } else h = h.replace('</head>', `<link rel="stylesheet" href="/assets/shared/${BUNDLE}">\n</head>`);
   if (!h.includes('source-serif-4-600-latin.woff2" as="font"')) h = h.replace(`<link rel="stylesheet" href="/assets/shared/${BUNDLE}">`, `${HEAD_ADD.split('\n')[0]}\n<link rel="stylesheet" href="/assets/shared/${BUNDLE}">`);
   h = h.replace(/\n\n+(<link rel="stylesheet" href="\/assets\/shared\/cwc)/, '\n$1');
-  h = h.replace(/\/assets\/shared\/site\.v[2-5]\.js/g, '/assets/shared/site.v6.js').replace(/\/assets\/book\/book\.v1[0-8]\.js/g, '/assets/book/book.v19.js');
+  h = h.replace(/\/assets\/shared\/site\.v[2-5]\.js/g, '/assets/shared/site.v6.js').replace(/\/assets\/book\/book\.v1[0-9]\.js/g, '/assets/book/book.v20.js');
   // one clinic entity (V19): the structured data says the same phone and address as the page; one share image, without prices
-  h = h.replace(/("telephone":\s*")\+5216242261023"/g, (_, a) => a + '+526242261023"').replace(/href="tel:\+5216242261023"/g, 'href="tel:+526242261023"')
+  h = h.replace(/("telephone":\s*")\+5216243186477"/g, (_, a) => a + '+526243186477"').replace(/href="tel:\+5216243186477"/g, 'href="tel:+526243186477"')
     .replace(/("streetAddress":\s*")Francisco I\. Madero, Centro"/g, (_, a) => a + 'Francisco I. Madero S/N, Centro"')
     .replace(/\/images\/og-cabo\.jpg/g, '/images/og-cabo-v2.jpg');
   // hreflang for real pairs only
@@ -167,7 +167,7 @@ export function applyChrome(html, path) {
   // mobile action bar (V28, owner V6): Book + Call + Clara + WhatsApp (idempotent); directions and hours live in Clara
   h = h.replace(/<div class="stickybar">([\s\S]*?)<\/div>(?=\s*<script)/, (m, inner) => {
     inner = inner.replace(/<a class="sb-ic[\s\S]*?<\/a>|<button class="sb-ic[\s\S]*?<\/button>/g, '');
-    const call = `<a class="sb-ic" href="tel:+526242261023" aria-label="${lang === 'es' ? 'Llamar a la clínica' : 'Call the clinic'}">${I.phone}</a>`;
+    const call = `<a class="sb-ic" href="tel:+526243186477" aria-label="${lang === 'es' ? 'Llamar a la clínica' : 'Call the clinic'}">${I.phone}</a>`;
     const wa = /wa\.me/.test(inner) ? '' : `<a class="sb-ic sb-wa" href="${WA}?text=${encodeURIComponent(lang === 'es' ? 'Hola, tengo una pregunta para Cabo Walk-In Clinic.' : 'Hi! I have a question for Cabo Walk-In Clinic.')}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.05 0A11.9 11.9 0 001.74 17.84L.06 24l6.3-1.65A11.9 11.9 0 1012.05 0zm0 21.8a9.9 9.9 0 01-5.04-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.9 9.9 0 1118.27-5.27 9.9 9.9 0 01-9.89 9.9z"/></svg></a>`;
     const dir = `<button class="sb-ic sb-clara" type="button" data-clara aria-label="${lang === 'es' ? 'Clara, ayuda para reservar' : 'Clara, booking help'}">${CLARA_IC}<i aria-hidden="true"></i></button>`;
     return `<div class="stickybar">${inner}${call}${dir}${wa}</div>`;

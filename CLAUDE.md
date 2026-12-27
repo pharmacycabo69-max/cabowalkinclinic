@@ -312,3 +312,7 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - `GET`/`HEAD /api/checkout` (reload or back after Stripe) 303 to `/book/` or `/es/reservar/` (with `?service=` only for a catalog service); nothing is created. Other methods still 405.
 - 12 serverless functions in `api/`; the Vercel team is on Pro (checked 2026-12-26).
 - Windows dev worktree: working files must have the LF endings git stores; CRLF copies made the guide test fail (`main()` compare) and `chrome.mjs` produced a CSS bundle with a new name but the same bytes. Revert such renames.
+
+## Phones (owner, 2026-12-26)
+- Clinic line, calls and WhatsApp: **+52 624 318 6477**. "Emergencies and complaints" (every footer): **+52 624 226 1023**, the line with the bot. 911 stays for life-threatening emergencies. Older notes above that name +52 624 226 1023 as the clinic phone are superseded. The Google profile was not changed.
+- Current assets after the change: `book.v20.js`, `iv.v9.js`, `1e71168b135c.v3.js`, `2705a408f3a5.v2.js`, `4a15f7b17cd5.v2.js`, `69aff2ad6de4.v2.js`.
