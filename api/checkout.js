@@ -91,6 +91,7 @@ module.exports = async (req, res) => {
         const contact = { name: clean(b.name, 100), phone: clean(b.phone, 40), email, location: clean(b.location), date, time };
         await saveRecord(store, { ref, service: key, group: option.group, status: "payment_pending", createdAt: nowIso(), updatedAt: nowIso(), lang: b.lang === "es" ? "es" : "en", ...(contact.name || contact.phone ? { sealed: seal(store, contact) } : {}), history: [{ at: nowIso(), status: "payment_pending" }] });
         await store.kv.push("idx:requests", ref, 1000);
+        if (email) await require("./_lib/portal").link(store, email, ref); // patient portal index (PORTAL=on only; never throws)
       } else {
         await setStatus(store, ref, "payment_pending");
       }

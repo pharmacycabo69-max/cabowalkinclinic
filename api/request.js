@@ -6,6 +6,7 @@
 const crypto = require("crypto");
 const CATALOG = require("./_catalog.json");
 const { getStore, seal, newFolio, saveRecord, loadRecord, setStatus, nowIso } = require("./_lib/store");
+const portal = require("./_lib/portal");
 const { emailTeamDetail, emailClient, toCrm, whatsappSend } = require("./_lib/notify");
 const { folioUrl } = require("./_lib/folio");
 const GROUP = require("./_lib/group");
@@ -187,6 +188,7 @@ async function handler(req, res) {
       await saveRecord(store, rec);
       await store.kv.push("idx:requests", ref, 1000);
       saved = true;
+      if (data.email) await portal.link(store, data.email, ref); // patient portal index (PORTAL=on only; never throws)
       if (data.quote) {
         const others = await store.kv.range(`grp:date:${data.date}`, 50).catch(() => []);
         data.sameDay = others.length;

@@ -11,6 +11,7 @@ const { folioUrl, ATTENTION, OPEN_STATES, CLOSED_STATES } = require("./_lib/foli
 const S = require("./_lib/staff");
 const { esc, usd, cab, mins, page, send, readBody, query, topBar } = require("./_lib/teamui");
 const { isTest } = require("./_lib/kpi");
+const PT = require("./_lib/portal");
 
 const SITE = process.env.SITE_URL || "https://www.cabowalkinclinic.com";
 
@@ -40,7 +41,8 @@ async function inbox(store, sess, view) {
     const test = isTest(rec, who.name);
     const closed = test || CLOSED_STATES.includes(st) || rec.status === "refunded" || rec.status === "payment_expired" || rec.status === "payment_failed";
     const bucket = closed ? "closed" : st && OPEN_STATES.includes(st) ? "progress" : "new";
-    rows.push({ ref, rec, who, st, test, bucket, age: now - Date.parse(rec.createdAt) });
+    const asked = PT.on() && store.kv.smembers ? (await PT.asks(store, ref))[0] : null; // newest patient-portal request
+    rows.push({ ref, rec, who, st, test, bucket, age: now - Date.parse(rec.createdAt), asked });
   }
   rows.sort((a, b) => Date.parse(b.rec.createdAt) - Date.parse(a.rec.createdAt));
   const count = (b) => rows.filter((r) => r.bucket === b).length;
@@ -55,6 +57,7 @@ async function inbox(store, sess, view) {
       r.rec.assignee ? `<span class="st">→ ${esc(S.shortName(r.rec.assignee))}</span>` : "",
       m.paidC ? `<span class="st ok">paid ${usd(m.paidC)}${m.refundedC ? " · refunded " + usd(m.refundedC) : m.balanceC ? " · balance " + usd(m.balanceC) : ""}</span>` : "",
       r.rec.unreadable ? `<span class="st bad">contact sealed with another key</span>` : "",
+      r.asked && r.bucket !== "closed" ? `<span class="st bad">portal: ${r.asked.kind === "cancel" ? "asks to cancel" : "asks for a call back"} · ${mins(now - Date.parse(r.asked.at))}</span>` : "",
     ].filter(Boolean).join(" ");
     return `<a class="q${late ? " late" : ""}" href="${esc(folioUrl(store, r.ref))}"><b>${esc(r.ref)} · ${esc(s.en)}</b><small>${esc((r.who.name || "").split(" ")[0] || "-")} · requested ${esc([r.who.date, r.who.time].filter(Boolean).join(" ") || "-")} · received ${esc(cab(r.rec.createdAt))}</small>${flags}</a>`;
   };

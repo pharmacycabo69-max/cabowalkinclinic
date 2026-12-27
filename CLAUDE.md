@@ -316,3 +316,13 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 ## Phones (owner, 2026-12-26)
 - Clinic line, calls and WhatsApp: **+52 624 318 6477**. "Emergencies and complaints" (every footer): **+52 624 226 1023**, the line with the bot. 911 stays for life-threatening emergencies. Older notes above that name +52 624 226 1023 as the clinic phone are superseded. The Google profile was not changed.
 - Current assets after the change: `book.v20.js`, `iv.v9.js`, `1e71168b135c.v3.js`, `2705a408f3a5.v2.js`, `4a15f7b17cd5.v2.js`, `69aff2ad6de4.v2.js`.
+
+## V31 Gate D (2026-12-26): patient portal, Stage 1 (branch `dev/v31-portal`, not published)
+- Owner approved Stage 1 only: a patient sees the status of their own requests and payments. **No documents, notes, symptoms, location, insurance uploads or messaging.** Report and audit of the old prototype: `.private/v31/GATE_D_PORTAL.md`.
+- `api/portal.js` + `api/_lib/portal.js`, off unless env `PORTAL=on` (404 otherwise). Turning it on in production needs owner approval. Not linked from any page, menu or email yet (decision D-6).
+- Sign-in = control of the email given at booking (wizard, else the email typed in Stripe): one-time link (15 min, button page so mail scanners cannot use it), 2 h `__Host-cwc_pt` session, 5 links/h per email and 20/h per IP, same answer whether or not the email booked. A folio is never a password.
+- Portal keys never hold an email (HMAC with the register key) and never rewrite the booking record: `pt:em:<eh>` is an atomic set, `pt:ref:<folio>` binds a folio to its FIRST email, `pt:off:<folio>` = team removed access, `pt:v:<eh>` ends every session, `pt:ask:<folio>` = patient requests. This is what fixes the old prototype's lost updates (Gate D D1/D2).
+- Bookings are indexed only while `PORTAL=on` (request.js, checkout.js, stripe-webhook.js call `portal.link`, which never throws). Older bookings and bookings by phone/WhatsApp do not appear.
+- Visit status and payment are shown apart ("a payment does not confirm the visit"); "confirmed" only after the team sets it. Test folios and partner requests never appear.
+- "Ask the team to call me" / "I need to cancel" go to `pt:ask:<folio>` (3 per folio per day) and email the team the folio link only. Nothing is charged, refunded or sent to the patient. Team folio page shows them and has "Remove portal access" (also ends that email's sessions); the inbox flags them.
+- Preview has no register: the portal answers 503 there by design. Test locally (`node tools/test.mjs`, section "V31 Gate D").

@@ -279,6 +279,8 @@ async function onPaid(store, session, eventId) {
       if (rec && mismatch && !already) await plainAlert(store, `mm-${session.id}`, `[${ref}] Paid amount differs from the deposit link`, [`Expected $${(expected / 100).toFixed(2)}, paid $${(pay.cents / 100).toFixed(2)}. Check the quote before the service.`]);
       if (pi) await store.kv.set(`pi:${pi}`, ref || session.id, 400 * 86400);
       await store.kv.push("idx:payments", ref || session.id, 1000);
+      // patient portal index (PORTAL=on only; never throws): the email typed at booking, else the one typed in Stripe
+      if (ref && !already) await require("./_lib/portal").link(store, who.email || (session.customer_details && session.customer_details.email) || session.customer_email, ref);
     } catch { console.error("register update failed (paid)"); }
   }
   if (dup) return true; // the duplicate is reported above; it is not forwarded as a new booking

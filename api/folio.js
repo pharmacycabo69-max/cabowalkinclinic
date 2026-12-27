@@ -4,6 +4,7 @@
 //   POST ref,sig,csrf,action=state      -> attention state (contacted, confirmed, completed, cancelled, ...)
 //        ref,sig,csrf,action=assign     -> responsible team member (authorized addresses only)
 //        ref,sig,csrf,action=contact    -> contact log: channel + outcome (no free text)
+//        ref,sig,csrf,action=portal_off -> removes patient portal access to this folio and ends that email's portal sessions
 // Every change is logged with the signed-in staff address. Nothing here charges, refunds or messages the patient,
 // and the payment status ("paid", "refunded") is never overwritten. No clinical details are stored.
 const CATALOG = require("./_catalog.json");
@@ -12,13 +13,14 @@ const { verifyFolioSig, ATTENTION, CONTACT } = require("./_lib/folio");
 const S = require("./_lib/staff");
 const { esc, usd, cab, mins, page, send, readBody, query, topBar } = require("./_lib/teamui");
 const { _money: money } = require("./staff");
+const PT = require("./_lib/portal");
 
 const FOLIO = /^CWC-[2-9A-Z]{4}-[2-9A-Z]{4}$/;
 const logText = (h) => h.action === "assign" ? "responsible: " + (S.shortName(h.value) || "nobody")
   : h.action === "contact" ? "contact: " + h.value
   : ATTENTION[h.state || h.value] || h.state || h.value;
 
-function view(rec, who, ref, sig, sess, msg) {
+function view(rec, who, ref, sig, sess, msg, pt) {
   const s = CATALOG.services[rec.service] || { en: rec.service };
   const m = money(rec);
   const a = rec.attention || {};
@@ -69,6 +71,8 @@ ${resp ? `<p class="note">First team action ${esc(resp)} after the request.</p>`
 <button type="submit">Save state</button>
 <p class="note">Saving never charges, refunds or messages the patient. Do not write clinical details anywhere.</p></form>
 ${rec.service === "iv-group" && rec.quote ? `<p class="note">Group deposit: use the "confirm and create the 50% deposit link" link in the team email.</p>` : ""}
+${pt ? `<h2>Patient portal</h2>${pt.asks.length ? `<ul>${pt.asks.map((a) => `<li>${esc(cab(a.at))} · <b>${a.kind === "cancel" ? "patient asks to CANCEL" : "patient asks for a call back"}</b></li>`).join("")}</ul>` : `<p class="note">No requests from the portal.</p>`}
+${!pt.linked ? `<p class="note">Not in the portal (no email at booking, or booked before the portal was on).</p>` : pt.off ? `<p><span class="st bad">Portal access removed</span></p>` : `<form method="post" action="/api/folio">${hidden}<input type="hidden" name="action" value="portal_off"><button type="submit" class="line">Remove portal access to this folio</button><p class="note">Use it if the email is wrong or someone else should not see this booking. It also signs that email out of the portal. It cannot be undone from here.</p></form>`}` : ""}
 <h2>History</h2>
 <ul>${(rec.history || []).map((h) => `<li>${esc(cab(h.at))} · ${esc(h.status)}</li>`).join("")}${(rec.attentionLog || []).map((h) => `<li>${esc(cab(h.at))} · ${esc(logText(h))} · ${esc(S.shortName(h.by) || h.by)}</li>`).join("")}</ul>`;
 }
@@ -92,6 +96,11 @@ module.exports = async (req, res) => {
   if (req.method === "POST") {
     if (!S.csrfOk(sess, b.csrf)) return send(res, page("Expired", "<p>This form expired. Reload the folio and try again.</p>", 403));
     const at = nowIso(), by = sess.email, act = String(b.action || "state");
+    if (act === "portal_off") { // own keys only: the booking record is not rewritten
+      if (!PT.on()) return send(res, page("Not allowed", "<p>The patient portal is off.</p>", 400));
+      await PT.revoke(store, ref, by);
+      return send(res, page(ref, view(rec, who, ref, sig, sess, "Portal access removed.", await portalInfo(store, ref))));
+    }
     let entry;
     if (act === "state") {
       const state = String(b.state || "");
@@ -116,6 +125,10 @@ module.exports = async (req, res) => {
     await saveRecord(store, rec);
     msg = "Saved.";
   }
-  return send(res, page(ref, view(rec, who, ref, sig, sess, msg)));
+  return send(res, page(ref, view(rec, who, ref, sig, sess, msg, await portalInfo(store, ref))));
 };
+async function portalInfo(store, ref) {
+  if (!PT.on() || !store.kv.smembers) return null;
+  return { asks: await PT.asks(store, ref), linked: !!(await store.kv.get("pt:ref:" + ref).catch(() => null)), off: await PT.isOff(store, ref) };
+}
 module.exports._money = money;

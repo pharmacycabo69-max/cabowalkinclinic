@@ -1078,6 +1078,119 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   resetEnv();
 }
 
+// ---------- V31 Gate D: patient portal Stage 1 (status and payment only; off unless PORTAL=on) ----------
+{
+  resetEnv(); withStore();
+  Object.assign(process.env, { RESEND_API_KEY: 're_test', NOTIFY_EMAIL: 'team@example.test', STRIPE_WEBHOOK_SECRET: 'whsec_test' });
+  const PT = require('./_lib/portal.js'), portalH = require('./portal.js'), S = require('./_lib/store.js'), SS = require('./_lib/staff.js'), folioH = require('./folio.js'), staffH = require('./staff.js'), FL = require('./_lib/folio.js');
+  const st = S.getStore();
+  const call = async (method, q = {}, body = {}, cookie = '', ip = '9.9.9.9') => { const res = mkRes(); await portalH({ method, query: q, body, headers: { cookie, 'x-forwarded-for': ip } }, res); return res; };
+  const book = async (o, ip) => (await post(reqBody(o), ip)).body.ref;
+  const mem = () => JSON.stringify([...globalThis.__cwcMem.entries()]);
+  const ptKeys = () => [...globalThis.__cwcMem.keys()].filter((k) => /(^|:)pt:/.test(k));
+  const text = (x) => String(x.body).replace(/<[^>]+>/g, ' ');
+  // off by default: 404, and bookings write no portal keys
+  delete process.env.PORTAL;
+  let x = await call('GET'); ok(x.code === 404 && !/<form/.test(x.body), 'V31 portal: off unless PORTAL=on (404, no form)');
+  await book({ phone: '+1 555 0301', email: 'off@example.test', name: 'Olive Synthetic' }, '7.7.7.1');
+  ok(ptKeys().length === 0, 'V31 portal: with PORTAL off a booking writes no portal key (production unchanged)');
+  process.env.PORTAL = 'on';
+  // bookings with an email are indexed by an HMAC of the email, never the email itself
+  const refA = await book({ phone: '+1 555 0302', email: 'Alex@Example.test', name: 'Alex Synthetic', location: 'Hotel Synthetic room 714', notes: 'synthetic symptom fever' }, '7.7.7.2');
+  const refA2 = await book({ phone: '+1 555 0303', email: 'alex@example.test', name: 'Alex Synthetic', service: 'video-consult' }, '7.7.7.3');
+  const refB = await book({ phone: '+1 555 0304', email: 'blair@example.test', name: 'Blair Synthetic', service: 'clinic-consult' }, '7.7.7.4');
+  const refT = await book({ phone: '+1 555 0305', email: 'alex@example.test', name: 'PRUEBA no atender' }, '7.7.7.5');
+  const ehA = PT.emailKey(st, 'alex@example.test');
+  ok((await PT.refsFor(st, ehA)).sort().join() === [refA, refA2, refT].sort().join(), 'V31 portal: each booking with an email joins that email\'s index (case and spaces ignored)');
+  ok(!ptKeys().some((k) => /example\.test|alex/i.test(k)) && !/alex@example|blair@example/i.test(JSON.stringify(ptKeys().map((k) => globalThis.__cwcMem.get(k).v))), 'V31 portal: portal keys and values hold no email address (HMAC only)');
+  // a later, different email cannot claim a folio
+  await PT.link(st, 'intruder@example.test', refA);
+  ok(!(await PT.refsFor(st, PT.emailKey(st, 'intruder@example.test'))).length, 'V31 portal: a folio binds to the first email; another email cannot claim it');
+  // sign-in: same answer for unknown emails, link only to an email with a booking
+  calls = [];
+  x = await call('POST', {}, { action: 'login', email: 'nobody@example.test' });
+  const same = text(x);
+  ok(/If we have a booking with this email/.test(same) && !calls.some((c) => /resend/.test(c.host)), 'V31 portal: unknown email -> same answer, no email sent (no enumeration)');
+  x = await call('POST', {}, { action: 'login', email: 'alex@example.test' });
+  const mail = calls.find((c) => /resend/.test(c.host));
+  const tok = mail && (JSON.parse(mail.body).text.match(/api\/portal\?t=([\w-]+)/) || [])[1];
+  ok(text(x) === same && !!tok && JSON.parse(mail.body).to[0] === 'alex@example.test', 'V31 portal: email with a booking -> one-time link sent to that address only; the page answer is identical');
+  ok(!/Alex|714|fever|CWC-/.test(JSON.parse(mail.body).text), 'V31 portal: the sign-in email carries no name, folio, location or symptoms');
+  // the emailed link only shows a button; redeeming it twice fails
+  x = await call('GET', { t: tok }); ok(x.code === 200 && /name="action" value="redeem"/.test(x.body) && !x.headers['Set-Cookie'], 'V31 portal: opening the link shows a button and does not use up the token (mail scanners)');
+  x = await call('POST', {}, { action: 'redeem', t: tok });
+  const ckA = String(x.headers['Set-Cookie'] || '').split(';')[0];
+  ok(x.code === 303 && /^__Host-cwc_pt=/.test(ckA) && /HttpOnly; Secure; SameSite=Lax; Max-Age=7200/.test(x.headers['Set-Cookie']), 'V31 portal: link -> 2 h private session cookie (__Host-, HttpOnly, Secure)');
+  x = await call('POST', {}, { action: 'redeem', t: tok }); ok(!x.headers['Set-Cookie'] && /not valid or was already used/.test(x.body), 'V31 portal: a link works once');
+  // own bookings only; test folios hidden; others answer 404 like a folio that does not exist
+  x = await call('GET', {}, {}, ckA);
+  ok(x.code === 200 && x.body.includes(refA) && x.body.includes(refA2) && !x.body.includes(refT) && !x.body.includes(refB), 'V31 portal: the list shows only this email\'s bookings; test folios never appear');
+  ok(/Emergency\? Call <a href="tel:911">911<\/a>/.test(x.body) && x.body.indexOf('tel:911') < x.body.indexOf(refA), 'V31 portal: 911 comes first on every page');
+  const other = await call('GET', { ref: refB }, {}, ckA), none = await call('GET', { ref: 'CWC-ZZZZ-ZZZZ' }, {}, ckA);
+  ok(other.code === 404 && none.code === 404 && text(other) === text(none), 'V31 portal: another patient\'s folio answers exactly like a folio that does not exist (404)');
+  ok((await call('GET', { ref: refB })).code === 200 && /email you gave when you booked/.test((await call('GET', { ref: refB })).body) && !(await call('GET', { ref: refB })).body.includes('Blair'), 'V31 portal: without a session a folio number opens nothing');
+  x = await call('GET', { ref: refA }, {}, ckA);
+  ok(x.code === 200 && /Received, pending confirmation/.test(x.body) && /Nothing has been charged online/.test(x.body) && /A payment does not confirm the visit/.test(x.body), 'V31 portal: visit status and payment status are shown apart; a payment is not a confirmation');
+  ok(!/Alex|714|Hotel Synthetic|fever|555 0302/.test(x.body), 'V31 portal: no name, phone, location or notes on the page');
+  ok(x.headers['Cache-Control'] === 'no-store' && /default-src 'none'/.test(x.headers['Content-Security-Policy']) && x.headers['X-Robots-Tag'] === 'noindex, nofollow' && !/<script|gtag|googletagmanager|track\.v/.test(x.body), 'V31 portal: no-store, closed CSP, noindex, no scripts, tags or pixels');
+  x = await call('GET', { ref: refA2 }, {}, ckA); ok(/Video visits are not charged online/.test(x.body), 'V31 portal: video visits say they are not charged online');
+  ok((await call('GET', { ref: refA, lang: 'es' }, {}, ckA)).body.includes('Recibida, pendiente de confirmación'), 'V31 portal: Spanish with ?lang=es');
+  // payment and attention come from the facts the webhook and the team recorded
+  const recA = await S.loadRecord(st, refA);
+  await S.saveRecord(st, { ...recA, status: 'paid', pay: { sessionId: 'cs_x', cents: 18900, tipC: 2835, currency: 'usd', paidAt: S.nowIso() } });
+  x = await call('GET', { ref: refA }, {}, ckA);
+  ok(/Paid by card: \$189\.00 USD/.test(x.body) && /Optional tip, separate: \$28\.35/.test(x.body) && /Pending confirmation of availability/.test(x.body), 'V31 portal: a paid folio shows paid + tip apart and still pending confirmation');
+  await S.saveRecord(st, { ...(await S.loadRecord(st, refA)), attention: { state: 'confirmed', at: S.nowIso() } });
+  ok(/Confirmed with you by our team/.test((await call('GET', { ref: refA }, {}, ckA)).body), 'V31 portal: "confirmed" only after the team sets it');
+  // requests: CSRF, ownership, own list (booking record untouched), team email with the folio only
+  const csrfA = ((await call('GET', { ref: refA }, {}, ckA)).body.match(/name="csrf" value="([^"]+)"/) || [])[1];
+  x = await call('POST', {}, { action: 'ask', ref: refA, kind: 'callback' }, ckA); ok(x.code === 403 && !(await PT.asks(st, refA)).length && (await call('GET', {}, {}, ckA)).body.includes(refA), 'V31 portal: a request without the CSRF token is refused (403) and does not sign the patient out');
+  x = await call('POST', {}, { action: 'ask', ref: refB, kind: 'cancel', csrf: csrfA }, ckA); ok(x.code === 404 && !(await PT.asks(st, refB)).length, 'V31 portal: cannot send a request for another patient\'s folio');
+  const before = JSON.stringify(await S.loadRecord(st, refA)); calls = [];
+  x = await call('POST', {}, { action: 'ask', ref: refA, kind: 'cancel', csrf: csrfA }, ckA);
+  const tm = calls.find((c) => /resend/.test(c.host));
+  ok(/Received\. The team will contact you/.test(x.body) && (await PT.asks(st, refA))[0].kind === 'cancel' && JSON.stringify(await S.loadRecord(st, refA)) === before, 'V31 portal: "I need to cancel" is stored in its own list; the booking record is not rewritten');
+  ok(tm && JSON.parse(tm.body).to[0] === 'team@example.test' && /patient asks to CANCEL/.test(JSON.parse(tm.body).subject) && !/Alex|714|fever/.test(tm.body) && !calls.some((c) => /stripe|ultramsg|wa\.me/.test(c.host)), 'V31 portal: the team gets an email with the folio only; nothing charged, refunded or sent to the patient');
+  await call('POST', {}, { action: 'ask', ref: refA, kind: 'callback', csrf: csrfA }, ckA); await call('POST', {}, { action: 'ask', ref: refA, kind: 'callback', csrf: csrfA }, ckA);
+  x = await call('POST', {}, { action: 'ask', ref: refA, kind: 'callback', csrf: csrfA }, ckA); ok(/several requests today/.test(x.body) && (await PT.asks(st, refA)).length === 3, 'V31 portal: at most 3 requests per folio per day');
+  // team side: folio page shows the requests and can remove access; the inbox flags the request
+  process.env.STAFF_EMAILS = 'team@example.test';
+  const tsess = await SS.createSession(st, 'team@example.test'), tck = tsess.cookie.split(';')[0], tcsrf = (await SS.getSession({ headers: { cookie: tck } }, st)).csrf;
+  const sig = FL.folioSig(st, refA), fcall = async (method, body) => { const res = mkRes(); await folioH({ method, query: { ref: refA, sig }, body: { ref: refA, sig, ...body }, headers: { cookie: tck } }, res); return res; };
+  x = await fcall('GET', {}); ok(/Patient portal/.test(x.body) && /patient asks to CANCEL/.test(x.body) && /Remove portal access to this folio/.test(x.body), 'V31 portal team: folio page shows portal requests and a remove-access button');
+  x = mkRes(); await staffH({ method: 'GET', query: {}, headers: { cookie: tck } }, x); ok(/portal: asks for a call back/.test(x.body), 'V31 portal team: the inbox flags the newest portal request');
+  // revocation overlapping a sign-in (Gate D finding D1): the sign-in can never undo it
+  x = await call('POST', {}, { action: 'login', email: 'alex@example.test' }, '', '8.8.8.8');
+  const tok2 = (JSON.parse(calls.filter((c) => /resend/.test(c.host)).pop().body).text.match(/api\/portal\?t=([\w-]+)/) || [])[1];
+  const [rd] = await Promise.all([call('POST', {}, { action: 'redeem', t: tok2 }), fcall('POST', { action: 'portal_off', csrf: tcsrf })]);
+  const ckA2 = String(rd.headers['Set-Cookie'] || '').split(';')[0];
+  ok(await PT.isOff(st, refA), 'V31 portal (D1): access removal stays in place when a sign-in happens at the same moment');
+  ok((await call('GET', { ref: refA }, {}, ckA2)).code !== 200 || !(await call('GET', { ref: refA }, {}, ckA2)).body.includes('Paid by card'), 'V31 portal (D1): the removed folio is not shown, even to a session opened at that moment');
+  x = await call('GET', {}, {}, ckA); ok(!/Signed in/.test(x.body) && /email you gave when you booked/.test(x.body), 'V31 portal: removing access ends the open sessions of that email');
+  // a fresh sign-in still sees the other folio, never the removed one
+  await call('POST', {}, { action: 'login', email: 'alex@example.test' }, '', '8.8.8.9');
+  const tok3 = (JSON.parse(calls.filter((c) => /resend/.test(c.host)).pop().body).text.match(/api\/portal\?t=([\w-]+)/) || [])[1];
+  const ckA3 = String((await call('POST', {}, { action: 'redeem', t: tok3 })).headers['Set-Cookie'] || '').split(';')[0];
+  x = await call('GET', {}, {}, ckA3); ok(x.body.includes(refA2) && !x.body.includes(refA), 'V31 portal: after removal a new session lists the other bookings only');
+  ok((await call('GET', { ref: refA }, {}, ckA3)).code === 404, 'V31 portal: the removed folio answers 404');
+  // sign out, sign out everywhere, back button after sign-out
+  const csrf3 = (x.body.match(/name="csrf" value="([^"]+)"/) || [])[1];
+  x = await call('POST', {}, { action: 'logout_all', csrf: csrf3 }, ckA3);
+  ok(/Signed out on every device/.test(x.body) && (await call('GET', {}, {}, ckA3)).body.includes('email you gave when you booked') && !(await call('GET', { ref: refA2 }, {}, ckA3)).body.includes(refA2), 'V31 portal: "sign out on every device" ends the session; going back shows the sign-in form');
+  // rate limit on sign-in links
+  calls = []; for (let i = 0; i < 7; i++) await call('POST', {}, { action: 'login', email: 'blair@example.test' }, '', '6.6.6.' + i);
+  ok(calls.filter((c) => /resend/.test(c.host)).length === 5, 'V31 portal: at most 5 sign-in links per email per hour');
+  // stripe-only email (no email in the form) still links the paid folio
+  const refS = await book({ phone: '+1 555 0306', email: '', name: 'Sam Synthetic' }, '7.7.7.6');
+  await hook({ id: 'evt_pt', type: 'checkout.session.completed', data: { object: session({ id: 'cs_pt', payment_intent: 'pi_pt', client_reference_id: refS, customer_details: { email: 'stripe.only@example.test' }, metadata: { option: 'home-doctor', folio: refS } }) } });
+  ok((await PT.refsFor(st, PT.emailKey(st, 'stripe.only@example.test'))).includes(refS), 'V31 portal: a paid folio booked without an email is linked to the email typed in Stripe');
+  ok((await PT.audit, (await st.kv.range('pt:audit', 200)).some((a) => /"result":"denied"/.test(a))), 'V31 portal: denied views land in the append-only audit');
+  ok(!/alex@example|blair@example/i.test(JSON.stringify(await st.kv.range('pt:audit', 200))), 'V31 portal: the audit holds no email addresses');
+  const src = readFileSync(join(root, 'api/portal.js'), 'utf8');
+  ok(!/saveRecord|setStatus/.test(src) && !/stripe\.com|refunds/.test(src), 'V31 portal (code): the portal never writes booking records and never calls Stripe');
+  resetEnv();
+}
+
 // ---------- 12. 410 page ----------
 const gone = require('./gone.js'); r = mkRes(); gone({}, r);
 ok(r.statusCode === 410 && /no longer offered/.test(r.body), 'gone: answers 410 with a helpful page');

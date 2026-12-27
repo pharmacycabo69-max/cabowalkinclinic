@@ -32,6 +32,9 @@ function upstash(url, token) {
     range: async (k, n) => (await call(["LRANGE", P + k, 0, n - 1])) || [],
     take: async (k) => (await call(["GETDEL", P + k])) ?? null,
     del: async (k) => { await call(["DEL", P + k]); },
+    // sets (patient portal index): SADD is atomic, so two writers never undo each other
+    sadd: async (k, v, ttl) => { await call(["SADD", P + k, v]); await call(["EXPIRE", P + k, ttl]); },
+    smembers: async (k) => (await call(["SMEMBERS", P + k])) || [],
   };
 }
 
@@ -49,6 +52,8 @@ function memory() {
     range: async (k, n) => { const e = live(k); return e ? e.v.slice(0, n) : []; },
     take: async (k) => { const e = live(k); m.delete(k); return e ? e.v : null; },
     del: async (k) => { m.delete(k); },
+    sadd: async (k, v, ttl) => { const e = live(k); const a = e ? e.v : []; if (!a.includes(v)) a.push(v); m.set(k, { v: a, exp: Date.now() + ttl * 1000 }); },
+    smembers: async (k) => { const e = live(k); return e ? e.v.slice() : []; },
   };
 }
 
