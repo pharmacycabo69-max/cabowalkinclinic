@@ -70,12 +70,13 @@ export const guides = (p) => [
       ['Questions worth asking any clinic', '<ul><li>Is tax included?</li><li>Is the price per person or per visit?</li><li>What is not included, and will you quote it first?</li><li>Is the doctor licensed, and what is the c&eacute;dula number?</li><li>Will I get an itemized invoice?</li></ul>'],
     ],
     faqs: [
+      ['Does a house call cost more at night?', `No. A visit at your hotel, villa or home is $${p.home} USD, tax included, day or night. Visits between 11 PM and 9 AM are by appointment and take place only if a doctor confirms.`],
       ['Is a tip expected?', 'No. When you pay by card online, a tip is offered as an option and you can choose zero.'],
       ['Will my insurance pay?', 'US and Canada insurance is subject to verification. You get an itemized invoice to send to your insurer, which decides whether to reimburse you.'],
     ],
     links: [['Insurance and billing', '/insurance-billing-cabo/'], ['IV therapy prices', '/iv-therapy/']],
     sources: ['cdcIns'],
-    check: ['Owner: night price (not published)', 'Owner: two people seen in the same hotel visit, one price or two? (not published)'],
+    check: ['Owner: two people seen in the same hotel visit, one price or two? (not published)'],
   },
   {
     slug: 'iv-hydration-cabo-hotel-or-clinic', keyword: 'where to get IV hydration in Cabo', review: 'full',
