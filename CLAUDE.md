@@ -316,3 +316,8 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 ## Phones (owner, 2026-12-26)
 - Clinic line, calls and WhatsApp: **+52 624 318 6477**. "Emergencies and complaints" (every footer): **+52 624 226 1023**, the line with the bot. 911 stays for life-threatening emergencies. Older notes above that name +52 624 226 1023 as the clinic phone are superseded. The Google profile was not changed.
 - Current assets after the change: `book.v20.js`, `iv.v9.js`, `1e71168b135c.v3.js`, `2705a408f3a5.v2.js`, `4a15f7b17cd5.v2.js`, `69aff2ad6de4.v2.js`.
+
+## V33 (2026-12-28) — legacy 404s and roles with urgentcare.mx (branch `dev/v33-404`)
+- Legacy 404s that Google, Bing or visitors still request (Search Console plus the Vercel request log) get a 301 to the page that answers the same question, or a 410 (pharmacy, medication, MRI/CT/ultrasound, air ambulance, repatriation). Topics without an equivalent page stay 404: never send them to the home page. New rules use `statusCode: 301`; older ones use `permanent: true` (308). Both are permanent for Google.
+- Old "urgent care" URLs point to `/urgent-care-near-me-cabo-san-lucas/`, not to the walk-in page.
+- Roles (owner, 2026-12-28): this site is the clinic, its services and bookings; urgentcare.mx answers "where do I go with this problem?". Titles and texts of pages that already receive visits change only after the owner sees the proposal.

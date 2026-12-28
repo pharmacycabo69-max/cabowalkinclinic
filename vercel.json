@@ -762,7 +762,7 @@
     },
     {
       "source": "/best-urgent-care-clinic-cabo-san-lucas/",
-      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "destination": "/urgent-care-near-me-cabo-san-lucas/",
       "permanent": true
     },
     {
@@ -952,7 +952,7 @@
     },
     {
       "source": "/find-urgent-medical-care-cabo-san-lucas/",
-      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "destination": "/urgent-care-near-me-cabo-san-lucas/",
       "permanent": true
     },
     {
@@ -972,7 +972,7 @@
     },
     {
       "source": "/finding-urgent-care-services-cabo-san-lucas/",
-      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "destination": "/urgent-care-near-me-cabo-san-lucas/",
       "permanent": true
     },
     {
@@ -1282,32 +1282,32 @@
     },
     {
       "source": "/urgent-care-cabo-san-lucas-3/",
-      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "destination": "/urgent-care-near-me-cabo-san-lucas/",
       "permanent": true
     },
     {
       "source": "/urgent-care-cabo-san-lucas-4/",
-      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "destination": "/urgent-care-near-me-cabo-san-lucas/",
       "permanent": true
     },
     {
       "source": "/urgent-care-facilities-cabo-san-lucas-2/",
-      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "destination": "/urgent-care-near-me-cabo-san-lucas/",
       "permanent": true
     },
     {
       "source": "/urgent-care-facilities-cabo-san-lucas-4/",
-      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "destination": "/urgent-care-near-me-cabo-san-lucas/",
       "permanent": true
     },
     {
       "source": "/urgent-care-walk-in-cabo-san-lucas/",
-      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "destination": "/urgent-care-near-me-cabo-san-lucas/",
       "permanent": true
     },
     {
       "source": "/urgent-care-walk-in-clinic-cabo-san-lucas-2/",
-      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "destination": "/urgent-care-near-me-cabo-san-lucas/",
       "permanent": true
     },
     {
@@ -1372,12 +1372,12 @@
     },
     {
       "source": "/walk-in-urgent-care-palmilla-2/",
-      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "destination": "/urgent-care-near-me-cabo-san-lucas/",
       "permanent": true
     },
     {
       "source": "/walk-in-urgent-care-pedregal-2/",
-      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "destination": "/urgent-care-near-me-cabo-san-lucas/",
       "permanent": true
     },
     {
@@ -2910,6 +2910,921 @@
       "source": "/full-body-health-check-cabo/",
       "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
       "permanent": true
+    },
+    {
+      "source": "/24-7-emergency-doctor-los-cabos/",
+      "destination": "/after-hours-weekend-doctor-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/24-7-emergency-doctor-los-cabos",
+      "destination": "/after-hours-weekend-doctor-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/24-hour-doctor-cabo-san-lucas/",
+      "destination": "/after-hours-weekend-doctor-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ambulance-cruise-port-cabo-san-lucas/",
+      "destination": "/ambulance-medical-transport-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ambulance-cruise-port-cabo-san-lucas",
+      "destination": "/ambulance-medical-transport-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ambulance-medano-beach-cabo/",
+      "destination": "/ambulance-medical-transport-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ambulance-medano-beach-cabo",
+      "destination": "/ambulance-medical-transport-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ambulance-palmilla-los-cabos/",
+      "destination": "/ambulance-medical-transport-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ambulance-palmilla-los-cabos",
+      "destination": "/ambulance-medical-transport-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ambulance-pedregal-quivira-cabo/",
+      "destination": "/ambulance-medical-transport-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ambulance-pedregal-quivira-cabo",
+      "destination": "/ambulance-medical-transport-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ambulance-service-cabo-san-lucas-2/",
+      "destination": "/ambulance-medical-transport-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ambulance-service-san-jose-del-cabo/",
+      "destination": "/ambulance-medical-transport-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ambulance-service-san-jose-del-cabo",
+      "destination": "/ambulance-medical-transport-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ambulance-sjd-airport-los-cabos/",
+      "destination": "/ambulance-medical-transport-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ambulance-sjd-airport-los-cabos",
+      "destination": "/ambulance-medical-transport-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ambulance-tourist-corridor-los-cabos/",
+      "destination": "/ambulance-medical-transport-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ambulance-tourist-corridor-los-cabos",
+      "destination": "/ambulance-medical-transport-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/what-happens-after-you-call-for-an-ambulance-in-cabo/",
+      "destination": "/ambulance-medical-transport-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/what-to-do-if-you-need-an-ambulance-in-cabo/",
+      "destination": "/ambulance-medical-transport-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/cruise-passenger-medical-help-cabo/",
+      "destination": "/doctor-near-cabo-san-lucas-cruise-port/",
+      "statusCode": 301
+    },
+    {
+      "source": "/medical-care-cruise-passengers-cabo/",
+      "destination": "/doctor-near-cabo-san-lucas-cruise-port/",
+      "statusCode": 301
+    },
+    {
+      "source": "/911-in-mexico-what-tourists-should-know/",
+      "destination": "/emergency-care-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/accident-injury-emergency-cabo/",
+      "destination": "/emergency-care-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/accident-injury-emergency-cabo",
+      "destination": "/emergency-care-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/emergency-care-for-tourists-cabo/",
+      "destination": "/emergency-care-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/emergency-room-near-me-cabo/",
+      "destination": "/emergency-care-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/what-to-do-medical-emergency-cabo-tourist/",
+      "destination": "/emergency-care-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/how-to-find-english-speaking-doctor-cabo/",
+      "destination": "/english-speaking-doctor-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/doctor-san-jose-del-cabo/",
+      "destination": "/english-speaking-doctor-san-jose-del-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/doctor-san-jose-del-cabo",
+      "destination": "/english-speaking-doctor-san-jose-del-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/contacto/",
+      "destination": "/es/contacto/",
+      "statusCode": 301
+    },
+    {
+      "source": "/contacto",
+      "destination": "/es/contacto/",
+      "statusCode": 301
+    },
+    {
+      "source": "/cold-flu-on-vacation-cabo/",
+      "destination": "/fever-treatment-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/cold-flu-on-vacation-cabo",
+      "destination": "/fever-treatment-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/strep-throat-treatment-cabo-san-lucas/",
+      "destination": "/fever-treatment-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/food-poisoning-cabo-symptoms-doctor/",
+      "destination": "/food-poisoning-doctor-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/food-poisoning-treatment-cabo-san-lucas/",
+      "destination": "/food-poisoning-doctor-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/travelers-diarrhea-mexico-cabo/",
+      "destination": "/food-poisoning-doctor-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/vomiting-nausea-treatment-cabo/",
+      "destination": "/food-poisoning-doctor-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/elderly-companion-care-cabo/",
+      "destination": "/geriatric-care/",
+      "statusCode": 301
+    },
+    {
+      "source": "/geriatric-doctor-cabo/",
+      "destination": "/geriatric-care/",
+      "statusCode": 301
+    },
+    {
+      "source": "/live-in-caregiver-cabo-san-lucas/",
+      "destination": "/geriatric-care/",
+      "statusCode": 301
+    },
+    {
+      "source": "/senior-home-care-cabo-san-lucas/",
+      "destination": "/geriatric-care/",
+      "statusCode": 301
+    },
+    {
+      "source": "/best-iv-drips-bachelor-bachelorette-cabo/",
+      "destination": "/group-iv-therapy-los-cabos/",
+      "statusCode": 301
+    },
+    {
+      "source": "/wedding-wellness-iv-doctor-cabo/",
+      "destination": "/group-iv-therapy-los-cabos/",
+      "statusCode": 301
+    },
+    {
+      "source": "/transparent-medical-billing-cabo/",
+      "destination": "/guides/doctor-visit-cost-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/uninsured-affordable-care-cabo/",
+      "destination": "/guides/doctor-visit-cost-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/english-speaking-doctor-vs-hospital-los-cabos/",
+      "destination": "/guides/urgent-care-vs-hospital-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/what-to-do-if-you-get-sick-in-cabo/",
+      "destination": "/guides/what-to-do-if-you-get-sick-in-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/when-to-see-a-doctor-on-vacation/",
+      "destination": "/guides/what-to-do-if-you-get-sick-in-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/best-iv-hangover-cabo-medical-clinic/",
+      "destination": "/hangover-iv-drip-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/best-iv-hangover-cabo-medical-clinic",
+      "destination": "/hangover-iv-drip-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/concierge-doctor-cabo-residents/",
+      "destination": "/home-doctor/",
+      "statusCode": 301
+    },
+    {
+      "source": "/doctor-that-comes-to-your-hotel-cabo/",
+      "destination": "/home-doctor/",
+      "statusCode": 301
+    },
+    {
+      "source": "/doctor-tourist-corridor-los-cabos/",
+      "destination": "/home-doctor/",
+      "statusCode": 301
+    },
+    {
+      "source": "/doctor-tourist-corridor-villas/",
+      "destination": "/home-doctor/",
+      "statusCode": 301
+    },
+    {
+      "source": "/home-doctor-cabo-san-lucas/",
+      "destination": "/home-doctor/",
+      "statusCode": 301
+    },
+    {
+      "source": "/home-doctor-flu-fever-cabo/",
+      "destination": "/home-doctor/",
+      "statusCode": 301
+    },
+    {
+      "source": "/home-doctor-for-tourists-cabo/",
+      "destination": "/home-doctor/",
+      "statusCode": 301
+    },
+    {
+      "source": "/home-medical-services-cabo-san-lucas/",
+      "destination": "/home-doctor/",
+      "statusCode": 301
+    },
+    {
+      "source": "/hotel-doctor/",
+      "destination": "/home-doctor/",
+      "statusCode": 301
+    },
+    {
+      "source": "/sick-visit-home-doctor-cabo/",
+      "destination": "/home-doctor/",
+      "statusCode": 301
+    },
+    {
+      "source": "/urgent-house-call-cabo-san-lucas-2/",
+      "destination": "/home-doctor/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy/immune-boost/",
+      "destination": "/immune-boost-iv-drip-los-cabos/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy/immune-boost",
+      "destination": "/immune-boost-iv-drip-los-cabos/",
+      "statusCode": 301
+    },
+    {
+      "source": "/cashless-direct-billing-insurance-cabo/",
+      "destination": "/insurance-billing-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/doctor-takes-allianz-cabo/",
+      "destination": "/insurance-billing-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/doctor-takes-blue-cross-canada-cabo/",
+      "destination": "/insurance-billing-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/doctor-takes-cigna-global-cabo/",
+      "destination": "/insurance-billing-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/doctor-takes-img-cabo/",
+      "destination": "/insurance-billing-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/does-medicare-work-in-mexico/",
+      "destination": "/insurance-billing-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/english-medical-invoice-cabo/",
+      "destination": "/insurance-billing-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/manulife-cabo-medical-claim-canadian/",
+      "destination": "/insurance-billing-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/medical-receipt-icd10-cabo/",
+      "destination": "/insurance-billing-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/safety-wing-mexico-medical-claim/",
+      "destination": "/insurance-billing-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/travel-insurance-accepted-cabo/",
+      "destination": "/insurance-billing-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/travel-insurance-claim-help-cabo/",
+      "destination": "/insurance-billing-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/travel-insurance-doctor-visit-cabo/",
+      "destination": "/insurance-billing-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/travel-insurance-doctor-visit-mexico/",
+      "destination": "/insurance-billing-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/travel-insurance-doctor-visit-mexico",
+      "destination": "/insurance-billing-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/us-health-insurance-cabo/",
+      "destination": "/insurance-billing-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/world-nomads-mexico-medical-claim/",
+      "destination": "/insurance-billing-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/best-medical-iv-drip-san-jose-del-cabo/",
+      "destination": "/iv-therapy-san-jose-del-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-art-district-san-jose-del-cabo/",
+      "destination": "/iv-therapy-san-jose-del-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-acre-baja-san-jose/",
+      "destination": "/iv-therapy-san-jose-del-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-acre-baja-san-jose",
+      "destination": "/iv-therapy-san-jose-del-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-cabo-azul-resort-san-jose/",
+      "destination": "/iv-therapy-san-jose-del-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-flora-farms-san-jose/",
+      "destination": "/iv-therapy-san-jose-del-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-flora-farms-san-jose",
+      "destination": "/iv-therapy-san-jose-del-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-hotel-el-ganzo-san-jose/",
+      "destination": "/iv-therapy-san-jose-del-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-hotel-el-ganzo-san-jose",
+      "destination": "/iv-therapy-san-jose-del-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-san-jose-del-cabo-best-medical/",
+      "destination": "/iv-therapy-san-jose-del-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/24-7-iv-therapy-cabo-after-hours/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/best-iv-therapy-medical-grade-cabo-san-lucas/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/best-iv-therapy-near-me-cabo-san-lucas-medical/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/best-iv-therapy-near-me-cabo-san-lucas-medical",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/best-medical-iv-palmilla-pedregal-cabo-bello/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/doctor-included-iv-drip-hotel-cabo/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/doctor-supervised-iv-therapy-cabo-difference/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-drip-downtown-cabo-san-lucas-clinic/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-drip-downtown-cabo-san-lucas-clinic",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-drip-marina-cabo-walk-in-or-mobile/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-at-hotel-cabo-bello-cabo-del-sol/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-cabo-san-lucas-clinic/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-cabo-san-lucas-clinic",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-luxury-vacation-rental-villas-cabo/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-medano-beach-medical/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-medano-beach-medical",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-arch-of-cabo-san-lucas/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-cabo-san-lucas-cruise-port/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-chileno-bay-auberge/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-chileno-bay-auberge",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-hyatt-ziva-los-cabos/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-marina-fiesta-cabo/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-marina-fiesta-cabo",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-marquis-los-cabos/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-marquis-los-cabos",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-montage-los-cabos/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-montage-los-cabos",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-pueblo-bonito-pacifica-cabo/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-pueblo-bonito-sunset-beach/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-pueblo-bonito-sunset-beach",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-puerto-los-cabos/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-riu-palace-cabo-san-lucas/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-riu-santa-fe-cabo/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-riu-santa-fe-cabo",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-solaz-los-cabos/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-solaz-los-cabos",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-villa-del-palmar-cabo/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-near-villa-la-estancia-cabo/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-pueblo-bonito-cabo-mobile-medical/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-tourist-corridor-medical-cabo/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-tourist-corridor-mile-markers-cabo/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-tourist-corridor-mile-markers-cabo",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-therapy-with-doctor-consult-cabo/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/medical-grade-iv-cofepris-licensed-cabo/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/mobile-iv/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/same-day-iv-cabo-san-lucas-walk-in/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/urgent-care-iv-drip-doctor-cabo/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/weekend-iv-drip-cabo-saturday-sunday/",
+      "destination": "/iv-therapy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/nad-iv-therapy-explained/",
+      "destination": "/iv-therapy/nad-plus/",
+      "statusCode": 301
+    },
+    {
+      "source": "/nad-iv-therapy-explained",
+      "destination": "/iv-therapy/nad-plus/",
+      "statusCode": 301
+    },
+    {
+      "source": "/iv-jet-lag-cabo-medical-perspective/",
+      "destination": "/jet-lag-post-flight-iv-los-cabos/",
+      "statusCode": 301
+    },
+    {
+      "source": "/jet-lag-recovery-los-cabos/",
+      "destination": "/jet-lag-post-flight-iv-los-cabos/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blood-test-at-home-cabo-san-lucas/",
+      "destination": "/lab-tests/",
+      "statusCode": 301
+    },
+    {
+      "source": "/mobile-lab-tests-cabo-san-lucas-blood-work-at-your-hotel/",
+      "destination": "/lab-tests/",
+      "statusCode": 301
+    },
+    {
+      "source": "/routine-blood-work-panel-cabo/",
+      "destination": "/lab-tests/",
+      "statusCode": 301
+    },
+    {
+      "source": "/at-home-injections-nurse-cabo/",
+      "destination": "/nurse-care/",
+      "statusCode": 301
+    },
+    {
+      "source": "/at-home-injections-nurse-cabo",
+      "destination": "/nurse-care/",
+      "statusCode": 301
+    },
+    {
+      "source": "/cost-of-private-nursing-care-mexico/",
+      "destination": "/nurse-care/",
+      "statusCode": 301
+    },
+    {
+      "source": "/home-nursing-care-cabo-san-lucas/",
+      "destination": "/nurse-care/",
+      "statusCode": 301
+    },
+    {
+      "source": "/in-room-nursing-care-cabo-san-lucas-wound-care-blood-draw-injections/",
+      "destination": "/nurse-care/",
+      "statusCode": 301
+    },
+    {
+      "source": "/wound-care-nurse-cabo-san-lucas/",
+      "destination": "/nurse-care/",
+      "statusCode": 301
+    },
+    {
+      "source": "/post-op-recovery-on-vacation-cabo/",
+      "destination": "/post-op-nursing-care-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/post-surgery-recovery-nurse-cabo/",
+      "destination": "/post-op-nursing-care-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/fracture-evaluation-cabo/",
+      "destination": "/radiology-x-ray-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/fracture-evaluation-cabo",
+      "destination": "/radiology-x-ray-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/how-to-tell-if-you-broke-a-bone-cabo/",
+      "destination": "/radiology-x-ray-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/x-ray-cost-cabo-mexico/",
+      "destination": "/radiology-x-ray-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/x-ray-san-jose-del-cabo/",
+      "destination": "/radiology-x-ray-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/x-ray-san-jose-del-cabo",
+      "destination": "/radiology-x-ray-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ear-infection-treatment-cabo-swimmers-ear/",
+      "destination": "/sinus-infection-treatment-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/sinus-infection/",
+      "destination": "/sinus-infection-treatment-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/swimmers-ear-diving-snorkeling-cabo/",
+      "destination": "/sinus-infection-treatment-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/dehydration-cabo-signs-recovery/",
+      "destination": "/sunburn-heat-exhaustion-treatment-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/dehydration-treatment-cabo-san-lucas/",
+      "destination": "/sunburn-heat-exhaustion-treatment-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/signs-of-dehydration-when-to-worry/",
+      "destination": "/sunburn-heat-exhaustion-treatment-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/sunburn-heat-exhaustion-cabo/",
+      "destination": "/sunburn-heat-exhaustion-treatment-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/sunburn-treatment-cabo-san-lucas/",
+      "destination": "/sunburn-heat-exhaustion-treatment-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/medical-care-spring-break-cabo/",
+      "destination": "/tourist-medical-clinic-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/tourist-medical-care-cabo-san-lucas/",
+      "destination": "/tourist-medical-clinic-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/urgent-care-cabo-san-lucas/",
+      "destination": "/urgent-care-near-me-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/urgent-care-cabo-san-lucas",
+      "destination": "/urgent-care-near-me-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/urgent-care-clinic-cabo-tourists/",
+      "destination": "/urgent-care-near-me-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/uti-treatment/",
+      "destination": "/uti-treatment-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/telemedicine-english-speaking-doctor-mexico/",
+      "destination": "/video-doctor-consultation/",
+      "statusCode": 301
+    },
+    {
+      "source": "/video-doctor-consultation/faqs/",
+      "destination": "/video-doctor-consultation/",
+      "statusCode": 301
+    },
+    {
+      "source": "/video-doctor-consultation/our-doctors/",
+      "destination": "/video-doctor-consultation/",
+      "statusCode": 301
+    },
+    {
+      "source": "/best-walk-in-clinic-near-me-3/",
+      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/cabo-walk-in-clinic-2/",
+      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/minor-injury-treatment-cabo/",
+      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/see-a-doctor-in-cabo-san-lucas-guide/",
+      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "statusCode": 301
     }
   ],
   "headers": [
@@ -3214,6 +4129,270 @@
     },
     {
       "source": "/montezumas-revenge-medicine-guide/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/air-ambulance-cabo-san-lucas-2/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/air-ambulance-cabo-to-los-angeles/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/air-ambulance-cabo-to-san-diego/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/air-ambulance-san-jose-del-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/allergy-medicine-cabo-travelers/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/alzheimers-dementia-care-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/antibiotics-delivered-cabo-tourist/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/best-medical-repatriation-near-me-2/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/childrens-medicine-cabo-parents-guide/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/controlled-medications-rules-mexico/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/cost-of-air-ambulance-mexico-to-usa-2026/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/counterfeit-medicine-mexico-how-to-avoid/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/ct-scan-cabo-san-lucas/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/ct-scan-cost-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/ct-scan-san-jose-del-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/dementia-travel-tips-families/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/dvt-after-long-flight-cabo-ultrasound/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/emergency-repatriation-services-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/end-of-life-care-support-abroad-families/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/getting-prescription-tourist-mexico/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/ground-vs-air-ambulance-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/hormone-test-cabo-san-lucas/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/how-fast-can-you-get-mri-in-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/how-medical-repatriation-mexico-to-canada-works/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/how-medical-repatriation-mexico-to-usa-works/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/how-pharmacy-delivery-works-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/how-to-get-air-ambulance-pre-approval-insurance/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/iv-antibiotics-at-home-what-to-know/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/iv-drip-while-on-antibiotics-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/late-night-pharmacy-delivery-los-cabos/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/medevac-insurance-mexico-travelers/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/medical-escort-flight-from-mexico-when-you-need-one/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/medical-repatriation-mexico-to-usa-service/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/medical-repatriation-to-canada-from-mexico-toronto-vancouver/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/medical-repatriation-to-texas-from-mexico/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/medical-repatriation-transportation-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/medicine-delivery-near-me-los-cabos/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/motion-sickness-medicine-guide-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/mri-cost-cabo-mexico/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/mri-san-jose-del-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/online-pharmacy-los-cabos/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/pepcid-famotidine-iv-stomach-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/pharmacy-delivery-cruise-port-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/pharmacy-delivery-downtown-san-jose-del-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/pharmacy-delivery-hotel-zone-san-jose/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/pharmacy-delivery-marina-cabo-san-lucas/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/pharmacy-delivery-palmilla/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/pharmacy-delivery-tourist-corridor-los-cabos/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/pharmacy-medicine-delivery-cabo-24-7-concierge/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/pregnancy-ultrasound-traveler-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/prescription-delivery-hotel-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/prescription-delivery-villa-los-cabos/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/prescription-refill-cabo-san-lucas-tourists/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/private-hospital-care-san-jose-del-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/private-hospital-vs-public-hospital-mexico/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/std-sti-testing-cabo-san-lucas/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/stretcher-flights-from-cabo-explained/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/sunburn-after-sun-products-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/toradol-iv-pain-relief-cabo-explained/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/travel-medicine-essentials-delivery-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/ultrasound-cabo-san-lucas-service/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/ultrasound-cost-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/ultrasound-san-jose-del-cabo/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/what-to-pack-vs-buy-cabo-medicine/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/womens-health-medicine-cabo-travelers/",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/zofran-iv-anti-nausea-cabo-guide/",
       "destination": "/api/gone"
     }
   ],

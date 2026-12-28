@@ -995,6 +995,10 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
     if (d.endsWith('/') && !/[:*]/.test(d)) ok(existsSync(join(root, d, 'index.html')), 'V30: ' + r.source + ' redirects to a page that exists (' + d + ')');
   }
   for (const [s, d] of [['/iv-therapy-at-my-resort-cabo-mobile-medical/', '/iv-therapy/'], ['/iv-drip-walk-in-clinic-cabo-san-lucas/', '/iv-therapy/'], ['/ear-infection-treatment-cabo-san-lucas/', '/sinus-infection-treatment-cabo/']]) ok(vercel.redirects.some((r) => r.source === s && r.destination === d && r.permanent === true), 'V30: legacy ' + s + ' → ' + d + ' (308)');
+  // V33 (2026-12-28): 404s seen in Search Console and in the production request log
+  for (const [s, d] of [['/urgent-care-cabo-san-lucas/', '/urgent-care-near-me-cabo-san-lucas/'], ['/urgent-care-clinic-cabo-tourists/', '/urgent-care-near-me-cabo-san-lucas/'], ['/best-walk-in-clinic-near-me-3/', '/walk-in-clinic-doctor-cabo-san-lucas/']]) ok(vercel.redirects.some((r) => r.source === s && r.destination === d && r.statusCode === 301), 'V33: legacy ' + s + ' → ' + d + ' (301)');
+  ok(vercel.redirects.every((r) => (r.permanent === true) !== (r.statusCode === 301)), 'V33: every redirect is permanent (301 or 308), never both');
+  { const all = vercel.redirects.filter((r) => !r.has).map((r) => r.source); ok(new Set(all).size === all.length, 'V33: no legacy URL is redirected twice'); ok(!all.some((s) => gone.has(s)), 'V33: no URL is both redirected and 410'); }
   // V30 contextual links (from the content, not the menu or footer)
   for (const [t, min] of [['/urgent-care-near-me-cabo-san-lucas/', 8], ['/tourist-medical-clinic-cabo-san-lucas/', 4]]) {
     const from = live.filter(({ p, h }) => p !== t && main(h).includes('href="' + t + '"')).length;
