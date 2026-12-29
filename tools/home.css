@@ -11,8 +11,8 @@
 .hs-hw{position:relative;z-index:2;padding-top:18px;padding-bottom:16px}
 .hs-top{position:relative}
 .hs-txt{position:relative;z-index:2;max-width:66%}
-.hs h1{font:600 clamp(31px,8.4vw,64px)/1.04 var(--serif);letter-spacing:-.015em;color:var(--navy);margin:0 0 12px}
-.hs h1 span{display:block}
+.hs h1{text-wrap:balance;font:600 clamp(31px,4.4vw,56px)/1.06 var(--serif);letter-spacing:-.015em;color:var(--navy);margin:0 0 12px}
+.hs h1 span{display:inline}
 .hs-lead{font:400 clamp(15px,3.9vw,19px)/1.45 var(--sans);color:#1f3346;margin:0;max-width:88%}
 .hs-doc{position:absolute;z-index:1;right:-34px;bottom:-46px;width:55%;max-width:380px;margin:0}
 .hs-doc img{display:block;width:100%;height:auto;-webkit-mask-image:radial-gradient(ellipse 64% 82% at 50% 34%,#000 74%,transparent 100%);mask-image:radial-gradient(ellipse 64% 82% at 50% 34%,#000 74%,transparent 100%)}
@@ -189,7 +189,7 @@ html[lang=es] body:has(.hs) header.top .cwc-logo:after{content:"M\00E9 dicos \00
 /* V28.1 (owner): shorter hero on phones, Dr. Kevin never cut at the top, cards closer to the first screen, filled CTA */
 @media(max-width:700px){
  .hs-hw{padding-top:12px;padding-bottom:10px}
- .hs h1{font-size:clamp(29px,7.9vw,40px);margin-bottom:8px}
+ .hs h1{font-size:clamp(23px,7vw,38px);margin-bottom:8px}
  .hs-lead{font-size:clamp(14.5px,3.75vw,17px);line-height:1.42;max-width:94%}
  .hs-txt{max-width:64%}
  .hs-doc{top:-4px;bottom:-34px;right:-18px;width:auto;max-width:none}

@@ -40,7 +40,7 @@ const REVIEWS_URL = 'https://maps.app.goo.gl/6KLir6R7JC4PyAMd6', RATING = '4.8',
 const IVMIN = Math.min(...DRIPS.map((k) => S[k].price));
 const T = {
   en: {
-    book: '/book/', h1: ['Medical Care', 'in Los Cabos'], lead: 'English-speaking doctors, walk-in clinic visits, mobile IV therapy and medical diagnostics in Cabo San Lucas and San Jos&eacute; del Cabo.',
+    book: '/book/', h1: ['Walk-In Medical Clinic', 'in Cabo San Lucas'], lead: 'English-speaking doctors, walk-in clinic visits, mobile IV therapy and medical diagnostics in Cabo San Lucas and San Jos&eacute; del Cabo.',
     checks: ['Tourists &amp; residents', 'Online requests 24/7', 'Bilingual doctors'], b1: 'Book a Service', b2: 'Call Us Now',
     where: 'Our clinic is in downtown Cabo San Lucas. Doctors and IV nurses visit hotels, villas and homes in both cities and along the Corridor.',
     doc: ['Dr. Kevin Gonz&aacute;lez Adame, physician at Cabo Walk-In Clinic', 'Physician &middot; C&eacute;dula 14796516'],
@@ -70,7 +70,7 @@ const T = {
       [['Clinic', 'Open daily 9 AM &ndash; 11 PM, no appointment needed'], ['After hours', 'By appointment, confirmed by a doctor'], ['Online requests', 'We receive online requests 24/7']], 'Call', 'Google Maps listing'],
   },
   es: {
-    book: '/es/reservar/', h1: ['Atenci&oacute;n m&eacute;dica', 'en Los Cabos'], lead: 'M&eacute;dicos que hablan ingl&eacute;s y espa&ntilde;ol, consulta sin cita, sueros IV a domicilio y estudios de diagn&oacute;stico en Cabo San Lucas y San Jos&eacute; del Cabo.',
+    book: '/es/reservar/', h1: ['Cl&iacute;nica m&eacute;dica sin cita', 'en Cabo San Lucas'], lead: 'M&eacute;dicos que hablan ingl&eacute;s y espa&ntilde;ol, consulta sin cita, sueros IV a domicilio y estudios de diagn&oacute;stico en Cabo San Lucas y San Jos&eacute; del Cabo.',
     checks: ['Turistas y residentes', 'Solicitudes en l&iacute;nea 24/7', 'M&eacute;dicos biling&uuml;es'], b1: 'Reservar servicio', b2: 'Llamar ahora',
     where: 'La cl&iacute;nica est&aacute; en el centro de Cabo San Lucas. M&eacute;dicos y enfermeras de sueros van a hoteles, villas y casas en ambas ciudades y en el Corredor.',
     doc: ['Dr. Kevin Gonz&aacute;lez Adame, m&eacute;dico de Cabo Walk-In Clinic', 'M&eacute;dico &middot; C&eacute;dula 14796516'],
@@ -169,8 +169,8 @@ const kind = (s) => { const o = s.slice(0, s.indexOf('>') + 1), id = (o.match(/ 
   if (/aria-labelledby="ar-t"/.test(o)) return 'areas'; if (/aria-labelledby="mo-t"/.test(o)) return 'more';
   if (/^(Frequently asked|Preguntas frecuentes)/.test(h2)) return 'faq'; if (/^Seguros/.test(h2)) return 'seguros'; if (/^Tres pasos/.test(h2)) return 'pasos';
   throw new Error('unknown section: ' + o + ' ' + h2); };
-const TITLE = { en: 'Cabo Walk-In Clinic | Doctors &amp; IV Therapy in Cabo San Lucas', es: 'Clínica médica en Cabo San Lucas | Cabo Walk-In Clinic' };
-const DESC = { en: `English-speaking doctors: hotel &amp; home visits ${P('home-doctor')}, walk-in clinic ${P('clinic-consult')}, mobile IV from $${IVMIN}, X-ray and lab quotes. Cabo San Lucas &amp; San José del Cabo.`,
+const TITLE = { en: 'Cabo Walk-In Clinic | Medical Clinic in Cabo San Lucas', es: 'Clínica médica en Cabo San Lucas | Cabo Walk-In Clinic' };
+const DESC = { en: `Walk-in medical clinic in downtown Cabo San Lucas, open 9 AM to 11 PM daily. English-speaking doctors, ${P('clinic-consult')} USD. Hotel visits and mobile IV also available.`,
   es: `Clínica médica sin cita en el centro de Cabo San Lucas, 9 AM a 11 PM. Consulta ${P('clinic-consult')} USD, médico a domicilio ${P('home-doctor')} y sueros IV desde $${IVMIN} en Los Cabos.` };
 const LD = { en: 'English-speaking doctors in Los Cabos: walk-in clinic in downtown Cabo San Lucas, hotel and home doctor visits, mobile IV therapy, and X-ray and lab coordination in Cabo San Lucas and San José del Cabo.',
   es: 'Médicos que hablan inglés y español en Los Cabos: clínica sin cita en el centro de Cabo San Lucas, médico a domicilio, sueros IV y coordinación de rayos X y laboratorio en Cabo San Lucas y San José del Cabo.' };

@@ -3152,8 +3152,13 @@
       "statusCode": 301
     },
     {
+      "source": "/guides/urgent-care-vs-hospital-cabo/",
+      "destination": "https://urgentcare.mx/urgent-care-or-er/",
+      "statusCode": 301
+    },
+    {
       "source": "/english-speaking-doctor-vs-hospital-los-cabos/",
-      "destination": "/guides/urgent-care-vs-hospital-cabo/",
+      "destination": "https://urgentcare.mx/urgent-care-or-er/",
       "statusCode": 301
     },
     {

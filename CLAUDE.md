@@ -321,3 +321,9 @@ This domain is the institutional brand for **general medicine**: walk-in clinic,
 - Legacy 404s that Google, Bing or visitors still request (Search Console plus the Vercel request log) get a 301 to the page that answers the same question, or a 410 (pharmacy, medication, MRI/CT/ultrasound, air ambulance, repatriation). Topics without an equivalent page stay 404: never send them to the home page. New rules use `statusCode: 301`; older ones use `permanent: true` (308). Both are permanent for Google.
 - Old "urgent care" URLs point to `/urgent-care-near-me-cabo-san-lucas/`, not to the walk-in page.
 - Roles (owner, 2026-12-28): this site is the clinic, its services and bookings; urgentcare.mx answers "where do I go with this problem?". Titles and texts of pages that already receive visits change only after the owner sees the proposal.
+
+## V34 (2026-12-29) — home speaks for the clinic; urgentcare.mx decides where to go (branch `dev/v34-titles`)
+- Owner-approved titles (supersede V27 for the home and V32 for emergencies; tests guard the home): `/` "Cabo Walk-In Clinic | Medical Clinic in Cabo San Lucas", H1 "Walk-In Medical Clinic in Cabo San Lucas"; `/es/` H1 "Clínica médica sin cita en Cabo San Lucas" (title unchanged); `/emergency-care-cabo/` "Emergency in Cabo San Lucas? Call 911 | What Our Clinic Sees", H1 "Medical emergency in Cabo San Lucas: call 911 first". Cards, order, photos and prices did not change.
+- Site roles: this site = clinic and "doctor near me"; urgentcare.mx = clinic, 911 or video?; `/home-doctor/` and `/iv-therapy/` keep their titles.
+- `/guides/urgent-care-vs-hospital-cabo/` redirects (301) to `https://urgentcare.mx/urgent-care-or-er/`; its text stays as a draft. Links to urgentcare.mx go inside a sentence where the patient decides (urgent care, emergency, "what to do if you get sick"), never in footers or lists.
+- Do not link or redirect to urgentcare.mx symptom pages until they are live and medically approved.

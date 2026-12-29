@@ -15,11 +15,12 @@ const P = { clinic: S['clinic-consult'].price, home: S['home-doctor'].price, vid
 // slug: { name, cedula, date: 'YYYY-MM-DD' }, filled only when that physician has really reviewed the text.
 // 2026-12-24: the owner confirmed that Dr. Kevin reviewed and approved the five guides.
 const KEVIN = { name: 'Dr. Kevin González Adame', cedula: '14796516', date: '2026-12-24' };
-export const REVIEW = Object.fromEntries(['what-to-do-if-you-get-sick-in-cabo', 'urgent-care-vs-hospital-cabo', 'doctor-visit-cost-cabo', 'iv-hydration-cabo-hotel-or-clinic', 'medical-care-in-cabo-for-americans-and-canadians'].map((s) => [s, KEVIN]));
+export const REVIEW = Object.fromEntries(['what-to-do-if-you-get-sick-in-cabo', 'doctor-visit-cost-cabo', 'iv-hydration-cabo-hotel-or-clinic', 'medical-care-in-cabo-for-americans-and-canadians'].map((s) => [s, KEVIN]));
+// 'urgent-care-vs-hospital-cabo' was retired on 2026-12-29 (owner): it redirects to urgentcare.mx/urgent-care-or-er/. Its text stays as a draft.
 // page: guides listed at the end of its content
-const [SICK, HOSP, COST, IVH, USCA] = Object.keys(REVIEW);
+const [SICK, COST, IVH, USCA] = Object.keys(REVIEW);
 export const LINKS = {
-  '/urgent-care-near-me-cabo-san-lucas/': [HOSP, SICK], '/emergency-care-cabo/': [HOSP, SICK], '/walk-in-clinic-doctor-cabo-san-lucas/': [COST, SICK],
+  '/urgent-care-near-me-cabo-san-lucas/': [SICK], '/emergency-care-cabo/': [SICK], '/walk-in-clinic-doctor-cabo-san-lucas/': [COST, SICK],
   '/home-doctor/': [COST, SICK], '/english-speaking-doctor-cabo-san-lucas/': [USCA, COST], '/tourist-medical-clinic-cabo-san-lucas/': [USCA, SICK],
   '/insurance-billing-cabo/': [USCA, COST], '/iv-therapy/': [IVH], '/medical-concierge-cabo/': [SICK, USCA, IVH],
 };
