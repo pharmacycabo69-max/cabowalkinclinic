@@ -2818,7 +2818,7 @@
     },
     {
       "source": "/minor-injury-sprain-treatment-cabo/",
-      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "destination": "https://urgentcare.mx/sprain-fall/",
       "permanent": true
     },
     {
@@ -2838,7 +2838,7 @@
     },
     {
       "source": "/stings-bites-cabo-jellyfish-stingray/",
-      "destination": "/walk-in-clinic-doctor-cabo-san-lucas/",
+      "destination": "https://urgentcare.mx/jellyfish-stingray-sting/",
       "permanent": true
     },
     {
@@ -3149,6 +3149,16 @@
     {
       "source": "/uninsured-affordable-care-cabo/",
       "destination": "/guides/doctor-visit-cost-cabo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/jellyfish-sting-treatment-cabo/",
+      "destination": "https://urgentcare.mx/jellyfish-stingray-sting/",
+      "statusCode": 301
+    },
+    {
+      "source": "/jellyfish-sting-treatment-cabo",
+      "destination": "https://urgentcare.mx/jellyfish-stingray-sting/",
       "statusCode": 301
     },
     {
