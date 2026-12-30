@@ -58,7 +58,7 @@ async function inbox(store, sess, view) {
     ].filter(Boolean).join(" ");
     return `<a class="q${late ? " late" : ""}" href="${esc(folioUrl(store, r.ref))}"><b>${esc(r.ref)} · ${esc(s.en)}</b><small>${esc((r.who.name || "").split(" ")[0] || "-")} · requested ${esc([r.who.date, r.who.time].filter(Boolean).join(" ") || "-")} · received ${esc(cab(r.rec.createdAt))}</small>${flags}</a>`;
   };
-  return page("Team inbox", `${topBar(sess, S.shortName)}<h1>Team inbox</h1>
+  return page("Team inbox", `${topBar(sess, S.shortName)}<h1>Team inbox</h1>${require("./_lib/quote").on() ? `<a class="btn line" href="/api/quote?new=1">Register a phone, WhatsApp or concierge request</a>` : ""}
 <p class="tabs"><a href="/api/staff">Open (${count("new") + count("progress")})</a><a href="/api/staff?view=closed">Closed (${count("closed")})</a><a href="/api/staff?view=all">All (${rows.length})</a></p>
 <p class="note">Needs response: ${count("new")} · in progress: ${count("progress")}. Red = no team action after 2 hours. A request is not a sale until Stripe confirms a payment or the service is completed.</p>
 ${shown.map(item).join("") || "<p>Nothing here.</p>"}`);

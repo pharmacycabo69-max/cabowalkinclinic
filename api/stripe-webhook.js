@@ -18,6 +18,7 @@
 //   checkout.session.async_payment_failed, checkout.session.expired, charge.refunded, charge.dispute.created.
 const crypto = require("crypto");
 const { getStore, loadRecord, setStatus, saveRecord, nowIso, unseal } = require("./_lib/store");
+const { folioUrl } = require("./_lib/folio");
 
 // Name and phone never travel in Stripe metadata (owner 2026-12-07): read them from the sealed register by folio.
 // Old sessions created before that change may still carry them in metadata, so those stay as a fallback.
@@ -290,6 +291,30 @@ async function onPaid(store, session, eventId) {
   return true;
 }
 
+// Quote payments (api/quote.js): recorded in their own list, never over the booking payment. A second payment for the
+// same quote version or an amount different from the link is reported to the team, never overwritten or refunded.
+async function onQuotePaid(store, session) {
+  const ref = (session.metadata || {}).folio || session.client_reference_id || "";
+  let r = { ref, v: (session.metadata || {}).quote_v, cents: session.amount_total || 0 };
+  if (store && ref) {
+    try {
+      r = await require("./_lib/quote").recordPaid(store, session);
+      if (r.already) return true;
+      const rec = await loadRecord(store, ref);
+      // the quote payment lives in qpaid:<ref>; the folio keeps its own booking payment (rec.pay) untouched
+      if (rec) await setStatus(store, ref, "paid", { quotePaidC: (rec.quotePaidC || 0) + r.cents });
+    } catch { console.error("register update failed (quote paid)"); }
+  }
+  const link = store && ref ? folioUrl(store, ref) : "";
+  await plainAlert(store, "qpaid-" + session.id, `[${ref || "NO FOLIO"}] ${r.dup ? "SECOND PAYMENT for the same quote — refund one in Stripe" : "Quote paid"}: $${(r.cents / 100).toFixed(2)} ${(session.currency || "usd").toUpperCase()}`, [
+    `Quote version ${r.v || "?"} · Stripe-verified payment.`,
+    r.mismatch ? `Amount differs from the payment link (expected $${(r.expectedC / 100).toFixed(2)}). Check before the service.` : "",
+    link ? `Folio: ${link}` : "",
+    "Next: confirm the time with the patient. Do not send clinical details by email.",
+  ].filter(Boolean));
+  return true;
+}
+
 async function lookupRef(store, pi, description) {
   const fromText = (String(description || "").match(FOLIO_RE) || [])[0] || "";
   if (fromText) return fromText;
@@ -330,6 +355,7 @@ async function handler(req, res) {
         if (!paid) return finish("ignored: not paid yet");
         // The Stripe account also receives payments of other services. Only this clinic's checkout sets metadata.option.
         if (!obj.metadata || !obj.metadata.option) return finish("ignored: not a clinic booking");
+        if (obj.metadata.option === "quote") { await onQuotePaid(store, obj); return finish("ok"); }
         await onPaid(store, obj, event.id);
         return finish("ok");
       }
@@ -338,7 +364,8 @@ async function handler(req, res) {
         if (!obj.metadata || !obj.metadata.option) return finish("ignored: not a clinic booking");
         const ref = obj.metadata.folio || obj.client_reference_id || "";
         const failed = event.type.endsWith("failed");
-        if (store && ref) { try { await setStatus(store, ref, failed ? "payment_failed" : "payment_expired"); } catch {} }
+        // a quote link that expires or fails never changes the folio status (the quote page shows it)
+        if (store && ref && obj.metadata.option !== "quote") { try { await setStatus(store, ref, failed ? "payment_failed" : "payment_expired"); } catch {} }
         const m = obj.metadata;
         const who = await contactByRef(store, ref);
         await plainAlert(store, event.id, `[${ref || "NO FOLIO"}] ${failed ? "Payment FAILED" : "Checkout not completed"}: ${m.service_name || m.option}`, [

@@ -1082,6 +1082,157 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   resetEnv();
 }
 
+// ---------- quote-to-pay (owner prompt 2026-12-29): staff quote, private patient link, Stripe only when enabled ----------
+{
+  resetEnv(); withStore();
+  Object.assign(process.env, { RESEND_API_KEY: 're_test', NOTIFY_EMAIL: 'team@example.test', STRIPE_WEBHOOK_SECRET: 'whsec_test', STRIPE_SECRET_KEY: 'sk_test_x', STAFF_EMAILS: 'ana@example.test,bea@example.test' });
+  const qh = require('./quote.js'); const QL = require('./_lib/quote.js'); const FO = require('./_lib/folio.js'); const SS = require('./_lib/staff.js');
+  const st = getStore();
+  const realF = globalThis.fetch; let sc = 0; const created = [], expired = [], mails = [];
+  globalThis.fetch = async (url, opt = {}) => {
+    const u = String(url), body = opt.body == null ? '' : String(opt.body);
+    if (/stripe/.test(u) && /\/expire$/.test(u)) { expired.push(u); return { ok: true, status: 200, json: async () => ({ status: 'expired' }) }; }
+    if (/stripe/.test(u)) { sc++; created.push(new URLSearchParams(body)); return { ok: true, status: 200, json: async () => ({ id: 'cs_test_q' + String(sc).padStart(12, '0'), url: 'https://checkout.stripe.test/q' + sc, expires_at: Math.floor(Date.now() / 1000) + 23 * 3600 }) }; }
+    if (/resend/.test(u)) { mails.push(JSON.parse(body)); return { ok: true, status: 200, json: async () => ({ id: 'm' }) }; }
+    return { ok: true, status: 200, json: async () => ({}) };
+  };
+  const sess = async (email) => { const s = await SS.createSession(st, email); const ck = s.cookie.split(';')[0]; return { ck, csrf: (await SS.getSession({ headers: { cookie: ck } }, st)).csrf }; };
+  const call = async (method, params, who) => { const res = mkRes(); const headers = { cookie: who ? who.ck : '', 'x-forwarded-for': '9.9.9.9' }; await qh(method === 'GET' ? { method, query: params, headers } : { method, body: { ...(who ? { csrf: who.csrf } : {}), ...params }, headers }, res); return res; };
+  let x = await call('GET', { new: '1' });
+  ok(x.code === 404, 'quote: off unless QUOTES=on (404)');
+  process.env.QUOTES = 'on';
+  const ana = await sess('ana@example.test'), bea = await sess('bea@example.test');
+  x = await call('GET', { new: '1' });
+  ok(x.code === 401 && !/Create folio/.test(x.body), 'quote: team pages need a staff session');
+  // journey: phone call -> reception registers the request
+  x = await call('POST', { action: 'intake', channel: 'phone', service: 'lab', name: 'Quinn Synthetic', phone: '+1 555 0700', email: 'quinn@example.test', lang: 'en' }, ana);
+  ok(x.code === 303 && /\/api\/quote\?ref=CWC-/.test(x.loc), 'quote: a phone request becomes a folio and opens its quote page');
+  const refL = new URL(x.loc, 'https://x').searchParams.get('ref'), sigL = FO.folioSig(st, refL);
+  ok(globalThis.__cwcMem.get('req:' + refL) && !String(globalThis.__cwcMem.get('req:' + refL).v).includes('Quinn'), 'quote: the name is sealed in the register, never stored in clear');
+  x = await call('POST', { action: 'intake', channel: 'whatsapp', service: 'lab', name: 'Quinn S', phone: '555-0700', lang: 'en' }, ana);
+  ok(x.code === 409 && x.body.includes(refL), 'quote: same phone + service within 14 days points to the existing folio (no duplicate)');
+  x = await call('POST', { action: 'intake', channel: 'phone', service: 'lab', name: 'Quinn Synthetic', phone: '+1 555 0700', lang: 'en' });
+  ok(x.code === 401, 'quote: intake without a staff session is refused');
+  x = await call('POST', { action: 'intake', channel: 'phone', service: 'lab', name: 'Quinn Synthetic', phone: '+1 555 0700', lang: 'en', csrf: 'bad' }, { ck: ana.ck, csrf: 'bad' });
+  ok(x.code === 403, 'quote: CSRF token required');
+  // draft -> approval
+  x = await call('POST', { ref: refL, sig: sigL, action: 'draft', d1: 'Blood panel (clinic draw)', k1: 'own', q1: '1', u1: '80', d2: 'Laboratory processing', k2: 'ext', q2: '1', u2: '40', days: '7' }, ana);
+  let q = await QL.load(st, refL);
+  ok(x.code === 200 && q && q.versions[0].ownC === 8000 && q.versions[0].extC === 4000 && q.versions[0].status === 'draft', 'quote: version 1 saved as draft with clinic and external totals apart');
+  x = await call('POST', { ref: refL, sig: sigL, action: 'draft', d1: 'Bad', k1: 'own', u1: '99999' }, ana);
+  ok(x.code === 400 && (await QL.load(st, refL)).versions.length === 1, 'quote: implausible prices are refused');
+  const draftTok = QL.token(st, refL, 1, QL.linkExp(q.versions[0]));
+  x = await call('GET', { t: draftTok });
+  ok(x.code === 410 && !x.body.includes('Blood panel'), 'quote: a draft is never visible to the patient');
+  x = await call('POST', { ref: refL, sig: sigL, action: 'approve', v: '1' }, ana);
+  ok(x.code === 403 && (await QL.load(st, refL)).versions[0].status === 'draft', 'quote: the author cannot approve their own quote');
+  x = await call('POST', { ref: refL, sig: sigL, action: 'approve', v: '1' }, bea);
+  q = await QL.load(st, refL);
+  ok(x.code === 200 && q.versions[0].status === 'approved' && q.versions[0].approvedBy === 'bea@example.test' && /api\/quote\?t=/.test(x.body), 'quote: another team member approves; the page shows the private link to send');
+  const tok1 = x.body.match(/api\/quote\?t=([^&"<\s]+)/)[1];
+  // patient view
+  x = await call('GET', { t: decodeURIComponent(tok1) });
+  ok(x.code === 200 && x.body.includes('Blood panel') && x.body.includes('$80.00') && /not charged here/.test(x.body) && x.body.includes('Laboratory processing'), 'quote: patient sees clinic items, external items apart, total now $80 (external $40 excluded)');
+  ok(!/<script/i.test(x.body) && x.headers['Cache-Control'] === 'no-store' && /noindex/.test(x.headers['X-Robots-Tag']) && /default-src 'none'/.test(x.headers['Content-Security-Policy']), 'quote: patient page has no scripts or tags, no caching, noindex, closed CSP');
+  ok(/911/.test(x.body) && !x.body.includes('Quinn') && !x.body.includes('555 0700'), 'quote: 911 first; no name or phone on the page');
+  ok(/Accept this quote/.test(x.body) && !/Accept and pay/.test(x.body), 'quote: with QUOTE_PAY off there is no pay button that would not work');
+  for (const bad of [refL, `${refL}.1.9999999999.${'x'.repeat(32)}`, decodeURIComponent(tok1).replace(/\.1\./, '.2.'), decodeURIComponent(tok1).replace(refL, 'CWC-ZZZZ-ZZZZ')]) { x = await call('GET', { t: bad }); ok(x.code === 404 && !x.body.includes('Blood panel'), 'quote: folio alone, forged or altered links open nothing'); }
+  x = await call('GET', { ref: refL });
+  ok(x.code === 404, 'quote: the team page needs the signed folio link too');
+  // accept with payment off
+  mails.length = 0; sc = 0;
+  x = await call('POST', { t: decodeURIComponent(tok1), action: 'accept' });
+  ok(x.code === 200 && /Accepted/.test(x.body) && sc === 0, 'quote: accept with QUOTE_PAY off records acceptance and never calls Stripe');
+  ok(mails.length === 1 && mails[0].text.includes('/api/folio?ref=' + refL) && !/Blood panel|Quinn|80\.00/.test(mails[0].text + mails[0].subject), 'quote: team email carries the folio link only (no items, name or amount)');
+  // pay on
+  process.env.QUOTE_PAY = 'on';
+  x = await call('GET', { t: decodeURIComponent(tok1) });
+  ok(/Accept and pay · \$80\.00 USD/.test(x.body), 'quote: with QUOTE_PAY on the button shows the exact amount');
+  x = await call('POST', { t: decodeURIComponent(tok1), action: 'accept', amount: '1', price: '1', unit_amount: '100' });
+  const f1 = created[created.length - 1];
+  ok(x.code === 303 && x.loc === 'https://checkout.stripe.test/q1' && f1.get('line_items[0][price_data][unit_amount]') === '8000', 'quote: Stripe amount re-priced on the server from the approved version (browser amount ignored)');
+  ok(f1.get('metadata[option]') === 'quote' && f1.get('metadata[quote_v]') === '1' && f1.get('client_reference_id') === refL && !/Blood|panel|Laboratory|Quinn/.test(f1.toString()), 'quote: Stripe gets the folio and version only: no study names or patient name');
+  x = await call('POST', { t: decodeURIComponent(tok1), action: 'accept' });
+  ok(x.code === 303 && x.loc === 'https://checkout.stripe.test/q1' && sc === 1, 'quote: a second tab or double tap reopens the same payment (one Stripe session)');
+  // webhook: paid
+  const qsess = { id: 'cs_test_q000000000001', object: 'checkout.session', payment_status: 'paid', amount_total: 8000, currency: 'usd', payment_intent: 'pi_test_q1', client_reference_id: refL, metadata: { option: 'quote', folio: refL, quote_v: '1' } };
+  mails.length = 0;
+  x = await hook({ id: 'evt_q1', type: 'checkout.session.completed', data: { object: qsess } });
+  ok(x.code === 200 && (await QL.paidList(st, refL)).length === 1 && mails.some((m) => /Quote paid: \$80\.00/.test(m.subject)) && !mails.some((m) => /Blood panel/.test(m.text)), 'quote: the signed webhook records the payment and tells the team (folio only)');
+  x = await hook({ id: 'evt_q1', type: 'checkout.session.completed', data: { object: qsess } });
+  ok((await QL.paidList(st, refL)).length === 1, 'quote: a repeated webhook does not record the payment twice');
+  const ps = require('./pay-status.js'); const pr = mkRes(); await ps({ method: 'GET', url: `/api/pay-status?ref=${refL}&sid=${qsess.id}` }, pr);
+  ok(JSON.parse(pr.body).state === 'paid', 'quote: /thanks/ verification sees the quote payment (server register, not the return URL)');
+  const pr2 = mkRes(); await ps({ method: 'GET', url: `/api/pay-status?ref=${refL}&sid=cs_test_someoneelse0001` }, pr2);
+  ok(JSON.parse(pr2.body).state === 'pending', 'quote: another session id is not reported as paid');
+  x = await call('GET', { t: decodeURIComponent(tok1) });
+  ok(/Paid\. Thank you/.test(x.body) && !/Accept and pay/.test(x.body), 'quote: after payment the patient sees "paid" and no second pay button');
+  mails.length = 0;
+  x = await hook({ id: 'evt_q2', type: 'checkout.session.completed', data: { object: { ...qsess, id: 'cs_test_q000000000009', payment_intent: 'pi_test_q9' } } });
+  ok(mails.some((m) => /SECOND PAYMENT for the same quote/.test(m.subject)), 'quote: a second payment for the same version alerts the team to refund one (nothing automatic)');
+  // price change -> new version invalidates the old link; balance only
+  x = await call('POST', { ref: refL, sig: sigL, action: 'draft', d1: 'Blood panel (clinic draw)', k1: 'own', u1: '80', d2: 'Urine test (clinic)', k2: 'own', u2: '30', days: '5' }, ana);
+  x = await call('GET', { t: decodeURIComponent(tok1) });
+  ok(x.code === 410, 'quote: a new version makes the previous link stop working');
+  x = await call('POST', { ref: refL, sig: sigL, action: 'approve', v: '2' }, bea);
+  const tok2 = decodeURIComponent(x.body.match(/api\/quote\?t=([^&"<\s]+)/)[1]);
+  x = await call('GET', { t: tok2 });
+  ok(/To pay now<\/dt><dd>\$0\.00/.test(x.body) || /Paid\. Thank you/.test(x.body), 'quote: money already received (two payments of $80) covers v2 ($110): nothing more is charged');
+  // booking credit: clinic consult paid at booking is not charged twice
+  const refC = 'CWC-QQQQ-RRRR';
+  await require('./_lib/store.js').saveRecord(st, { ref: refC, service: 'xray', status: 'paid', createdAt: new Date().toISOString(), lang: 'es', pay: { sessionId: 'cs_test_book', cents: 9900 }, history: [] });
+  const sigC = FO.folioSig(st, refC);
+  await call('POST', { ref: refC, sig: sigC, action: 'draft', d1: 'Consulta médica', k1: 'own', u1: '99', d2: 'Radiografía de tórax (clínica colaboradora)', k2: 'own', u2: '50', d3: 'Interpretación externa', k3: 'ext', u3: '25' }, ana);
+  x = await call('POST', { ref: refC, sig: sigC, action: 'approve', v: '1' }, bea);
+  const tokC = decodeURIComponent(x.body.match(/api\/quote\?t=([^&"<\s]+)/)[1]);
+  x = await call('GET', { t: tokC, lang: 'es' });
+  ok(/Aceptar y pagar · \$50\.00 USD/.test(x.body) && /Ya pagado/.test(x.body) && /lang="es"/.test(x.body), 'quote: the consultation paid at booking is deducted (pays $50, not $149); Spanish page');
+  created.length = 0; expired.length = 0;
+  x = await call('POST', { t: tokC, action: 'accept', lang: 'es' });
+  ok(x.code === 303 && created[0].get('line_items[0][price_data][unit_amount]') === '5000' && created[0].get('locale') === 'es', 'quote: Stripe charges only the balance, in the patient language');
+  await call('POST', { ref: refC, sig: sigC, action: 'draft', d1: 'Consulta médica', k1: 'own', u1: '99', d2: 'Radiografía de tórax', k2: 'own', u2: '60' }, ana);
+  x = await call('POST', { ref: refC, sig: sigC, action: 'approve', v: '2' }, bea);
+  const tokC2 = decodeURIComponent(x.body.match(/api\/quote\?t=([^&"<\s]+)/)[1]);
+  created.length = 0;
+  x = await call('POST', { t: tokC2, action: 'accept', lang: 'es' });
+  ok(expired.length === 1 && created.length === 1 && created[0].get('line_items[0][price_data][unit_amount]') === '6000', 'quote: a rate change expires the previous open payment link before issuing the new one');
+  // expired payment page does not change the folio
+  await hook({ id: 'evt_q3', type: 'checkout.session.expired', data: { object: { id: 'cs_test_q000000000005', object: 'checkout.session', client_reference_id: refC, metadata: { option: 'quote', folio: refC, quote_v: '1' } } } });
+  ok((await require('./_lib/store.js').loadRecord(st, refC)).status === 'paid', 'quote: an expired quote payment page never changes the folio status');
+  // refund of a quote payment is matched by payment intent
+  await hook({ id: 'evt_q4', type: 'charge.refunded', data: { object: { payment_intent: 'pi_test_q1', amount_refunded: 8000, currency: 'usd' } } });
+  ok((await require('./_lib/store.js').loadRecord(st, refL)).status === 'refunded', 'quote: a Stripe refund of a quote payment is recorded on the folio');
+  // never charged online: video
+  const refV = 'CWC-VVVV-WWWW';
+  await require('./_lib/store.js').saveRecord(st, { ref: refV, service: 'video-consult', status: 'received', createdAt: new Date().toISOString(), lang: 'en', history: [] });
+  const sigV = FO.folioSig(st, refV);
+  await call('POST', { ref: refV, sig: sigV, action: 'draft', d1: 'Video consultation', k1: 'own', u1: '59' }, ana);
+  x = await call('POST', { ref: refV, sig: sigV, action: 'approve', v: '1' }, bea);
+  const tokV = decodeURIComponent(x.body.match(/api\/quote\?t=([^&"<\s]+)/)[1]);
+  created.length = 0;
+  x = await call('POST', { t: tokV, action: 'accept' });
+  ok(x.code === 200 && created.length === 0 && !QL.eligible('video-consult') && !QL.eligible('iv-group') && !QL.eligible('test-pago'), 'quote: video, group IV and test services are never charged through quotes, even with QUOTE_PAY on');
+  process.env.QUOTE_PAY_SERVICES = 'lab,xray,nursing,video-consult,iv-group';
+  ok(!QL.eligible('video-consult') && !QL.eligible('iv-group'), 'quote: the env cannot enable video or group IV');
+  delete process.env.QUOTE_PAY_SERVICES;
+  // clarify + rate limit
+  mails.length = 0;
+  x = await call('POST', { t: tokV, action: 'clarify' });
+  ok(/team will contact you/.test(x.body) && mails.length === 1 && /clarify/.test(mails[0].subject), 'quote: "clarify" asks the team to call (folio only)');
+  for (let i = 0; i < 8; i++) await call('POST', { t: tokV, action: 'clarify' });
+  ok((await QL.asks(st, refV)).length <= 7, 'quote: patient actions are rate limited');
+  // expired quote
+  q = await QL.load(st, refV); q.versions[0].validUntil = '2020-01-01'; await QL.save(st, q);
+  x = await call('GET', { t: tokV });
+  ok(x.code === 410 && /no longer valid/.test(x.body), 'quote: an expired quote asks for a new review instead of charging');
+  // the staff page never shows a link to other folios' patients
+  x = await call('GET', { ref: refL, sig: sigL }, ana);
+  ok(x.code === 200 && /Patient actions/.test(x.body) && /paid \$80\.00/.test(x.body), 'quote: the team page shows patient actions and verified payments');
+  globalThis.fetch = realF; resetEnv();
+  for (const k of ['QUOTES', 'QUOTE_PAY', 'STAFF_EMAILS']) delete process.env[k];
+  ok(!/QUOTES|QUOTE_PAY/.test(readFileSync(join(root, 'vercel.json'), 'utf8')), 'quote: no flag is switched on in vercel.json');
+}
+
 // ---------- 12. 410 page ----------
 const gone = require('./gone.js'); r = mkRes(); gone({}, r);
 ok(r.statusCode === 410 && /no longer offered/.test(r.body), 'gone: answers 410 with a helpful page');

@@ -31,6 +31,7 @@ function view(rec, who, ref, sig, sess, msg) {
   const opts = (o, cur) => Object.entries(o).map(([k, v]) => `<option value="${k}"${cur === k ? " selected" : ""}>${esc(v)}</option>`).join("");
   return `${topBar(sess, S.shortName)}${msg ? `<p class="st ok">${esc(msg)}</p>` : ""}
 <h1>${esc(ref)} · ${esc(s.en)}</h1>
+${require("./_lib/quote").on() ? `<p><a class="btn line" href="/api/quote?ref=${esc(ref)}&amp;sig=${esc(sig)}">Quote and payment link</a></p>` : ""}
 <p><span class="st">${esc(rec.status)}</span> ${a.state ? `<span class="st ok">${esc(ATTENTION[a.state] || a.state)}</span>` : `<span class="st bad">No response yet</span>`} ${rec.assignee ? `<span class="st">Responsible: ${esc(S.shortName(rec.assignee))}</span>` : `<span class="st warn">No one responsible</span>`}</p>
 <h2>Request</h2>
 <dl><dt>Received</dt><dd>${esc(cab(rec.createdAt))} (Cabo)</dd>
