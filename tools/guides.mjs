@@ -54,6 +54,7 @@ ${g.faqs.map(([q, a]) => `<details class="faq"><summary>${e(q)}</summary><p>${e(
 ${g.sources.length ? `<h2>Sources</h2>\n<ul>${g.sources.map((k) => `<li><a href="${SOURCES[k][1]}" target="_blank" rel="noopener">${e(SOURCES[k][0])}</a>, read ${CHECKED}</li>`).join('')}</ul>` : ''}
 <p class="note">General information. It does not replace a medical consultation. In an emergency, call 911.</p>
 </div></div></section>
+<section class="sec gd-cta"><div class="wrap"><h2>See a doctor in Cabo</h2><p>Walk in to the downtown clinic, 9 AM &ndash; 11 PM daily, or book a doctor at your hotel or home. USD, tax included.</p><div class="ctas"><a class="btn btn--call" href="/book/?service=clinic-consult" data-book="clinic-consult">Clinic visit &middot; $${P.clinic}</a><a class="btn2" href="/book/?service=home-doctor" data-book="home-doctor">Doctor at my hotel &middot; $${P.home}</a><a class="btn btn--wa" href="https://wa.me/5216243186477?text=Hi%2C%20I%20have%20a%20question%20for%20Cabo%20Walk-In%20Clinic." target="_blank" rel="noopener">WhatsApp</a><a class="btn2" href="tel:+526243186477">Call +52 624 318 6477</a></div></div></section>
 </main>`;
   let h = shell.replace(/<main id="main"[\s\S]*<\/main>/, () => main)
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${e(g.title)}</title>`)
