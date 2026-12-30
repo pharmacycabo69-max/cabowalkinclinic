@@ -31,7 +31,7 @@ ok(live.length >= 40, 'expected >=40 live pages, got ' + live.length);
 // ---------- 1. master catalog: one source for checkout, request API and wizard ----------
 const CAT = require('./_catalog.json');
 const S = CAT.services;
-const wiz = readFileSync(join(root, 'assets/book/book.v20.js'), 'utf8');
+const wiz = readFileSync(join(root, 'assets/book/book.v21.js'), 'utf8');
 const SVm = wiz.match(/\/\*SV\*\/var SV = (\[[\s\S]*?\]);\/\*SV-END\*\//);
 const SV = SVm ? JSON.parse(SVm[1]) : [];
 ok(SV.length === Object.keys(S).length, 'wizard catalog generated from api/_catalog.json (run node tools/catalog.mjs)');
@@ -195,10 +195,10 @@ for (const { p, h } of live) {
   ok(/AW-16881895258/.test(h), `${p}: Google Ads tag present`);
   ok(/\/assets\/shared\/track.v8.js/.test(h), `${p}: conversion tracking script present`);
   ok(!/track\.v[23]\.js|book\.v([89]|1[0-6])\.js|site\.v[2-4]\.js/.test(h), `${p}: no stale asset versions`);
-  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v20.js/.test(h), `${p}: booking wizard v20 loaded`);
+  if (/data-book/.test(h)) ok(/\/assets\/book\/book.v21.js/.test(h), `${p}: booking wizard v21 loaded`);
   ok(!/\b5 PM\b|5:00 PM|09:00-17:00|9:00 a 17:00/.test(h), `${p}: hours are 9:00-23:00 (owner 2026-11-29)`);
   const sb = (h.match(/<div class="stickybar">[\s\S]*?<\/div>/) || [''])[0];
-  if (sb) ok(/tel:\+526243186477/.test(sb) && /<button class="sb-ic sb-clara" type="button" data-clara aria-label="Clara, [^"]+">/.test(sb) && /wa\.me/.test(sb) && !/maps\.app\.goo\.gl/.test(sb) && /\/assets\/book\/book\.v20\.js/.test(h), `${p}: V28 mobile bar has call, Clara (booking script loaded) and WhatsApp`);
+  if (sb) ok(/tel:\+526243186477/.test(sb) && /<button class="sb-ic sb-clara" type="button" data-clara aria-label="Clara, [^"]+">/.test(sb) && /wa\.me/.test(sb) && !/maps\.app\.goo\.gl/.test(sb) && /\/assets\/book\/book\.v21\.js/.test(h), `${p}: V28 mobile bar has call, Clara (booking script loaded) and WhatsApp`);
 }
 ok(!/gclid|gbraid|wbraid/.test(readFileSync(join(root, 'api/checkout.js'), 'utf8').replace(/\/\/.*$/gm, '')), 'no ad click identifiers sent to Stripe');
 
@@ -292,7 +292,7 @@ calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: 'home-
 ok(stripeCall().form.get('line_items[1][price_data][unit_amount]') === '2500', 'checkout: custom tip $25');
 calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: 'home-doctor', location: 'x', tip_usd: '9999' } }, r);
 ok(stripeCall().form.get('line_items[1][price_data][unit_amount]') === '18900', 'checkout: custom tip capped at the service price');
-ok(/tip: '15'/.test(wiz) && /data-tip/.test(wiz), 'wizard: tip step with 15% pre-selected');
+ok(/tip: '0'/.test(wiz) && /data-tip/.test(wiz), 'wizard: optional tip, none pre-selected (owner prompt 2026-12-29)');
 calls = []; r = mkRes(); await checkout({ method: 'POST', body: { option: 'iv-nad', location: 'x' } }, r);
 ok(stripeCall().form.get('line_items[0][price_data][unit_amount]') === '27900', 'checkout: NAD+ paid in full at booking (owner 2026-12-07)');
 ok(/Pay now by card/.test(wiz) && !/50%/.test(wiz.match(/fineDep:[^\n]*/)[0]), 'wizard v15: full payment copy, no 50% deposit text');
@@ -897,7 +897,7 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
 // ---------- V28 (owner V6): measurement, Maps by intent, Clara, directory, quote-first zones, group math ----------
 {
   const rd = (p) => readFileSync(join(root, p, 'index.html'), 'utf8');
-  const wz = readFileSync(join(root, 'assets/book/book.v20.js'), 'utf8');
+  const wz = readFileSync(join(root, 'assets/book/book.v21.js'), 'utf8');
   const fb = wz.match(/\/\*FIND\*\/([\s\S]*?)\/\*\/FIND\*\//);
   ok(!!fb, 'V28: wizard carries the FIND block');
   const { findDest, fold } = new Function(fb[1] + '\nreturn { findDest, fold };')();
@@ -1074,12 +1074,27 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   ok(/booking opened 1/.test(fl.text(t, 7, { requests: 3, paid: 1 })) && /3 request\(s\) · 1 paid/.test(fl.text(t, 7, { requests: 3, paid: 1 })), 'V31 funnel: summary text shows opened, steps and register counts');
   ok(fl.day(Date.parse('2026-12-27T05:00:00Z')) === '2026-12-26', 'V31 funnel: days are Los Cabos calendar days');
   delete process.env.FUNNEL;
-  const w19 = readFileSync(join(root, 'assets/book/book.v20.js'), 'utf8'), t8 = readFileSync(join(root, 'assets/shared/track.v8.js'), 'utf8');
+  const w19 = readFileSync(join(root, 'assets/book/book.v21.js'), 'utf8'), t8 = readFileSync(join(root, 'assets/shared/track.v8.js'), 'utf8');
   ok(!/track\([^)]*(value|service|method)/.test(w19) && /function track\(name\) \{ try \{ if \(window\.cwcTrack\) window\.cwcTrack\(name, \{\}\)/.test(w19), 'V31 wizard: no price, service or method in analytics events');
-  ok(/JSON\.stringify\(\{ e: e, s: String\(s\), l: L \}\)/.test(w19) && (w19.match(/fn\('/g) || []).length === 6, 'V31 wizard: funnel beacon carries event, step and language only (6 call sites)');
+  ok(/JSON\.stringify\(\{ e: e, s: String\(s\), l: L \}\)/.test(w19) && (w19.match(/fn\('/g) || []).length === 7, 'V31 wizard: funnel beacon carries event, step and language only (7 call sites, v21 adds the express date/time error)');
   ok(/\['link_url','form'\]/.test(t8) && !/value|currency/.test(t8.replace(/\/\*[\s\S]*?\*\//g, '')), 'V31 track.v8: Google Ads gets only link_url/form besides the event name and filtered path');
-  ok(existsSync(join(root, 'assets/book/book.v18.js')) && existsSync(join(root, 'assets/shared/track.v7.js')), 'V31: previous wizard and tracker kept for cached pages');
+  ok(existsSync(join(root, 'assets/book/book.v20.js')) && existsSync(join(root, 'assets/book/book.v18.js')) && existsSync(join(root, 'assets/shared/track.v7.js')), 'V31: previous wizard and tracker kept for cached pages');
   resetEnv();
+}
+
+// ---------- express booking (wizard v21, owner prompt 2026-12-29) ----------
+{
+  const w = readFileSync(join(root, 'assets/book/book.v21.js'), 'utf8');
+  const sx = w.slice(w.indexOf('function sX()'), w.indexOf('function validateX()'));
+  ok(/S\.x = !opts\.classic;/.test(w) && /\[\?&\]classic=1/.test(w) && /data-classic/.test(w), 'express: one screen by default; ?classic=1 or data-classic keeps the four steps');
+  ok(sx.length > 2000 && /data-xd/.test(sx) && /data-xt/.test(sx) && /'name'/.test(sx) && /'phone'/.test(sx) && /data-pay/.test(sx) && /data-req/.test(sx), 'express: day, time, name, phone and the pay/request button on the same screen');
+  ok(!/notes/.test(sx), 'express: no notes or symptoms field');
+  ok(/position:sticky;bottom:0/.test(sx) && /TX\.payGo \+ ' &middot; ' \+ money\(tot\) \+ ' USD'/.test(sx), 'express: sticky button shows the total ("Continue to payment · $X USD")');
+  ok(/payGo: 'Continuar al pago'/.test(w) && /reqGo: 'Enviar solicitud sin cargo'/.test(w), 'express: Spanish button labels as in the owner prompt');
+  ok(/o\.pay === 'deposit' && typeof o\.p === 'number'/.test(sx), 'express: only catalog "deposit" services get a card button (video, quotes, insurance never)');
+  ok(/track\('begin_checkout'\)/.test(w) && !/track\('booking_submit'\)/.test(w), 'express: card button fires begin_checkout (intent); WhatsApp no longer double-counts as booking_submit');
+  ok(/if \(S\.x && \(t\.hasAttribute\('data-pay'\) \|\| t\.hasAttribute\('data-req'\)\) && !validateX\(\)\)/.test(w), 'express: day, time, name, phone (and place for visits) are checked before anything is sent');
+  ok(existsSync(join(root, 'assets/book/book.v20.js')), 'express: v20 kept for cached pages and rollback');
 }
 
 // ---------- quote-to-pay (owner prompt 2026-12-29): staff quote, private patient link, Stripe only when enabled ----------
