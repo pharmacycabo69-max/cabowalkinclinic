@@ -260,12 +260,12 @@
       var tip = cardOk ? tipUsd(o, S) : 0, tot = cardOk ? Math.round((o.p + tip) * 100) / 100 : 0, dis = S.busy ? ' disabled' : '';
       function dayB(v, l) { var on = v === 'o' ? !!S.xo : (!S.xo && S.date === v); return '<button type="button" data-xd="' + v + '" aria-pressed="' + on + '">' + l + '</button>'; }
       var h = (S.cancelled ? '<div class="cwcb-er" role="status">' + T.payCancelled + '</div>' : '') +
-        '<p class="cwcb-sel"><b>' + (isIv(o) ? '1 &times; ' : '') + esc(nm(o)) + '</b><span>' + esc(pTxt(o)) + '</span><button type="button" class="cwcb-ch" data-chsvc>' + T2.change + '</button></p>' +
+        '<p class="cwcb-sel" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px"><b>' + (isIv(o) ? '1 &times; ' : '') + esc(nm(o)) + '</b><span style="color:#0B2146;font-weight:700">' + esc(pTxt(o)) + '</span><button type="button" class="cwcb-ch" data-chsvc style="position:static;margin-left:auto;background:none;border:0;color:#1854D8;text-decoration:underline;font:inherit;font-size:15px;padding:6px 0;cursor:pointer">' + T2.change + '</button></p>' +
         (o.m && (S.dest || S.area) && !(isIv(o) && S.place !== 'stay') ? '<p class="cwcb-place"><span>' + T2.at + ' <b>' + esc(S.dest || S.area) + '</b></span><button type="button" class="cwcb-ch" data-chplace>' + T2.change + '</button></p>' : '') +
         '<div class="cwcb-f">' +
         '<span class="cwcb-plt">' + TX.day + '</span><div class="cwcb-pl" role="group" aria-label="' + TX.day + '">' + dayB(td, TX.today) + dayB(tm, TX.tomorrow) + dayB('o', TX.other) + '</div>' +
         (S.xo ? cal() : '') +
-        (S.date ? '<label for="cwcb-tm">' + TX.time + '</label><select id="cwcb-tm" data-xt>' + xTimes(n, S.date === td) + '</select><p class="cwcb-fine" style="margin:4px 0 0">' + TX.after + '</p>' : '') +
+        (S.date ? '<label for="cwcb-tm">' + TX.time + '</label><select id="cwcb-tm" data-xt style="width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #d9cfbf;border-radius:10px;background:#fff;color:#0B2146">' + xTimes(n, S.date === td) + '</select><p class="cwcb-fine" style="margin:4px 0 0">' + TX.after + '</p>' : '') +
         (isIv(o) ? '<div class="cwcb-pl" role="group" aria-label="' + esc(T.place) + '"><span class="cwcb-plt">' + T.place + '</span>' + [['stay', T.plStay], ['clinic', T.plClinic], ['yacht', T.plYacht]].map(function (x) { return '<button type="button" data-place="' + x[0] + '" aria-pressed="' + (S.place === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>' : '') +
         (yacht ? '<p class="cwcb-fine">' + T.yachtT + '</p>' : '') +
         (o.m && !yacht && !(isIv(o) && S.place === 'clinic') ? field('cwcb-lc', 'loc', T.loc, ' autocomplete="street-address"', S.loc) : '') +
@@ -274,7 +274,7 @@
         field('cwcb-em', 'email', T.email, ' type="email" autocomplete="email" placeholder="you@email.com"', S.email) +
         (o.k === 'insurance-check' ? field('cwcb-in', 'insurer', T.insurer, ' autocomplete="off" maxlength="80"', S.insurer) + '<p class="cwcb-fine">' + T.insurerFine + '</p>' : '') +
         '<input type="text" name="website" data-f="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px"></div>' +
-        (cardOk ? tipHtml() + '<div class="cwcb-sm"><div><span>' + TX.svcRow + '</span><span>' + money(o.p) + '</span></div><div><span>' + T.tipRow + '</span><span>' + money(tip) + '</span></div><div><span><b>' + TX.total + '</b></span><span><b>' + money(tot) + ' USD</b></span></div></div>' : '') +
+        (cardOk ? tipHtml().replace(/flex:1 1 60px;min-width:60px/g, 'flex:1 1 28%;min-width:84px;white-space:nowrap;height:auto;padding:10px 8px;border-radius:10px') + '<div class="cwcb-sm"><div><span>' + TX.svcRow + '</span><span>' + money(o.p) + '</span></div><div><span>' + T.tipRow + '</span><span>' + money(tip) + '</span></div><div><span><b>' + TX.total + '</b></span><span><b>' + money(tot) + ' USD</b></span></div></div>' : '') +
         (S.err ? '<div class="cwcb-er" role="alert">' + esc(S.err) + '</div>' : '') +
         '<div class="cwcb-xbar" style="position:sticky;bottom:0;background:#fff;padding:10px 0 4px;margin-top:8px;box-shadow:0 -8px 12px -10px rgba(11,33,70,.25)">' +
         (yacht ? '<a class="cwcb-bt cwcb-w" style="width:100%" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(T.yachtWa + nm(o) + '.') + '" target="_blank" rel="noopener">' + T.yachtB + '</a>'
