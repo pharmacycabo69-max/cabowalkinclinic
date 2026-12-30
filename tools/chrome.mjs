@@ -30,6 +30,10 @@ const ES2EN = Object.fromEntries(Object.entries(PAIRS).map(([a, b]) => [b, a]));
 
 const WA = 'https://wa.me/5216243186477';
 const MAPS = 'https://maps.app.goo.gl/6KLir6R7JC4PyAMd6';
+// Logo (owner 2026-12-29: proposal A, cobalt/ink/ocean, no red). 'legacy' restores the previous CABO + red cross wordmark.
+const LOGO = 'a';
+const ICONS_A = '<link rel="icon" href="/assets/brand/a/cwc-symbol-small.v1.svg" type="image/svg+xml">\n<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" href="/assets/brand/a/favicon-32.png" type="image/png" sizes="32x32">\n<link rel="apple-touch-icon" href="/assets/brand/a/apple-touch-icon-180.png">';
+const ICONS_OLD = '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">';
 const CROSS = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><g fill="#D32F2F"><rect x="9.5" y="2" width="5" height="20" rx="1"></rect><rect x="2" y="9.5" width="20" height="5" rx="1"></rect></g></svg>';
 const I = {
   clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 5v5.4l4 2.4-.8 1.3L11 13V7h2z"/></svg>',
@@ -105,7 +109,7 @@ export function chrome(path, lang) {
   const util = `<div class="utilbar"><div class="wrap"><span class="ub-st" data-open-status><span class="open-dot" aria-hidden="true"></span><span class="st">${t.status}</span></span><span class="ub-sep" aria-hidden="true">|</span><a class="ub-addr" href="${MAPS}" target="_blank" rel="noopener">${I.pin}${t.addr}</a><a href="tel:+526243186477">${I.phone}+52 624 318 6477</a><a class="ub-lang" href="${other}" hreflang="${t.langCode}" lang="${t.langCode}">${t.lang}</a></div></div>`;
   const mm = menu(path, lang, other, t.lang, t.langCode);
   const header = `<header class="top"><div class="wrap">
-<a class="brand cwc-logo" href="${lang === 'es' ? '/es/' : '/'}" aria-label="${t.home}"><span>CABO</span><span class="cwc-logo-cross" aria-hidden="true">${CROSS}</span><span>WALK-IN CLINIC</span></a>
+${LOGO === 'a' ? `<a class="brand cwc-logo cwc-logo-a" href="${lang === 'es' ? '/es/' : '/'}" aria-label="${t.home}" style="display:flex;align-items:center"><picture><source media="(max-width:479px)" srcset="/assets/brand/a/cwc-logo-compact.v1.svg"><img src="/assets/brand/a/cwc-logo-horizontal.v1.svg" alt="Cabo Walk-In Clinic" width="184" height="36" style="display:block;height:36px;width:auto;max-width:100%"></picture></a>` : `<a class="brand cwc-logo" href="${lang === 'es' ? '/es/' : '/'}" aria-label="${t.home}"><span>CABO</span><span class="cwc-logo-cross" aria-hidden="true">${CROSS}</span><span>WALK-IN CLINIC</span></a>`}
 ${mm.nav}<div class="hdr-actions">${path === '/' || path === '/es/' ? `<a class="hdr-lang" href="${other}" hreflang="${t.langCode}" lang="${t.langCode}" aria-label="${t.lang}">${t.langCode.toUpperCase()}</a>` : ''}${mm.clara}<a class="btn hdr-book" href="${t.links.book}" data-book="">${t.book}</a><button class="nav-toggle" type="button" aria-label="${t.menu}" aria-expanded="false" aria-controls="mm"><span class="nt-bars" aria-hidden="true"></span><span class="nt-label">${t.menu}</span></button></div>
 </div>${mm.panel}</header>`;
   const f = t.foot;
@@ -150,7 +154,8 @@ export function applyChrome(html, path) {
   } else h = h.replace('</head>', `<link rel="stylesheet" href="/assets/shared/${BUNDLE}">\n</head>`);
   if (!h.includes('source-serif-4-600-latin.woff2" as="font"')) h = h.replace(`<link rel="stylesheet" href="/assets/shared/${BUNDLE}">`, `${HEAD_ADD.split('\n')[0]}\n<link rel="stylesheet" href="/assets/shared/${BUNDLE}">`);
   h = h.replace(/\n\n+(<link rel="stylesheet" href="\/assets\/shared\/cwc)/, '\n$1');
-  h = h.replace(/\/assets\/shared\/site\.v[2-5]\.js/g, '/assets/shared/site.v6.js').replace(/\/assets\/book\/book\.v1[0-9]\.js/g, '/assets/book/book.v20.js');
+  h = LOGO === 'a' ? h.replace(ICONS_OLD, () => ICONS_A) : h.replace(ICONS_A, () => ICONS_OLD);
+  h = h.replace(/\/assets\/shared\/site\.v[2-5]\.js/g, '/assets/shared/site.v6.js').replace(/\/assets\/book\/book\.v(1[0-9]|20)\.js/g, '/assets/book/book.v21.js');
   // one clinic entity (V19): the structured data says the same phone and address as the page; one share image, without prices
   h = h.replace(/("telephone":\s*")\+5216243186477"/g, (_, a) => a + '+526243186477"').replace(/href="tel:\+5216243186477"/g, 'href="tel:+526243186477"')
     .replace(/("streetAddress":\s*")Francisco I\. Madero, Centro"/g, (_, a) => a + 'Francisco I. Madero S/N, Centro"')

@@ -27,7 +27,9 @@ module.exports = async (req, res) => {
     if ((await store.kv.incr(`ps:${ref}`, 3600)) > 60) return res.status(429).end(JSON.stringify({ state: "unknown" }));
     const rec = await loadRecord(store, ref);
     // the webhook stores rec.pay only after a verified "paid" session; a later refund does not undo that it was paid
-    const state = rec && rec.pay && rec.pay.sessionId === sid ? "paid" : rec ? "pending" : "unknown";
+    let state = rec && rec.pay && rec.pay.sessionId === sid ? "paid" : rec ? "pending" : "unknown";
+    // approved-quote payments (api/quote.js) are kept apart in qpaid:<ref>, also written only by the signed webhook
+    if (rec && state !== "paid") { const qp = await store.kv.range("qpaid:" + ref, 20).catch(() => []); if (qp.some((x) => { try { return JSON.parse(x).sessionId === sid; } catch { return false; } })) state = "paid"; }
     return res.status(200).end(JSON.stringify({ state }));
   } catch {
     return res.status(200).end(JSON.stringify({ state: "unknown" }));
