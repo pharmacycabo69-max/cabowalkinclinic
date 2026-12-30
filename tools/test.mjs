@@ -1082,6 +1082,19 @@ ok(/href="\/es\/sueros-iv-san-jose-del-cabo\/"/.test(readFileSync(join(root, 'es
   resetEnv();
 }
 
+// ---------- logo A (owner 2026-12-29): header and icons from shared components, old logo kept for rollback ----------
+{
+  const home = readFileSync(join(root, 'index.html'), 'utf8');
+  const refs = [...new Set([...home.matchAll(/\/assets\/brand\/a\/[^"]+/g)].map((m) => m[0]))];
+  ok(refs.length >= 5 && refs.every((p) => existsSync(join(root, p))), 'logo A: header and icon files referenced by the pages exist');
+  ok(/<img src="\/assets\/brand\/a\/cwc-logo-horizontal\.v1\.svg" alt="Cabo Walk-In Clinic"/.test(home) && /media="\(max-width:479px\)" srcset="\/assets\/brand\/a\/cwc-logo-compact\.v1\.svg"/.test(home), 'logo A: horizontal logo, compact under 480px, exact name as alt text');
+  for (const f of ['cwc-logo-horizontal', 'cwc-logo-compact', 'cwc-symbol', 'cwc-symbol-small']) {
+    const svg = readFileSync(join(root, 'assets/brand/a', f + '.v1.svg'), 'utf8');
+    ok(!/#D32F2F|red|<image|href="http|@import|font-face/i.test(svg) && /viewBox/.test(svg) && svg.length < 8192, `logo A: ${f} is self-contained, small and has no red`);
+  }
+  ok(existsSync(join(root, 'favicon.svg')) && existsSync(join(root, 'apple-touch-icon.png')), 'logo A: previous favicon files kept for rollback');
+}
+
 // ---------- express booking (wizard v21, owner prompt 2026-12-29) ----------
 {
   const w = readFileSync(join(root, 'assets/book/book.v21.js'), 'utf8');
